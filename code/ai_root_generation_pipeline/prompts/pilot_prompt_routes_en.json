@@ -1,0 +1,66 @@
+{
+  "schema_version": "ai_prompt_route_catalog_v1",
+  "route_catalog_id": "pilot_prompt_routes_en_v1_20260718",
+  "routes": {
+    "pv_indoor_desk_0001_base": {
+      "prompt_en_short": "A candid indoor workspace photo with a laptop, closed book, ceramic mug, charging cable, and a few everyday objects on a wooden desk, natural indoor light, normal eye-level view, realistic wear.",
+      "prompt_en_full": "A natural, unstaged photograph of an indoor work desk. A laptop, a closed book, a ceramic mug, a charging cable, and a few ordinary small objects are visible on the desk. Use normal indoor lighting, a standard eye-level viewpoint, and a medium shooting distance. Show realistic materials, slight signs of use, and a casually arranged composition that is not excessively tidy.",
+      "negative_prompt_en_short": "glossy surfaces, waxy look, oversaturated colors, deformed objects, duplicated objects, blur, watermark",
+      "negative_prompt_en_full": "overly glossy surfaces, waxy artificial appearance, oversaturated colors, deformed or duplicated objects, excessive blur, showroom styling, watermark"
+    },
+    "pv_bookshelf_0001_left": {
+      "prompt_en_short": "A lived-in home bookshelf viewed thirty degrees from the left, mixed book heights, horizontal stacks, a small plant, storage boxes, natural indoor light, realistic dust and paper texture.",
+      "prompt_en_full": "A casual documentary photograph of a lived-in home bookshelf, viewed from about thirty degrees to the left. Include books of mixed heights, a few horizontal stacks, a small plant, and ordinary storage boxes. Use natural indoor lighting and show realistic dust, paper, and wood texture. The shelves should feel used and imperfect rather than arranged as a showroom display.",
+      "negative_prompt_en_short": "perfect showroom, empty shelves, warped books, repeated objects, oversaturated colors, watermark",
+      "negative_prompt_en_full": "perfect showroom styling, empty shelves, warped books, repeated objects, excessive saturation, artificial symmetry, watermark"
+    },
+    "pv_urban_street_0001_wide": {
+      "prompt_en_short": "A documentary street-level photo of an ordinary Hong Kong neighborhood with pedestrians, a bus stop, aging building facades, and road markings, wider field of view, overcast daylight, realistic phone-camera look.",
+      "prompt_en_full": "A documentary street-level photograph of an ordinary Hong Kong neighborhood. Show pedestrians, a bus stop, aging building facades, and road markings in the same scene. Use a wider field of view with visible but not exaggerated edge perspective. Lighting is natural and overcast, and the result should resemble an authentic handheld phone photograph rather than a stylized cityscape.",
+      "negative_prompt_en_short": "famous landmark, cyberpunk, neon filter, empty street, excessive sharpening, watermark",
+      "negative_prompt_en_full": "famous landmarks, cyberpunk styling, neon color filters, completely empty streets, excessive sharpening, exaggerated lens distortion, watermark"
+    },
+    "pv_nature_water_0001_bright": {
+      "prompt_en_short": "A natural park-lake photo with leaf reflections, a brighter sky, gently lifted shadows, small ripples, irregular highlights, and an ordinary distant path, realistic dynamic range, not a dramatic landscape.",
+      "prompt_en_full": "A natural photograph of a park lake with reflections of nearby leaves. The sky is slightly brighter and the shadows are gently lifted. Show small irregular ripples and natural highlights on the water, with an ordinary walking path in the distance and no recognizable landmark. Preserve realistic dynamic range and an everyday photographic look rather than a dramatic landscape aesthetic.",
+      "negative_prompt_en_short": "dreamy filter, perfect mirror reflection, extreme HDR, oil painting, landmark, watermark",
+      "negative_prompt_en_full": "dreamy color filters, perfectly mirrored reflections, extreme HDR processing, oil-painting style, famous landmarks, cinematic landscape styling, watermark"
+    },
+    "pv_receipt_menu_0001_top": {
+      "prompt_en_short": "A top-down photo of a bilingual cafe menu and receipt on a wooden table. The heading reads “今日精选 TODAY'S PICKS”; include four short Chinese-English items with prices, a pen, and a cup ring.",
+      "prompt_en_full": "A top-down photograph of a bilingual cafe menu and receipt lying on a wooden table. The menu heading must clearly read “今日精选 TODAY'S PICKS”. Include four short menu items written in both Chinese and English, each with a price. Place a pen and a faint cup-bottom water ring nearby. Use natural indoor light and a plausible, slightly imperfect real-world layout rather than a clean vector design.",
+      "negative_prompt_en_short": "gibberish text, decorative fake letters, floating paper, perfect vector poster, watermark",
+      "negative_prompt_en_full": "unreadable gibberish, decorative fake lettering, floating paper, perfectly clean vector-poster styling, missing prices, distorted page geometry, watermark"
+    },
+    "pv_hands_object_0001_close": {
+      "prompt_en_short": "A close everyday indoor photo of an adult's two hands replacing batteries in a small radio, natural skin, nails and joints, a few tools on the table, mildly blurred background, phone-camera realism.",
+      "prompt_en_full": "An everyday indoor photograph showing a consenting adult's two hands replacing batteries in a small portable radio. The hands and radio fill most of the frame. Skin texture, fingernails, knuckles, and finger joints should look natural. Include a few small tools on the table, use a close shooting distance and mildly blurred background, and preserve the ordinary realism of a phone photograph.",
+      "negative_prompt_en_short": "extra fingers, fused fingers, plastic skin, advertising photo, excessive blur, watermark",
+      "negative_prompt_en_full": "extra or missing fingers, fused fingers, malformed hands, plastic skin, commercial advertising style, excessive background blur, watermark"
+    },
+    "pv_group_people_0001_right": {
+      "prompt_en_short": "A casual half-body photo of three consenting adult friends talking in a university common room, viewed thirty degrees from the right, relaxed imperfect poses, ordinary mixed lighting, documentary realism.",
+      "prompt_en_full": "A casual half-body photograph of three consenting adult friends talking in a university common room, viewed from about thirty degrees to the right. Use relaxed and slightly imperfect poses, varied everyday clothing textures, ordinary ceiling lights, and window light. The image should look like a candid documentary photograph rather than a fashion or advertising shoot.",
+      "negative_prompt_en_short": "celebrity, child, glamour shoot, duplicate face, extra limbs, waxy skin, watermark",
+      "negative_prompt_en_full": "celebrities, children, glamour photography, duplicate faces, extra limbs, malformed hands, waxy skin, fashion-shoot lighting, watermark"
+    },
+    "pv_phone_screen_0001_dark": {
+      "prompt_en_short": "A slightly underexposed real photo of a phone lying on a desk. Its weather screen clearly reads “Shenzhen 28°C”; show a keyboard edge, charging cable, mild screen reflection, and controlled highlights.",
+      "prompt_en_full": "A slightly underexposed realistic photograph of a smartphone lying flat on an ordinary desk. The screen shows a simple weather interface whose title clearly reads “Shenzhen 28°C”. Include the edge of a keyboard, a charging cable, and a mild natural reflection on the screen. Keep highlights controlled and make the scene look used and ordinary rather than like a commercial product advertisement.",
+      "negative_prompt_en_short": "floating phone, pure black background, commercial render, unreadable text, extreme reflection, watermark",
+      "negative_prompt_en_full": "floating smartphone, pure black studio background, commercial product rendering, unreadable or incorrect title text, extreme reflections, excessive polish, watermark"
+    },
+    "pv_reflective_object_0001_low": {
+      "prompt_en_short": "A low-angle real photo of a stainless-steel kettle and a clear drinking glass on a kitchen counter, complex but plausible indoor reflections, natural glass edges and water highlights, ordinary kitchen background.",
+      "prompt_en_full": "A realistic photograph from a low camera position, angled upward by about twenty-five degrees, showing a stainless-steel kettle and a transparent drinking glass on a kitchen counter. The metal surface has complex but physically plausible indoor reflections. Glass edges and water highlights look natural, and ordinary kitchen objects remain visible in the background.",
+      "negative_prompt_en_short": "shadowless studio product shot, perfect mirror, melted objects, impossible reflections, watermark",
+      "negative_prompt_en_full": "shadowless studio product photography, perfectly clean mirror surfaces, melted or deformed objects, impossible reflections, missing glass edges, watermark"
+    },
+    "pv_lowlight_still_0001_distance": {
+      "prompt_en_short": "An ordinary indoor low-light still-life photo from a slightly farther distance: keys, a dark wallet, and a half-full glass on a table, one small warm lamp, natural shadow noise and detail.",
+      "prompt_en_full": "An ordinary indoor low-light still-life photograph taken from a slightly farther shooting distance. Show keys, a dark wallet, and a half-full glass of water on a table. A single small desk lamp provides localized warm light. Preserve mild natural noise and believable detail in the shadows. The composition should feel everyday and unpolished, not like cinematic lighting.",
+      "negative_prompt_en_short": "neon cyberpunk, crushed black shadows, movie poster, excessive denoising, cinematic lighting, watermark",
+      "negative_prompt_en_full": "neon cyberpunk styling, completely crushed black shadows, movie-poster composition, excessive denoising, dramatic cinematic lighting, glossy commercial finish, watermark"
+    }
+  }
+}

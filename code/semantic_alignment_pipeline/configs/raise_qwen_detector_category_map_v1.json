@@ -1,0 +1,126 @@
+{
+  "schema_version": "raise_qwen_detector_category_map_v1",
+  "reference_count": 7844,
+  "embedding_space": "Qwen3-VL-Embedding-2B detector-ready JPEG",
+  "cluster_count": 64,
+  "cluster_seed": 20260720,
+  "mapping_method": "Manual primary-content grouping from RAISE caption anchors joined to the detector-facing clusters. Detector-facing Real representatives were additionally reviewed for clusters 8, 21, and 27 on 2026-07-21.",
+  "categories": [
+    {
+      "category_id": "animals_and_plants",
+      "label": "Animals and plants",
+      "prompt_guidance": "Ordinary animals, flowers, trees, gardens, and rural vegetation; vary distance, density, season, and framing."
+    },
+    {
+      "category_id": "architecture_and_historic_sites",
+      "label": "Architecture and historic sites",
+      "prompt_guidance": "Exterior and interior architecture, ruins, churches, monuments, courtyards, and architectural detail without idealized travel-advertising composition."
+    },
+    {
+      "category_id": "indoor_daily_scenes",
+      "label": "Indoor daily scenes",
+      "prompt_guidance": "Ordinary lived-in interiors, corridors, mixed light, clutter, and non-staged room views."
+    },
+    {
+      "category_id": "natural_landscapes",
+      "label": "Natural landscapes",
+      "prompt_guidance": "Mountains, lakes, forests, rivers, coastlines, snow, fields, and rural views with varied weather and non-iconic framing."
+    },
+    {
+      "category_id": "night_and_low_light",
+      "label": "Night and low-light scenes",
+      "prompt_guidance": "Ordinary low-light and night photography with plausible exposure, mixed illumination, motion, and imperfect visibility; avoid cinematic grading."
+    },
+    {
+      "category_id": "objects_food_and_still_life",
+      "label": "Objects, food, and still life",
+      "prompt_guidance": "Everyday objects, food, market displays, museum objects, tabletops, and cluttered arrangements rather than polished product shots."
+    },
+    {
+      "category_id": "other_long_tail",
+      "label": "Other long-tail content",
+      "prompt_guidance": "Reserve quota for reviewed rare modes that do not fit a major category; inspect representatives before authoring prompts."
+    },
+    {
+      "category_id": "people_and_public_activities",
+      "label": "People and public activities",
+      "prompt_guidance": "Crowds, sports, festivals, public gatherings, and candid multi-person activity; avoid repeated centered portraits and staged poses."
+    },
+    {
+      "category_id": "streets_and_urban_environments",
+      "label": "Streets and urban environments",
+      "prompt_guidance": "Ordinary streets, alleys, squares, canals, residential areas, and mixed-density city views with varied weather and pedestrian activity."
+    },
+    {
+      "category_id": "transportation_and_infrastructure",
+      "label": "Transportation and infrastructure",
+      "prompt_guidance": "Transit viewpoints, roads, railways, vehicles, roundabouts, and supporting infrastructure as ordinary scene elements."
+    }
+  ],
+  "clusters": [
+    {"cluster_id": 0, "category_id": "animals_and_plants", "semantic_summary": "Grazing livestock, dogs, and rural vegetation", "review_status": "reviewed"},
+    {"cluster_id": 1, "category_id": "architecture_and_historic_sites", "semantic_summary": "Domed buildings and large architectural interiors", "review_status": "reviewed"},
+    {"cluster_id": 2, "category_id": "natural_landscapes", "semantic_summary": "Mountain valleys, villages, roads, and streams", "review_status": "reviewed"},
+    {"cluster_id": 3, "category_id": "natural_landscapes", "semantic_summary": "Rugged mountain slopes and rocky ridges", "review_status": "reviewed"},
+    {"cluster_id": 4, "category_id": "architecture_and_historic_sites", "semantic_summary": "Snow-covered formal squares and built gardens", "review_status": "reviewed"},
+    {"cluster_id": 5, "category_id": "objects_food_and_still_life", "semantic_summary": "Everyday objects, food, small animals, and daily scenes", "review_status": "reviewed"},
+    {"cluster_id": 6, "category_id": "natural_landscapes", "semantic_summary": "Forest paths, boardwalks, and woodland", "review_status": "reviewed"},
+    {"cluster_id": 7, "category_id": "natural_landscapes", "semantic_summary": "Snowy mountain and winter landscapes", "review_status": "reviewed"},
+    {"cluster_id": 8, "category_id": "people_and_public_activities", "semantic_summary": "Carousels, fairground rides, and dense public leisure crowds", "review_status": "reviewed"},
+    {"cluster_id": 9, "category_id": "natural_landscapes", "semantic_summary": "Lakes, alpine water, hills, and mountains", "review_status": "reviewed"},
+    {"cluster_id": 10, "category_id": "streets_and_urban_environments", "semantic_summary": "Urban bridges, staircases, squares, and pedestrians", "review_status": "reviewed"},
+    {"cluster_id": 11, "category_id": "architecture_and_historic_sites", "semantic_summary": "Museum and gallery interiors with sculpture", "review_status": "reviewed"},
+    {"cluster_id": 12, "category_id": "architecture_and_historic_sites", "semantic_summary": "Building exteriors and historic facades", "review_status": "reviewed"},
+    {"cluster_id": 13, "category_id": "architecture_and_historic_sites", "semantic_summary": "Ornate church ceilings, frescoes, and interior detail", "review_status": "reviewed"},
+    {"cluster_id": 14, "category_id": "architecture_and_historic_sites", "semantic_summary": "Archaeological sites and overgrown ruins", "review_status": "reviewed"},
+    {"cluster_id": 15, "category_id": "streets_and_urban_environments", "semantic_summary": "Urban waterways, canals, waterfront buildings, and windmills", "review_status": "reviewed"},
+    {"cluster_id": 16, "category_id": "animals_and_plants", "semantic_summary": "Flower close-ups, garden plants, and tulip fields", "review_status": "reviewed"},
+    {"cluster_id": 17, "category_id": "animals_and_plants", "semantic_summary": "Trees, branches, forest vegetation, and streams", "review_status": "reviewed"},
+    {"cluster_id": 18, "category_id": "night_and_low_light", "semantic_summary": "Urban night scenes and illuminated historic buildings", "review_status": "reviewed"},
+    {"cluster_id": 19, "category_id": "natural_landscapes", "semantic_summary": "Snowy mountains, cabins, villages, and winter activity", "review_status": "reviewed"},
+    {"cluster_id": 20, "category_id": "architecture_and_historic_sites", "semantic_summary": "Churches, cathedrals, domes, and bell towers", "review_status": "reviewed"},
+    {"cluster_id": 21, "category_id": "natural_landscapes", "semantic_summary": "Mountain lakes, forested hills, shoreline vegetation, and distant settlements", "review_status": "reviewed"},
+    {"cluster_id": 22, "category_id": "natural_landscapes", "semantic_summary": "Snow-dusted ranges, forested slopes, and winter paths", "review_status": "reviewed"},
+    {"cluster_id": 23, "category_id": "natural_landscapes", "semantic_summary": "Lakeshores, docks, shallow water, and forest edges", "review_status": "reviewed"},
+    {"cluster_id": 24, "category_id": "objects_food_and_still_life", "semantic_summary": "Market displays, figurines, flowers, and cultural objects", "review_status": "reviewed"},
+    {"cluster_id": 25, "category_id": "architecture_and_historic_sites", "semantic_summary": "Historic plazas, courtyards, and monumental buildings", "review_status": "reviewed"},
+    {"cluster_id": 26, "category_id": "streets_and_urban_environments", "semantic_summary": "Cityscapes, rooftops, coastal towns, and urban rivers", "review_status": "reviewed"},
+    {"cluster_id": 27, "category_id": "objects_food_and_still_life", "semantic_summary": "Cheese production rooms, dairy equipment, and cheese-aging racks", "review_status": "reviewed"},
+    {"cluster_id": 28, "category_id": "natural_landscapes", "semantic_summary": "Rocky alpine terrain, mountain ridges, and hikers", "review_status": "reviewed"},
+    {"cluster_id": 29, "category_id": "transportation_and_infrastructure", "semantic_summary": "Train-window views, roads, roundabouts, parked vehicles, and alpine access", "review_status": "reviewed"},
+    {"cluster_id": 30, "category_id": "animals_and_plants", "semantic_summary": "Flowering branches, blossom rows, and trees", "review_status": "reviewed"},
+    {"cluster_id": 31, "category_id": "indoor_daily_scenes", "semantic_summary": "Long indoor hallways and ordinary interior circulation", "review_status": "reviewed"},
+    {"cluster_id": 32, "category_id": "architecture_and_historic_sites", "semantic_summary": "Roman ruins, amphitheaters, columns, and domed structures", "review_status": "reviewed"},
+    {"cluster_id": 33, "category_id": "architecture_and_historic_sites", "semantic_summary": "Fountains, statues, niches, and garden architecture", "review_status": "reviewed"},
+    {"cluster_id": 34, "category_id": "streets_and_urban_environments", "semantic_summary": "Courtyards, alleys, stone paths, walls, and temple streets", "review_status": "reviewed"},
+    {"cluster_id": 35, "category_id": "natural_landscapes", "semantic_summary": "Lakeside reeds, branches, blossoms, and paths", "review_status": "reviewed"},
+    {"cluster_id": 36, "category_id": "streets_and_urban_environments", "semantic_summary": "Tree-lined streets, avenues, neighborhood roads, and park paths", "review_status": "reviewed"},
+    {"cluster_id": 37, "category_id": "natural_landscapes", "semantic_summary": "Lawns, formal greenery, cemetery landscapes, and distant mountains", "review_status": "reviewed"},
+    {"cluster_id": 38, "category_id": "natural_landscapes", "semantic_summary": "Water, rocks, coastal overlooks, and shoreline vegetation", "review_status": "reviewed"},
+    {"cluster_id": 39, "category_id": "objects_food_and_still_life", "semantic_summary": "Bedroom objects, bottles, boxes, jewelry, and tabletop still life", "review_status": "reviewed"},
+    {"cluster_id": 40, "category_id": "streets_and_urban_environments", "semantic_summary": "Cobblestone streets, plazas, street artists, and pedestrians", "review_status": "reviewed"},
+    {"cluster_id": 41, "category_id": "animals_and_plants", "semantic_summary": "Tulips and dense garden flowers", "review_status": "reviewed"},
+    {"cluster_id": 42, "category_id": "architecture_and_historic_sites", "semantic_summary": "Colorful facades, ivy-covered buildings, balconies, and shutters", "review_status": "reviewed"},
+    {"cluster_id": 43, "category_id": "natural_landscapes", "semantic_summary": "Mountain lakes, forested shores, mist, and cliffs", "review_status": "reviewed"},
+    {"cluster_id": 44, "category_id": "people_and_public_activities", "semantic_summary": "Parades, costumes, festivals, crowds, and public events", "review_status": "reviewed"},
+    {"cluster_id": 45, "category_id": "architecture_and_historic_sites", "semantic_summary": "Formal fountains, statues, gardens, and classical architecture", "review_status": "reviewed"},
+    {"cluster_id": 46, "category_id": "natural_landscapes", "semantic_summary": "Rivers, wooded valleys, bridges, and streams", "review_status": "reviewed"},
+    {"cluster_id": 47, "category_id": "natural_landscapes", "semantic_summary": "Forest clearings, wooden structures, meadows, and mountain backdrops", "review_status": "reviewed"},
+    {"cluster_id": 48, "category_id": "natural_landscapes", "semantic_summary": "Flat rural water landscapes, canals, fields, and working land", "review_status": "reviewed"},
+    {"cluster_id": 49, "category_id": "architecture_and_historic_sites", "semantic_summary": "Gothic facades, arches, carvings, and historic stone buildings", "review_status": "reviewed"},
+    {"cluster_id": 50, "category_id": "objects_food_and_still_life", "semantic_summary": "Museum objects, tablets, models, games, and detailed interiors", "review_status": "reviewed"},
+    {"cluster_id": 51, "category_id": "natural_landscapes", "semantic_summary": "Open grassy hillsides, valleys, and distant mountains", "review_status": "reviewed"},
+    {"cluster_id": 52, "category_id": "architecture_and_historic_sites", "semantic_summary": "Garden fountains and stone archways", "review_status": "reviewed"},
+    {"cluster_id": 53, "category_id": "natural_landscapes", "semantic_summary": "Rocky coastlines, beaches, waves, and shore activity", "review_status": "reviewed"},
+    {"cluster_id": 54, "category_id": "animals_and_plants", "semantic_summary": "Wildflowers, botanical close-ups, meadows, and birds", "review_status": "reviewed"},
+    {"cluster_id": 55, "category_id": "other_long_tail", "semantic_summary": "Outdoor sculptures and uncommon landscape objects", "review_status": "reviewed"},
+    {"cluster_id": 56, "category_id": "natural_landscapes", "semantic_summary": "Fields, rolling hills, houses, and open sky", "review_status": "reviewed"},
+    {"cluster_id": 57, "category_id": "natural_landscapes", "semantic_summary": "Misty lakes, mountain roads, cabins, and autumn valleys", "review_status": "reviewed"},
+    {"cluster_id": 58, "category_id": "animals_and_plants", "semantic_summary": "Ducks, seagulls, canals, shorelines, and birds in flight", "review_status": "reviewed"},
+    {"cluster_id": 59, "category_id": "architecture_and_historic_sites", "semantic_summary": "Brick towers, castles, courtyards, historic markets, and colonnades", "review_status": "reviewed"},
+    {"cluster_id": 60, "category_id": "night_and_low_light", "semantic_summary": "Neon urban night scenes and illuminated street events", "review_status": "reviewed"},
+    {"cluster_id": 61, "category_id": "people_and_public_activities", "semantic_summary": "Sports, crowds, arenas, and public gatherings", "review_status": "reviewed"},
+    {"cluster_id": 62, "category_id": "natural_landscapes", "semantic_summary": "Mountain villages, snowy peaks, cliffs, and forests", "review_status": "reviewed"},
+    {"cluster_id": 63, "category_id": "architecture_and_historic_sites", "semantic_summary": "Alpine village buildings, snow-covered roofs, and decorated rural facades", "review_status": "reviewed"}
+  ]
+}

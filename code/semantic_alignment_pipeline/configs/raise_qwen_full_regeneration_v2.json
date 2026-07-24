@@ -1,0 +1,135 @@
+{
+  "schema_version": "raise_t2i_full_regeneration_plan_v2",
+  "plan_id": "raise_qwen3vl_full_regen_1500_v2_20260721",
+  "status": "ready_for_current_anchor_captioning_and_task_construction",
+  "reference": {
+    "dataset": "RAISE",
+    "manifest_role": "full_real_pool",
+    "records": 7844,
+    "embedding_space": "Qwen3-VL-Embedding-2B detector-ready JPEG",
+    "cluster_count": 64,
+    "cluster_seed": 20260720,
+    "category_map": "configs/raise_qwen_detector_category_map_v1.json",
+    "quota_artifact": "prompt_distribution/t2i_prompt_quotas.json"
+  },
+  "output_policy": {
+    "mode": "versioned_full_regeneration",
+    "target_t2i_records": 1500,
+    "run_root": "runs/raise_qwen3vl_full_regen_1500_v2",
+    "dataset_root": "datasets/raise_qwen3vl_full_regen_1500_v2",
+    "detector_ready_root": "detector_ready/raise_t2i_qwen3vl_v2",
+    "old_pool_policy": "retain v1 unchanged until v2 passes QA, embedding audit, duplicate checks, split-integrity checks, and manifest reconciliation; then archive or delete v1",
+    "overwrite_old_pool": false
+  },
+  "prompt_source_policy": {
+    "current_anchor_manifest": "audits/qwen_detector_ready/semantic_alignment/raise_anchor_manifest.jsonl",
+    "representatives_per_cluster": 3,
+    "expected_representatives": 192,
+    "caption_model": "Qwen/Qwen3-VL-8B-Instruct",
+    "must_recaption_current_detector_representatives": true,
+    "do_not_reuse_old_cluster_ids": true,
+    "reason": "The historical prompt catalog used the pre-dedup 8153-image clustering; its numeric cluster IDs are not interchangeable with the current 7844-image detector-facing clustering.",
+    "cluster_guidance_role": "within-category diversity diagnostic; not an exact main-pool balance constraint"
+  },
+  "category_targets": {
+    "animals_and_plants": 136,
+    "architecture_and_historic_sites": 412,
+    "indoor_daily_scenes": 36,
+    "natural_landscapes": 513,
+    "night_and_low_light": 24,
+    "objects_food_and_still_life": 107,
+    "other_long_tail": 10,
+    "people_and_public_activities": 77,
+    "streets_and_urban_environments": 169,
+    "transportation_and_infrastructure": 16
+  },
+  "generator_category_targets": {
+    "gen_flux1_dev_001": {
+      "animals_and_plants": 28,
+      "architecture_and_historic_sites": 82,
+      "indoor_daily_scenes": 7,
+      "natural_landscapes": 103,
+      "night_and_low_light": 5,
+      "objects_food_and_still_life": 21,
+      "other_long_tail": 2,
+      "people_and_public_activities": 15,
+      "streets_and_urban_environments": 34,
+      "transportation_and_infrastructure": 3
+    },
+    "gen_qwen_image_2512_001": {
+      "animals_and_plants": 27,
+      "architecture_and_historic_sites": 83,
+      "indoor_daily_scenes": 7,
+      "natural_landscapes": 103,
+      "night_and_low_light": 4,
+      "objects_food_and_still_life": 22,
+      "other_long_tail": 2,
+      "people_and_public_activities": 15,
+      "streets_and_urban_environments": 34,
+      "transportation_and_infrastructure": 3
+    },
+    "gen_z_image_001": {
+      "animals_and_plants": 27,
+      "architecture_and_historic_sites": 83,
+      "indoor_daily_scenes": 7,
+      "natural_landscapes": 102,
+      "night_and_low_light": 5,
+      "objects_food_and_still_life": 22,
+      "other_long_tail": 2,
+      "people_and_public_activities": 15,
+      "streets_and_urban_environments": 34,
+      "transportation_and_infrastructure": 3
+    },
+    "gen_sd35_medium_001": {
+      "animals_and_plants": 27,
+      "architecture_and_historic_sites": 82,
+      "indoor_daily_scenes": 8,
+      "natural_landscapes": 102,
+      "night_and_low_light": 5,
+      "objects_food_and_still_life": 21,
+      "other_long_tail": 2,
+      "people_and_public_activities": 16,
+      "streets_and_urban_environments": 34,
+      "transportation_and_infrastructure": 3
+    },
+    "gen_sd35_large_001": {
+      "animals_and_plants": 27,
+      "architecture_and_historic_sites": 82,
+      "indoor_daily_scenes": 7,
+      "natural_landscapes": 103,
+      "night_and_low_light": 5,
+      "objects_food_and_still_life": 21,
+      "other_long_tail": 2,
+      "people_and_public_activities": 16,
+      "streets_and_urban_environments": 33,
+      "transportation_and_infrastructure": 4
+    }
+  },
+  "generation_policy": {
+    "target_per_generator": 300,
+    "render_style_family": "photographic",
+    "prompt_family": "raise_camera_aligned_v2",
+    "prompt_group_split_isolation": true,
+    "failed_or_rejected_tasks": "retry within the same category and generator until the accepted pool reaches its planned count",
+    "canonical_negative_prompt_text": "illustration, painting, CGI, 3D render, vector graphic, poster, collage, watermark, fantasy stylization, cinematic color grading, excessive HDR, oversmoothed surfaces, studio product lighting, perfect symmetry, implausible anatomy, duplicated people, garbled prominent text"
+  },
+  "acceptance_policy": {
+    "hard_requirements": [
+      "image decodes successfully",
+      "photographic rendering",
+      "no decoded-RGB exact duplicate",
+      "no prompt-group, lineage, or perceptual group crossing splits",
+      "no metadata or path leakage",
+      "no missing image or orphan image",
+      "human QA passes visible text, anatomy, spatial consistency, and severe stylization checks"
+    ],
+    "diagnostic_only": [
+      "cluster-only probe",
+      "low-complexity visual probe",
+      "Qwen embedding linear probe",
+      "exact per-cluster Real/T2I balance"
+    ],
+    "default_training_manifest": "full 7844 Real + accepted 1500 T2I",
+    "semantic_matched_subset_role": "diagnostic_only"
+  }
+}

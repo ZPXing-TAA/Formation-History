@@ -1,0 +1,43 @@
+# Python and test caches
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+
+# Local environments and secrets
+**/.venv/
+**/venv/
+**/.env
+**/.env.*
+**/*token*
+**/*.key
+**/*.pem
+
+# External data and generated runs
+data/external/
+data/runs/
+code/**/runs/
+code/**/generated_*/
+**/.runtime/
+*.sqlite3
+*.db
+*.log
+
+# OS metadata
+.DS_Store
+**/.DS_Store
+
+# Local research documents and transition records
+/high level files/
+/data/
+/transition/
+*.md
+*.doc
+*.docx
+*.pdf
+*.ppt
+*.pptx
+
+# Legacy Provenance-chain publishing helpers
+/code/local_editing_workflow/hf_upload.py
+/code/local_editing_workflow/hf_resume.py

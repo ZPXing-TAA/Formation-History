@@ -1,0 +1,23 @@
+{
+  "schema_version": "raise_semantic_alignment_config_v2",
+  "reference_dataset": "RAISE",
+  "camera_input": "TIFF",
+  "raw_input_enabled": false,
+  "raise_csv": "data/raise/metadata/RAISE_all.csv",
+  "raise_tiff_root": "data/raise/images/TIFF",
+  "generated_root": "data/generated/formal_open6_v1/ai_generated_root",
+  "planned_tasks": "runs/formal_open6_v1/tasks.jsonl",
+  "output_root": "outputs/semantic_alignment/raise_only_v1",
+  "clip_model_id": "openai/clip-vit-large-patch14",
+  "cluster_count": 64,
+  "official_records": 8156,
+  "corrupt_records": 3,
+  "decoded_rgb_duplicate_records": 309,
+  "full_real_pool_count": 7844,
+  "desired_generated_count": 1500,
+  "prompt_category_map": "configs/raise_qwen_detector_category_map_v1.json",
+  "default_training_manifest_role": "full_pools_class_balanced",
+  "semantic_matched_subset_role": "diagnostic_only",
+  "allowed_render_styles": ["photographic"],
+  "seed": 20260719
+}

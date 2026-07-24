@@ -1,0 +1,67 @@
+# Operating-system and editor metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python caches, environments, and build outputs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+hf_token*
+
+# Model weights and local Hugging Face caches
+.cache/
+huggingface/
+models/
+model_cache/
+checkpoints/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+
+# Generated datasets, task ledgers, worker state, and logs
+datasets/
+data/
+output/
+outputs/
+runs/
+worker_logs/
+worker_pids/
+logs/
+nohup.out
+*.sqlite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-journal
+*.db
+
+# Temporary files
+*.tmp
+*.temp
+*.part

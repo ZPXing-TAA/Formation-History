@@ -1,0 +1,6 @@
+accelerate>=1.10,<2
+diffusers @ git+https://github.com/huggingface/diffusers.git@48fadcc9460efa0e51886ae3b382b8cdd590379a
+Pillow>=11,<13
+numpy>=2,<3
+safetensors>=0.5
+transformers>=5,<6

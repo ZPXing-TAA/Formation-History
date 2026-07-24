@@ -1,0 +1,64 @@
+{
+  "schema_version": "ai_root_formal_catalog_config_v1",
+  "catalog_id": "formal_open6_v1_20260718",
+  "base_seed": 20260718,
+  "seed_sweep_count": 4,
+  "expected_prompt_records": 4400,
+  "expected_task_count": 50500,
+  "generator_family_prompt_groups": {
+    "gen_flux1_dev_001": {
+      "people_portrait": 450,
+      "object_product": 450,
+      "indoor_scene": 350,
+      "outdoor_scene": 400,
+      "night_lowlight": 250,
+      "illustration_graphic": 300,
+      "text_poster_card": 300
+    },
+    "gen_qwen_image_2512_001": {
+      "people_portrait": 450,
+      "object_product": 350,
+      "indoor_scene": 300,
+      "outdoor_scene": 300,
+      "night_lowlight": 200,
+      "illustration_graphic": 700,
+      "text_poster_card": 1200
+    },
+    "gen_z_image_001": {
+      "people_portrait": 650,
+      "object_product": 550,
+      "indoor_scene": 400,
+      "outdoor_scene": 550,
+      "night_lowlight": 350,
+      "illustration_graphic": 350,
+      "text_poster_card": 650
+    },
+    "gen_z_image_turbo_001": {
+      "people_portrait": 125,
+      "object_product": 75,
+      "indoor_scene": 63,
+      "outdoor_scene": 62,
+      "night_lowlight": 38,
+      "illustration_graphic": 112,
+      "text_poster_card": 150
+    },
+    "gen_sd35_medium_001": {
+      "people_portrait": 200,
+      "object_product": 200,
+      "indoor_scene": 175,
+      "outdoor_scene": 200,
+      "night_lowlight": 125,
+      "illustration_graphic": 175,
+      "text_poster_card": 175
+    },
+    "gen_sd35_large_001": {
+      "people_portrait": 200,
+      "object_product": 200,
+      "indoor_scene": 175,
+      "outdoor_scene": 200,
+      "night_lowlight": 125,
+      "illustration_graphic": 175,
+      "text_poster_card": 175
+    }
+  }
+}

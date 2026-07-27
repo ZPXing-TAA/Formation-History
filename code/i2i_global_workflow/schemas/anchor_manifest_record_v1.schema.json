@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/part4_anchor_manifest_record_v1.schema.json",
+  "title": "Formation History Part 4 anchor manifest record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "plan_id", "anchor_id", "subset", "panel_role",
+    "eligible_output_quota_credit_per_editor", "selection_rank",
+    "selection_rank_within_stratum", "source_dataset", "semantic_stratum",
+    "semantic_cluster_id", "lineage_group_id", "assignment_unit",
+    "split_name", "sample_role", "source_record", "upstream_lineage_binding",
+    "lineage_evidence"
+  ],
+  "properties": {
+    "schema_version": {"const": "formation_history_part4_anchor_v1"},
+    "plan_id": {"type": "string", "minLength": 1},
+    "anchor_id": {"type": "string", "pattern": "^p4anchor:[0-9a-f]{20}$"},
+    "subset": {"enum": ["qualification_pilot", "initial_primary", "reserve"]},
+    "panel_role": {"enum": ["qualification_no_quota", "shared_primary", "stratified_reserve"]},
+    "eligible_output_quota_credit_per_editor": {"enum": [0, 1]},
+    "selection_rank": {"type": "integer", "minimum": 1},
+    "selection_rank_within_stratum": {"type": "integer", "minimum": 1},
+    "source_dataset": {"enum": ["RAISE", "MIT-Adobe FiveK"]},
+    "semantic_stratum": {"type": "string", "pattern": "^k64:[0-5][0-9]$|^k64:6[0-3]$"},
+    "semantic_cluster_id": {"type": "integer", "minimum": 0, "maximum": 63},
+    "lineage_group_id": {"type": "string", "minLength": 1},
+    "assignment_unit": {"const": "root_lineage"},
+    "split_name": {"const": "pending_split"},
+    "sample_role": {"const": "collection"},
+    "source_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id", "path", "asset_sha256", "joined_binding_record_sha256",
+        "assignment_line_number", "frozen_assignment_record_sha256",
+        "source_manifest_record_sha256", "source_manifest_line_number",
+        "semantic_summary"
+      ],
+      "properties": {
+        "record_id": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "asset_sha256": {"$ref": "#/$defs/nullableSha256"},
+        "joined_binding_record_sha256": {"$ref": "#/$defs/sha256"},
+        "assignment_line_number": {"type": "integer", "minimum": 1},
+        "frozen_assignment_record_sha256": {"$ref": "#/$defs/sha256"},
+        "source_manifest_record_sha256": {"$ref": "#/$defs/sha256"},
+        "source_manifest_line_number": {"type": "integer", "minimum": 1},
+        "semantic_summary": {"type": ["string", "null"]}
+      }
+    },
+    "upstream_lineage_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semantic_group_id", "frozen_split", "role"],
+      "properties": {
+        "semantic_group_id": {"type": "string", "minLength": 1},
+        "frozen_split": {"enum": ["train", "validation", "test"]},
+        "role": {"const": "lineage_isolation_metadata_only_current_part4_split_pending"}
+      }
+    },
+    "lineage_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant_count", "cluster_votes", "cluster_assignment_policy", "representative_selection_policy"],
+      "properties": {
+        "variant_count": {"type": "integer", "minimum": 1},
+        "cluster_votes": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "integer", "minimum": 1}},
+        "cluster_assignment_policy": {"const": "modal_k64_then_lowest_cluster_tie_break"},
+        "representative_selection_policy": {"const": "seeded_hash_within_modal_cluster"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "nullableSha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"subset": {"const": "qualification_pilot"}}},
+      "then": {"properties": {"eligible_output_quota_credit_per_editor": {"const": 0}}}
+    }
+  ]
+}

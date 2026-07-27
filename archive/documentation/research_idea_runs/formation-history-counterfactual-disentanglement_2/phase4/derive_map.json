@@ -1,0 +1,163 @@
+{
+  "title_zh": "历史集合：面向可拒判图像来源分析的反事实校准",
+  "plain_motivation_en": "Final-image provenance is an inverse problem with no guaranteed unique answer. Pixels inherited from a camera, a whole-image variational autoencoder (VAE) or diffusion pass, synthesis within a region of interest (ROI), and the semantic edit itself can change overlapping RGB evidence. Recompression, resizing, and blur may erase one trace or imitate another. The core problem is therefore not only weak generalization: one final observation may be compatible with several formation histories, yet conventional systems force it into one authenticity label.\n\nExisting systems mainly stop at image-level detection. B-Free builds semantically matched examples, including default-inpaint and restored-background variants, but combines them into a binary generated-image target. SPAI measures departure from a learned real-image spectral distribution, while ZED measures excess coding surprise under a real-image model. These scores can indicate that an image is unusual or synthetic, but they do not separate global reconstruction from a local intervention when source, prompt, seed, operation, and ROI are matched. What is needed is a calibrated posterior over a declared finite set of formation histories, together with abstention when the final pixels do not support one unique history.\n\nThis gap is timely because recent work has exposed diverse deployment conditions while controlled formation comparisons have become practical. The NTIRE 2026 in-the-wild challenge emphasizes heterogeneous generators and realistic transformations; HEDGE and FeatDistill show that degradation and generator shifts remain central even for stronger ensembles; and the GPT-Image-2 in-the-wild dataset documents provenance loss after platform processing. Meanwhile, public COCO masks, reproducible SDXL reconstruction and inpainting pipelines, frozen DINOv2 features, and finite-sample conformal calibration allow uncontrolled binary mixtures to be replaced with source-matched history families.\n\nPrior methods stopped for structural reasons. B-Free uses binary supervision aimed at generator detection rather than event-level formation attribution under ambiguity. SPAI reduces evidence to one global spectral-deviation statistic, without the matched interventions needed to separate overlapping global resampling and within-ROI synthesis effects. ZED uses a one-dimensional image-level anomaly formulation without a construction oracle or paired residual basis for distinguishing formation events.\n\nIf this gap closes, provenance reporting becomes set-valued and auditable. The system identifies a history only when evidence supports it; otherwise, it returns the exact alternatives still compatible with the pixels, event marginals, and a camera-descent map. Robustness questions then become calibrated statements about which formation evidence survives a processing chain, rather than another binary accuracy claim.",
+  "plain_motivation_zh": "仅根据最终图像判断其形成来源，是一个不保证存在唯一答案的逆问题。来自相机的像素、一次全图变分自编码器（VAE）或扩散处理、感兴趣区域（ROI）内的合成，以及语义编辑本身，都可能改变彼此重叠的 RGB 证据。重新压缩、缩放和模糊还可能抹去某种痕迹，或制造出类似另一种痕迹的效果。因此，核心问题不只是泛化能力不足，而是同一幅最终图像可能同时符合多种形成历史，传统系统却仍把它强制归入单一真实性标签。\n\n现有系统大多止步于图像级检测。B-Free 构造语义匹配的样本，并包含默认修复和恢复背景等变体，但最终仍把它们合并为二元生成图像目标。SPAI 衡量图像相对学习到的真实图像频谱分布的偏离，ZED 则衡量图像在真实图像模型下额外产生的编码意外度。这些分数可以说明图像异常或可能由生成模型产生，却无法在来源、提示词、随机种子、操作和 ROI 都匹配时，区分全局重建与局部干预。真正需要的是：对预先声明的有限形成历史集合给出经过校准的后验概率，并在最终像素不足以支持唯一历史时拒绝做单一判断。\n\n现在解决这一缺口具有现实条件。一方面，近期工作揭示了部署环境的多样性：NTIRE 2026 野外场景挑战强调异构生成器和真实变换，HEDGE 与 FeatDistill 表明即使使用更强的集成方法，退化和生成器迁移仍是核心问题，GPT-Image-2 野外数据集也记录了平台处理后的来源信息损失。另一方面，公开的 COCO 掩码、可复现的 SDXL 重建与图像修复流程、冻结的 DINOv2 特征和有限样本共形校准，使研究者能够用来源匹配的历史家族替代不可控的二元混合，并测量证据何时足以识别、何时必须拒判。\n\n已有方法停在当前位置有结构性原因。B-Free 的二元监督目标是生成器检测，而不是在观测歧义下进行事件级形成归因。SPAI 把证据压缩为单一的全局频谱偏离统计量，缺少区分全局重采样效应与 ROI 内合成效应所需的匹配干预结构。ZED 使用一维图像级异常表述，没有构造真值记录，也没有用于区分不同形成事件的成对残差基。\n\n如果这一缺口被补上，来源报告就可以变成集合式且可审计的结果。系统只在证据充分时确认一种历史；否则返回仍与像素相容的具体备选历史、事件边缘概率以及相机来源像素图。这样，鲁棒性问题就不再只是另一个二元准确率结论，而会变成经过校准的陈述：在一条处理链之后，哪些形成证据仍然保留下来。",
+  "plain_method_steps_en": [
+    {
+      "step_id": "S1",
+      "what_to_do": "Before rendering derivatives, assign every MS-COCO 2017 source photograph and instance mask to exactly one training, validation, calibration, or test partition. The output is a source-disjoint split manifest.",
+      "why_this_makes_sense": "Because observations are organized as source families, blocking at the source level is necessary for valid generalization estimates and exchangeable conformal calibration units."
+    },
+    {
+      "step_id": "S2",
+      "what_to_do": "For each source, use logged SDXL settings to render the no-edit reconstruction x_R and ordinary inpaint x_G, then create x_L by restoring x_C outside the mask. Keep the replacement prompt, seed, mask, and checkpoint records, and output the four-history family F=(x_C,x_R,x_G,x_L,m) with an external construction oracle.",
+      "why_this_makes_sense": "The family changes the formation path while holding the source, semantic operation, prompt, seed, and ROI fixed, which directly controls the confounding between global and local effects."
+    },
+    {
+      "step_id": "S3",
+      "what_to_do": "After rendering, apply the declared JPEG, WebP, bicubic-resize, and Gaussian-blur transformations to every family member while retaining the original family and split identifiers. The output is a perturbation-stratified, source-linked collection.",
+      "why_this_makes_sense": "The proposal predicts that destructive processing enlarges compatible-history sets when formation evidence becomes less separable, rather than merely lowering binary detection performance."
+    },
+    {
+      "step_id": "S4",
+      "what_to_do": "Run frozen DINOv2 ViT-B/14 on 518-pixel crops, cache patch tokens z_j, and send them through a trainable two-layer projection φ to produce u_j. At inference, provide only one final RGB image, without its source image or mask.",
+      "why_this_makes_sense": "Using a fixed strong encoder keeps the claimed contribution focused on formation-aware residual learning and calibration instead of backbone scaling."
+    },
+    {
+      "step_id": "S5",
+      "what_to_do": "From projected tokens u_j, form the matched residuals delta_R, delta_B, delta_G, and delta_L. Minimize paired residual misalignment and global/local cosine overlap, and backpropagate through φ to learn separate global and local effect bases and the counterfactual residual margin M_cf.",
+      "why_this_makes_sense": "Within-family contrasts remove source content and test whether global resampling and local synthesis have transferable residual directions."
+    },
+    {
+      "step_id": "S6",
+      "what_to_do": "Update only φ and the prediction heads while jointly optimizing four-history cross-entropy, ROI patch binary cross-entropy, residual alignment, and orthogonality. Produce q_theta, patch probabilities pi_j, event marginals, and a camera-descent map from projected tokens, history labels, masks, and residual losses.",
+      "why_this_makes_sense": "A structured posterior keeps distinctions that binary authenticity and global anomaly scores merge, while the patch head links history inference to the spatial location of camera-descended pixels."
+    },
+    {
+      "step_id": "S7",
+      "what_to_do": "Fit vector temperature scaling on validation families, aggregate nonconformity scores within each calibration source family, and compute class-conditional tau_h at alpha=0.1. Return Gamma_0.1 as either a singleton decision or a compatible-history abstention set instead of forcing an argmax.",
+      "why_this_makes_sense": "Family-level conformal calibration represents the identifiability boundary and avoids counting postprocessing duplicates as independent evidence."
+    },
+    {
+      "step_id": "S8",
+      "what_to_do": "Using calibrated outputs, the construction oracle, perturbation strata, and baseline predictions, compute exact-history macro accuracy, wrong-singleton rate, class-conditional coverage, mean set size, binary area under the receiver operating characteristic curve (AUC), and camera-descent intersection over union (IoU). Report source-family bootstrap intervals against the declared detector baselines.",
+      "why_this_makes_sense": "These measures separate useful abstention from general confidence loss and test whether ambiguity can increase while binary discrimination changes little."
+    },
+    {
+      "step_id": "S9",
+      "what_to_do": "Repeat training with permuted family membership and with lambda_cf=0, fit a linear probe using only the residual bases, and freeze the full model for transfer to a second independently rendered, provenance-logged reconstruction and inpainting pipeline.",
+      "why_this_makes_sense": "The permutation control, orthogonality removal, basis-sufficiency probe, and directional transfer test whether the result comes from the proposed formation mechanism rather than shortcuts or artifacts of one construction pipeline."
+    }
+  ],
+  "plain_method_steps_zh": [
+    {
+      "step_id": "S1",
+      "what_to_do": "在生成任何衍生图像之前，把每张 MS-COCO 2017 来源照片及其实例掩码唯一分配到训练、验证、校准或测试分区，输出来源互不重叠的数据划分清单。",
+      "why_this_makes_sense": "观测样本按来源家族组织，因此必须在来源层面阻断重叠，才能得到有效的泛化估计，并满足共形校准单元的可交换性要求。"
+    },
+    {
+      "step_id": "S2",
+      "what_to_do": "对每个来源，使用有完整日志的 SDXL 设置生成无编辑重建 x_R 和普通图像修复 x_G，再把掩码外区域恢复为 x_C，得到 x_L。记录替换提示词、随机种子、掩码和检查点，输出四历史家族 F=(x_C,x_R,x_G,x_L,m) 及外部构造真值记录。",
+      "why_this_makes_sense": "该家族只改变形成路径，同时固定来源、语义操作、提示词、随机种子和 ROI，因此能直接控制全局效应与局部效应之间的混淆。"
+    },
+    {
+      "step_id": "S3",
+      "what_to_do": "渲染完成后，对家族中的每个成员应用预先声明的 JPEG、WebP、双三次缩放和高斯模糊变换，同时保留原始家族与数据分区标识，输出按扰动分层且与来源关联的历史家族。",
+      "why_this_makes_sense": "方案预测：当形成证据变得更难区分时，破坏性处理应扩大兼容历史集合，而不只是降低二元检测性能。"
+    },
+    {
+      "step_id": "S4",
+      "what_to_do": "在 518 像素裁剪图上运行冻结的 DINOv2 ViT-B/14，缓存图块 token z_j，再通过可训练的两层投影 φ 得到 u_j。推理时只输入一张最终 RGB 图像，不提供来源图像或掩码。",
+      "why_this_makes_sense": "固定强编码器可以把贡献限制在形成感知的残差学习与校准上，避免把提升归因于扩大骨干网络。"
+    },
+    {
+      "step_id": "S5",
+      "what_to_do": "从投影 token u_j 构造匹配残差 delta_R、delta_B、delta_G 和 delta_L，同时最小化成对残差错位与全局/局部余弦重叠，并通过 φ 反向传播，学习分离的全局效应基、局部效应基和反事实残差间隔 M_cf。",
+      "why_this_makes_sense": "家族内部对比可以消除来源内容，并检验全局重采样与局部合成是否具有可迁移的残差方向。"
+    },
+    {
+      "step_id": "S6",
+      "what_to_do": "只更新 φ 和预测头，同时优化四历史交叉熵、ROI 图块二元交叉熵、残差对齐与正交约束。利用投影 token、历史标签、掩码和残差损失，输出 q_theta、图块概率 pi_j、事件边缘概率和相机来源像素图。",
+      "why_this_makes_sense": "结构化后验能保留二元真实性分数和全局异常分数会合并掉的历史差异，而图块预测头把历史推断与相机来源像素的空间位置连接起来。"
+    },
+    {
+      "step_id": "S7",
+      "what_to_do": "在验证家族上拟合向量温度缩放，在每个校准来源家族内部聚合不一致度分数，并在 alpha=0.1 时计算类别条件 tau_h。返回 Gamma_0.1：它可以是单一历史，也可以是兼容历史拒判集合，而不是强制输出 argmax。",
+      "why_this_makes_sense": "家族级共形校准把可识别性边界转化为可执行规则，并避免把同一来源的后处理副本当作独立证据。"
+    },
+    {
+      "step_id": "S8",
+      "what_to_do": "基于校准输出、构造真值记录、扰动分层和基线预测，计算精确历史宏平均准确率、错误单例率、类别条件覆盖率、平均集合大小、二元受试者工作特征曲线下面积（AUC）和相机来源图交并比（IoU），并相对预先声明的检测器基线报告来源家族 bootstrap 区间。",
+      "why_this_makes_sense": "这些指标能区分有用的拒判与一般性的置信度下降，并检验歧义是否会在二元区分能力变化很小时仍然增大。"
+    },
+    {
+      "step_id": "S9",
+      "what_to_do": "分别在打乱家族成员关系和 lambda_cf=0 的条件下重新训练；仅使用残差基拟合线性探针；再冻结完整模型，将其迁移到第二条独立渲染且具有来源日志的重建与图像修复流程。",
+      "why_this_makes_sense": "家族置换、移除正交约束、残差基充分性探针和定向迁移共同检验结果是否来自所提出的形成机制，而不是捷径学习或单一构造流程的伪影。"
+    }
+  ],
+  "plain_method_modules_en": [
+    {
+      "module_id": "Background",
+      "purpose_oneline": "Prepare source-disjoint data and fixed image features without changing the claimed formation mechanism.",
+      "step_ids": ["S1", "S4"]
+    },
+    {
+      "module_id": "Source-Matched History Construction",
+      "purpose_oneline": "Build controlled four-history families and preserve their identity under declared postprocessing transformations.",
+      "step_ids": ["S2", "S3"]
+    },
+    {
+      "module_id": "Counterfactual Residual Disentanglement",
+      "purpose_oneline": "Use within-family contrasts to learn separate global-resampling and local-synthesis effect bases.",
+      "step_ids": ["S5"]
+    },
+    {
+      "module_id": "Structured History Inference",
+      "purpose_oneline": "Predict four-history probabilities, event marginals, and the camera-descent map from one final RGB image.",
+      "step_ids": ["S6"]
+    },
+    {
+      "module_id": "Family-Aware Compatible-Set Calibration",
+      "purpose_oneline": "Convert history posteriors into calibrated singleton decisions or explicit compatible-history sets.",
+      "step_ids": ["S7"]
+    },
+    {
+      "module_id": "Evaluation and Mechanism Stress Tests",
+      "purpose_oneline": "Measure identification and abstention behavior, then test residual-basis sufficiency, controls, and transfer.",
+      "step_ids": ["S8", "S9"]
+    }
+  ],
+  "plain_method_modules_zh": [
+    {
+      "module_id": "Background",
+      "purpose_oneline": "准备来源互不重叠的数据和固定图像特征，不改变方案所主张的形成机制。",
+      "step_ids": ["S1", "S4"]
+    },
+    {
+      "module_id": "Source-Matched History Construction",
+      "purpose_oneline": "构造受控的四历史家族，并在预先声明的后处理变换中保留家族身份。",
+      "step_ids": ["S2", "S3"]
+    },
+    {
+      "module_id": "Counterfactual Residual Disentanglement",
+      "purpose_oneline": "利用家族内部对比，学习彼此分离的全局重采样效应基和局部合成效应基。",
+      "step_ids": ["S5"]
+    },
+    {
+      "module_id": "Structured History Inference",
+      "purpose_oneline": "从一张最终 RGB 图像预测四历史概率、事件边缘概率和相机来源像素图。",
+      "step_ids": ["S6"]
+    },
+    {
+      "module_id": "Family-Aware Compatible-Set Calibration",
+      "purpose_oneline": "把历史后验转换为经过校准的单一判断或明确的兼容历史集合。",
+      "step_ids": ["S7"]
+    },
+    {
+      "module_id": "Evaluation and Mechanism Stress Tests",
+      "purpose_oneline": "测量识别与拒判行为，并检验残差基充分性、控制实验和迁移表现。",
+      "step_ids": ["S8", "S9"]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": "formation_history_joint_part4_part5_editor_registry_v2",
+  "registry_id": "joint_part4_part5_local_registry_v2_20260726",
+  "status": "three_editor_roster_frozen_pending_qualification",
+  "formal_execution_authorized": false,
+  "accepted_target_per_admitted_editor": 300,
+  "editors": [
+    {
+      "editor_id": "sdxl_img2img",
+      "display_name": "SDXL img2img",
+      "model": {
+        "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+        "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+        "pipeline_class": "StableDiffusionXLImg2ImgPipeline",
+        "access_mode": "open_local",
+        "runtime_revision": "diffusers:48fadcc9460efa0e51886ae3b382b8cdd590379a",
+        "snapshot_content_sha256": null,
+        "local_snapshot_path": "/data4/xzp/formation_history_editors/models/stable-diffusion-xl-base-1.0",
+        "snapshot_status": "verified_required_fp16_diffusers_subset",
+        "verified_file_count": 21
+      },
+      "seed_control": {
+        "mode": "explicit_local_generator_recorded",
+        "replay_claim": "candidate_until_runtime_qualification"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:sdxl_img2img:base-v2",
+        "recipe_version": "v2",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_img2img_call",
+        "frozen_parameters": {}
+      },
+      "part5_qualification_recipe": {
+        "recipe_id": "p5qual:sdxl_img2img:base-v2",
+        "recipe_version": "v2",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global_local_semantic",
+        "workflow": "single_full_canvas_img2img_call",
+        "frozen_parameters": {},
+        "forbidden_assistance": [
+          "mask",
+          "controlnet",
+          "crop_edit_paste",
+          "source_overlay",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "part4_admission_status": "qualification_required",
+      "part5_admission_status": "conditional_four_operation_gate_required"
+    },
+    {
+      "editor_id": "flux_1_kontext_dev",
+      "display_name": "FLUX.1 Kontext-dev",
+      "model": {
+        "model_id": "black-forest-labs/FLUX.1-Kontext-dev",
+        "revision": "24e9dedc4ef646698dc8eb4e18ae2cec3c9fea0d",
+        "pipeline_class": "FluxKontextPipeline",
+        "access_mode": "open_local_gated",
+        "runtime_revision": "diffusers:48fadcc9460efa0e51886ae3b382b8cdd590379a",
+        "snapshot_content_sha256": null,
+        "local_snapshot_path": null,
+        "snapshot_status": "blocked_gated_repository_access_denied_for_xzp721",
+        "verified_file_count": 0
+      },
+      "seed_control": {
+        "mode": "explicit_local_generator_recorded",
+        "replay_claim": "candidate_until_runtime_qualification"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:flux_1_kontext_dev:base-v2",
+        "recipe_version": "v2",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_instruction_edit_call",
+        "frozen_parameters": {}
+      },
+      "part5_qualification_recipe": {
+        "recipe_id": "p5qual:flux_1_kontext_dev:base-v2",
+        "recipe_version": "v2",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global_local_semantic",
+        "workflow": "single_full_canvas_instruction_edit_call",
+        "frozen_parameters": {},
+        "forbidden_assistance": [
+          "mask",
+          "crop_edit_paste",
+          "source_overlay",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "part4_admission_status": "qualification_required",
+      "part5_admission_status": "four_operation_gate_required"
+    },
+    {
+      "editor_id": "qwen_image_edit_2511",
+      "display_name": "Qwen-Image-Edit-2511",
+      "model": {
+        "model_id": "Qwen/Qwen-Image-Edit-2511",
+        "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+        "pipeline_class": "QwenImageEditPlusPipeline",
+        "access_mode": "open_local",
+        "runtime_revision": "diffusers:48fadcc9460efa0e51886ae3b382b8cdd590379a",
+        "snapshot_content_sha256": null,
+        "local_snapshot_path": "/data4/xzp/formation_history_editors/models/Qwen-Image-Edit-2511",
+        "snapshot_status": "verified_full_snapshot",
+        "verified_file_count": 35
+      },
+      "seed_control": {
+        "mode": "explicit_local_generator_recorded",
+        "replay_claim": "candidate_until_runtime_qualification"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:qwen_image_edit_2511:base-v2",
+        "recipe_version": "v2",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_instruction_edit_call",
+        "frozen_parameters": {}
+      },
+      "part5_qualification_recipe": {
+        "recipe_id": "p5qual:qwen_image_edit_2511:base-v2",
+        "recipe_version": "v2",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global_local_semantic",
+        "workflow": "single_full_canvas_instruction_edit_call",
+        "frozen_parameters": {},
+        "forbidden_assistance": [
+          "mask",
+          "crop_edit_paste",
+          "source_overlay",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "part4_admission_status": "qualification_required",
+      "part5_admission_status": "four_operation_gate_required"
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "editor_id": "z_image_img2img",
+      "model_id": "Tongyi-MAI/Z-Image",
+      "revision": "04cc4abb7c5069926f75c9bfde9ef43d49423021",
+      "part4_status": "not_admitted_current_round",
+      "part5_status": "not_admitted_current_round",
+      "evidence_ref": "data/runs/i2i_global/zimage_capability_gate_v1_20260726/capability_evidence.json"
+    },
+    {
+      "editor_id": "gpt_image_2_edit",
+      "model_id": "gpt-image-2",
+      "part4_status": "deferred_no_source_upload",
+      "part5_status": "deferred_no_source_upload",
+      "evidence_ref": null
+    }
+  ]
+}

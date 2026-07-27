@@ -1,0 +1,191 @@
+{
+  "schema_version": "formation_history_part4_editor_registry_v1",
+  "registry_id": "part4_i2i_global_qualification_registry_v1_20260726",
+  "status": "dry_run_contract_only",
+  "formal_execution_authorized": false,
+  "editors": [
+    {
+      "editor_id": "sdxl_img2img",
+      "display_name": "SDXL img2img",
+      "model": {
+        "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+        "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+        "pipeline_class": "StableDiffusionXLImg2ImgPipeline",
+        "access_mode": "open_local",
+        "runtime_revision": null,
+        "snapshot_content_sha256": null
+      },
+      "seed_control": {
+        "mode": "explicit_local_generator_recorded",
+        "replay_claim": "candidate_until_runtime_qualification"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:sdxl_img2img:base-v1",
+        "recipe_version": "v1",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_img2img_call",
+        "parameter_status": "pending_qualification_freeze",
+        "frozen_parameters": {},
+        "forbidden_assistance": [
+          "mask",
+          "controlnet",
+          "crop_edit_paste",
+          "source_overlay",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "rights_gates": [
+        {"gate_id": "source_local_derivative_allowed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "model_terms_and_license_reviewed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "output_release_tier_approved", "required": true, "status": "unverified", "evidence_ref": null}
+      ],
+      "evidence_requirements": [
+        "exact_model_and_runtime_revision",
+        "input_output_and_recipe_hashes",
+        "full_canvas_runner_trace",
+        "independent_output_raster",
+        "paired_content_preservation_qa"
+      ]
+    },
+    {
+      "editor_id": "flux_1_kontext_dev",
+      "display_name": "FLUX.1 Kontext-dev",
+      "model": {
+        "model_id": "black-forest-labs/FLUX.1-Kontext-dev",
+        "revision": "24e9dedc4ef646698dc8eb4e18ae2cec3c9fea0d",
+        "pipeline_class": "FluxKontextPipeline",
+        "access_mode": "open_local_gated",
+        "runtime_revision": null,
+        "snapshot_content_sha256": null
+      },
+      "seed_control": {
+        "mode": "explicit_local_generator_recorded",
+        "replay_claim": "candidate_until_runtime_qualification"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:flux_1_kontext_dev:base-v1",
+        "recipe_version": "v1",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_instruction_edit_call",
+        "parameter_status": "pending_qualification_freeze",
+        "frozen_parameters": {},
+        "forbidden_assistance": [
+          "mask",
+          "crop_edit_paste",
+          "source_overlay",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "rights_gates": [
+        {"gate_id": "source_local_derivative_allowed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "gated_repository_access_and_terms_accepted", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "model_terms_and_license_reviewed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "output_release_tier_approved", "required": true, "status": "unverified", "evidence_ref": null}
+      ],
+      "evidence_requirements": [
+        "exact_model_and_runtime_revision",
+        "input_output_and_recipe_hashes",
+        "full_canvas_runner_trace",
+        "independent_output_raster",
+        "paired_content_preservation_qa"
+      ]
+    },
+    {
+      "editor_id": "qwen_image_edit_2511",
+      "display_name": "Qwen-Image-Edit-2511",
+      "model": {
+        "model_id": "Qwen/Qwen-Image-Edit-2511",
+        "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+        "pipeline_class": "QwenImageEditPlusPipeline",
+        "access_mode": "open_local",
+        "runtime_revision": null,
+        "snapshot_content_sha256": null
+      },
+      "seed_control": {
+        "mode": "explicit_local_generator_recorded",
+        "replay_claim": "candidate_until_runtime_qualification"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:qwen_image_edit_2511:base-v1",
+        "recipe_version": "v1",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_instruction_edit_call",
+        "parameter_status": "pending_qualification_freeze",
+        "frozen_parameters": {},
+        "forbidden_assistance": [
+          "mask",
+          "crop_edit_paste",
+          "source_overlay",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "rights_gates": [
+        {"gate_id": "source_local_derivative_allowed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "model_terms_and_license_reviewed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "output_release_tier_approved", "required": true, "status": "unverified", "evidence_ref": null}
+      ],
+      "evidence_requirements": [
+        "exact_model_and_runtime_revision",
+        "input_output_and_recipe_hashes",
+        "full_canvas_runner_trace",
+        "independent_output_raster",
+        "paired_content_preservation_qa"
+      ]
+    },
+    {
+      "editor_id": "gpt_image_2_edit",
+      "display_name": "GPT-image-2 edit",
+      "model": {
+        "model_id": "gpt-image-2",
+        "revision": null,
+        "api_endpoint": "/v1/images/edits",
+        "access_mode": "closed_api",
+        "runtime_revision": null,
+        "snapshot_content_sha256": null
+      },
+      "seed_control": {
+        "mode": "unavailable",
+        "replay_claim": "matched_nonreplayable"
+      },
+      "part4_qualification_recipe": {
+        "recipe_id": "p4qual:gpt_image_2_edit:base-v1",
+        "recipe_version": "v1",
+        "status": "candidate_contract_not_frozen",
+        "history_label": "i2i_global",
+        "workflow": "single_full_canvas_api_edit_call",
+        "parameter_status": "pending_qualification_freeze",
+        "frozen_parameters": {
+          "model": "gpt-image-2",
+          "endpoint": "/v1/images/edits",
+          "input_fidelity": "high"
+        },
+        "forbidden_assistance": [
+          "mask",
+          "crop_edit_paste",
+          "client_source_overlay",
+          "client_passthrough",
+          "per_image_parameter_tuning"
+        ]
+      },
+      "rights_gates": [
+        {"gate_id": "source_derivative_allowed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "third_party_api_upload_allowed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "api_terms_and_retention_snapshot_reviewed", "required": true, "status": "unverified", "evidence_ref": null},
+        {"gate_id": "output_release_tier_approved", "required": true, "status": "unverified", "evidence_ref": null}
+      ],
+      "evidence_requirements": [
+        "request_id_and_collection_window",
+        "actual_returned_model_slug",
+        "redacted_request_and_response_metadata",
+        "independent_complete_output_raster",
+        "no_client_overlay_or_passthrough",
+        "nontrivial_full_canvas_reconstruction_evidence",
+        "input_output_and_recipe_hashes",
+        "paired_content_preservation_qa"
+      ]
+    }
+  ]
+}

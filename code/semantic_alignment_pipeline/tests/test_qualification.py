@@ -28,7 +28,13 @@ REPO_ROOT = PIPELINE_ROOT.parents[1]
 SCHEMA = REPO_ROOT / "data" / "schemas" / "formation_qualification_v1.schema.json"
 REGISTRY = PIPELINE_ROOT / "configs" / "fhv2_matched_semantic_plan_smoke_v1.json"
 BUILDER = PIPELINE_ROOT / "scripts" / "fhv2_qualification_v1" / "build_phase_ab_smoke.py"
-P6_R2_CONFIG = PIPELINE_ROOT / "configs" / "p6_flux1_fill_operation_recipes_v2.json"
+P6_R2_CONFIG = (
+    REPO_ROOT
+    / "archive"
+    / "configs"
+    / "semantic_alignment_legacy"
+    / "p6_flux1_fill_operation_recipes_v2.json"
+)
 P6_R3_CONFIG = PIPELINE_ROOT / "configs" / "p6_flux1_fill_operation_recipes_v3.json"
 P5_P7_P8_POLICY = PIPELINE_ROOT / "configs" / "p5_p7_p8_qualification_policy_v2.json"
 

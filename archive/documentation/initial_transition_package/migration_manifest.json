@@ -1,0 +1,106 @@
+{
+  "schema_version": "formation_history_transition_manifest_v2",
+  "created_at": "2026-07-23",
+  "corrected_at": "2026-07-24",
+  "mode": "copy_first",
+  "source_workspace": "/Users/xingzhengpeng/CODEZONE/AIGC Detection/Provenance chain",
+  "target_workspace": "/Users/xingzhengpeng/CODEZONE/AIGC Detection/Fromation History",
+  "canonical_entry": "high level files/FA_Qwen_LR_scientific_method_specification.md",
+  "copied_groups": [
+    {
+      "target": "high level files/core",
+      "source": "source high level idea/sub project/formation_history_*.md",
+      "purpose": "Formation History research plan, computational method, nine-part plan, progress, and direction review"
+    },
+    {
+      "target": "high level files/provenance_foundation",
+      "source": "source high level idea/AIGC_provenance_chain_computational_models.md plus final_formulation/training_set_construction_protocol with English and Chinese revisions",
+      "purpose": "Broader provenance-chain definitions referenced by the MVP"
+    },
+    {
+      "target": "high level files/implementation_evidence",
+      "source": "source high level idea/sub project/{raise_*.md,semantic_distribution_alignment_plan_zh.md,artifacts,assets}",
+      "purpose": "RAISE/T2I audit evidence and nine-part visual pilot"
+    },
+    {
+      "target": "high level files/references",
+      "source": "selected root-level provenance-chain and data-collection documents",
+      "purpose": "Supporting protocol and shortcut-mitigation references"
+    },
+    {
+      "target": "high level files/presentations",
+      "source": "projects/formation_history_data_report_pptmaster_20260722_ppt169_20260722 and projects/formation_history_advisor_progress_simple_20260722_ppt169_20260722",
+      "purpose": "Final PPTX exports and source notes without build caches"
+    },
+    {
+      "target": "code",
+      "source": "ai_root_generation_pipeline, semantic_alignment_pipeline, and local_editing_workflow",
+      "purpose": "Formation History experiment support plus explicitly labeled upstream producer and adapter snapshots"
+    }
+  ],
+  "external_dependencies": [
+    {
+      "name": "camera_intake_workflow",
+      "owner": "Provenance chain",
+      "canonical_location": "/Users/xingzhengpeng/CODEZONE/AIGC Detection/Provenance chain/camera_intake_workflow",
+      "target_copy_status": "removed_to_trash",
+      "formation_history_interface": "verified camera-root manifests and asset hashes"
+    },
+    {
+      "name": "real_pilot",
+      "owner": "Provenance chain",
+      "canonical_location": "/Users/xingzhengpeng/CODEZONE/AIGC Detection/Provenance chain/real_pilot",
+      "target_copy_status": "removed_to_trash",
+      "formation_history_interface": "versioned camera-pilot provenance labels or an explicit exported snapshot"
+    }
+  ],
+  "intentionally_not_copied": [
+    "camera_intake_workflow code, tests, and generated transfer checks (owned by Provenance chain)",
+    "real_pilot images, label builder, and registry (owned by Provenance chain)",
+    "local_editing_workflow/runs",
+    "pilot_export_workflow/generated_*",
+    "remote /data0 and /data4 model, dataset, and run trees",
+    "nested git metadata, preview servers, backups, caches, and temporary logs"
+  ],
+  "known_limitations": [
+    "No unified nine-class Formation History dataset writer is present yet.",
+    "No FA-Qwen-LR training implementation is present yet.",
+    "The nine-part pilot catalog is visual prototype evidence and is not strict-eligible.",
+    "Historical reports retain original remote paths for audit provenance.",
+    "The local-editing snapshot requires an adapter from provenance_chain_v1 to the Formation History labels."
+  ],
+  "source_preservation": {
+    "original_workspace_unchanged_by_migration": true,
+    "cutover_requires": [
+      "run the copied unit tests",
+      "mount external image/data roots and recheck hashes",
+      "review the copied reports and relative links",
+      "only then remove or archive the old copies"
+    ]
+  },
+  "validation": {
+    "relative_markdown_links": "passed",
+    "relative_html_image_links": "passed",
+    "pilot_gallery_file_count": 38,
+    "pptx_zip_integrity": "passed",
+    "json_snapshot_parse": "passed",
+    "code_tests": {
+      "ai_root_generation_pipeline": "13 passed",
+      "semantic_alignment_pipeline": "21 passed"
+    },
+    "upstream_dependency_checks": {
+      "camera_intake_workflow_source_tests": "3 passed; informational only, not a Formation History-owned test suite",
+      "real_pilot_source_registry_json": "passed; upstream input only"
+    }
+  },
+  "ownership_correction": {
+    "date": "2026-07-24",
+    "removed_from_target": [
+      "code/camera_intake_workflow",
+      "code/real_pilot"
+    ],
+    "reason": "Both components implement Provenance chain acquisition and registration infrastructure rather than Formation History methods.",
+    "canonical_originals_preserved": true,
+    "recoverable_copy_location": "/Users/xingzhengpeng/.Trash/Fromation History upstream copies 20260724"
+  }
+}

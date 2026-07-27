@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.55cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{fontspec}
+\usepackage[CJKmath=true]{xeCJK}
+% CJK main font is resolved at COMPILE time on the actual machine, not baked in at
+% generation time, so a .tex generated on one OS still renders on another (the older
+% Python-side probe hardcoded one OS's font name into the file and broke when moved).
+% Walk a cross-platform priority list and use the first font that exists; AutoFakeBold
+% + AutoFakeSlant give bold/italic CJK even on faces that ship no bold/italic cut.
+\newcommand{\setCJKto}[1]{\setCJKmainfont{#1}[AutoFakeBold=true,AutoFakeSlant=0.2]}
+\IfFontExistsTF{Noto Sans CJK SC}{\setCJKto{Noto Sans CJK SC}}{%        % Linux (fonts-noto-cjk); cross-platform if installed
+ \IfFontExistsTF{Source Han Sans SC}{\setCJKto{Source Han Sans SC}}{%   % Adobe 思源黑体; cross-platform
+  \IfFontExistsTF{PingFang SC}{\setCJKto{PingFang SC}}{%               % macOS 10.11+
+   \IfFontExistsTF{Hiragino Sans GB}{\setCJKto{Hiragino Sans GB}}{%    % older macOS
+    \IfFontExistsTF{Microsoft YaHei}{\setCJKto{Microsoft YaHei}}{%     % Windows
+     \IfFontExistsTF{WenQuanYi Micro Hei}{\setCJKto{WenQuanYi Micro Hei}}{% % older Linux
+      \setCJKto{Songti SC}}}}}}}                                       % macOS bottom fallback
+\definecolor{cblue}{HTML}{4C72B0}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt,parsep=1pt,partopsep=0pt}
+\setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=1pt,partopsep=0pt}
+% Let prose-embedded inline math break across lines and absorb small overflows, so simple
+% formulas inserted mid-sentence stop running past the right margin.
+\tolerance=1200
+\emergencystretch=2.5em
+\relpenalty=20
+\binoppenalty=40
+\hfuzz=1pt
+\begin{document}
+
+\section*{历史集合：面向可拒判图像来源分析的反事实校准}
+\textbf{方法名称：} Counterfactual History-Set Calibration (CHSC)
+\section*{研究动机}
+仅根据最终图像判断其形成来源，是一个不保证存在唯一答案的逆问题。来自相机的像素、一次全图变分自编码器（VAE）或扩散处理、感兴趣区域（ROI）内的合成，以及语义编辑本身，都可能改变彼此重叠的 RGB 证据。重新压缩、缩放和模糊还可能抹去某种痕迹，或制造出类似另一种痕迹的效果。因此，核心问题不只是泛化能力不足，而是同一幅最终图像可能同时符合多种形成历史，传统系统却仍把它强制归入单一真实性标签。
+
+现有系统大多止步于图像级检测。B-Free 构造语义匹配的样本，并包含默认修复和恢复背景等变体，但最终仍把它们合并为二元生成图像目标。SPAI 衡量图像相对学习到的真实图像频谱分布的偏离，ZED 则衡量图像在真实图像模型下额外产生的编码意外度。这些分数可以说明图像异常或可能由生成模型产生，却无法在来源、提示词、随机种子、操作和 ROI 都匹配时，区分全局重建与局部干预。真正需要的是：对预先声明的有限形成历史集合给出经过校准的后验概率，并在最终像素不足以支持唯一历史时拒绝做单一判断。
+
+现在解决这一缺口具有现实条件。一方面，近期工作揭示了部署环境的多样性：NTIRE 2026 野外场景挑战强调异构生成器和真实变换，HEDGE 与 FeatDistill 表明即使使用更强的集成方法，退化和生成器迁移仍是核心问题，GPT-Image-2 野外数据集也记录了平台处理后的来源信息损失。另一方面，公开的 COCO 掩码、可复现的 SDXL 重建与图像修复流程、冻结的 DINOv2 特征和有限样本共形校准，使研究者能够用来源匹配的历史家族替代不可控的二元混合，并测量证据何时足以识别、何时必须拒判。
+
+已有方法停在当前位置有结构性原因。B-Free 的二元监督目标是生成器检测，而不是在观测歧义下进行事件级形成归因。SPAI 把证据压缩为单一的全局频谱偏离统计量，缺少区分全局重采样效应与 ROI 内合成效应所需的匹配干预结构。ZED 使用一维图像级异常表述，没有构造真值记录，也没有用于区分不同形成事件的成对残差基。
+
+如果这一缺口被补上，来源报告就可以变成集合式且可审计的结果。系统只在证据充分时确认一种历史；否则返回仍与像素相容的具体备选历史、事件边缘概率以及相机来源像素图。这样，鲁棒性问题就不再只是另一个二元准确率结论，而会变成经过校准的陈述：在一条处理链之后，哪些形成证据仍然保留下来。
+\section*{方法}
+\subsection*{Background}
+\emph{准备来源互不重叠的数据和固定图像特征，不改变方案所主张的形成机制。}
+\begin{enumerate}[leftmargin=*,start=1]
+  \item 为每个 MS-COCO 2017 图像建立一条记录，并把该图像的所有实例掩码始终放入同一个分区。使用固定随机种子，按类别尽量均衡地划分训练、验证、校准和测试集，比例为 70\%、10\%、10\% 和 10\%；在 \(source_{manifest}.jsonl\) 中保存图像 ID、实例 ID、类别、游程编码掩码、图像路径和文件摘要。生成新图像前，检查任何图像 ID 都不会出现在多个分区中。
+\par\emph{为什么：} 观测样本按来源家族组织，因此必须在来源层面阻断重叠，才能得到有效的泛化估计，并满足共形校准单元的可交换性要求。
+  \item 把每张最终图像解码为 8 位标准红绿蓝(Standard Red Green Blue, sRGB)图像，使用固定的 518 像素输入变换，按公开的 DINOv2 归一化常数处理后，运行冻结的 DINOv2 Vision Transformer Base with 14-pixel patches (ViT-B/14)。保存其 \(37 \times  37\) 网格、每个含 768 个数的图块 token 及变换元数据，不使用类别 token。将每个图块 token 送入同一个可训练的两层投影 \(\phi \) 得到 \(u_{j}\)；推理时只提供最终 RGB 图像。 【作者需决定：选择 518 像素输入的宽高比处理、裁剪、缩放、填充、插值和多裁剪策略。】 【作者需决定：选择 \(\phi \) 的隐藏层和输出层宽度、归一化位置、激活函数以及 token 归一化规则。】
+\par\emph{为什么：} 固定强编码器可以把贡献限制在形成感知的残差学习与校准上，避免把提升归因于扩大骨干网络。
+\end{enumerate}
+\subsection*{Source-Matched History Construction}
+\emph{构造受控的四历史家族，并在预先声明的后处理变换中保留家族身份。}
+\begin{enumerate}[leftmargin=*,start=3]
+  \item 对每条来源记录，把原始照片作为 \(x_{C}\)，生成无编辑重建 \(x_{R}\) 和普通修复结果 \(x_{G}\)，再用 \(x_{G}\) 的掩码内像素与 \(x_{C}\) 的掩码外像素拼接得到 \(x_{L}\)。保存 \(family_{manifest}.jsonl\)，其中包含来源和实例 ID、分区、提示词、随机种子、掩码、检查点 ID、渲染设置、图像路径、文件摘要以及 C、R、G、L 标签；它就是构造真值记录。 【作者需决定：选择固定的 Stable Diffusion XL (SDXL) 检查点、变分自编码器(Variational Autoencoder, VAE)、调度器、采样器、生成设置、提示词规则和重试或选择策略。】
+\par\emph{为什么：} 该家族只改变形成路径，同时固定来源、语义操作、提示词、随机种子和 ROI，因此能直接控制全局效应与局部效应之间的混淆。
+  \item 保留每个家族成员的未处理副本，并为每个预先声明的后处理设置建立一条额外记录。每条记录都要保存来源 ID、实例 ID、分区、历史标签、父家族 ID、变换名称、按顺序记录的参数、编解码器或图像库版本、文件路径和文件摘要，使处理后的副本始终能关联回原始家族。 【作者需决定：声明 Joint Photographic Experts Group (JPEG) 与 WebP 质量值、缩放比例及目标边规则、高斯 \(\sigma \) 值、变换顺序以及编解码器和图像库版本。】
+\par\emph{为什么：} 方案预测：当形成证据变得更难区分时，破坏性处理应扩大兼容历史集合，而不只是降低二元检测性能。
+\end{enumerate}
+\subsection*{Counterfactual Residual Disentanglement}
+\emph{利用家族内部对比，学习彼此分离的全局重采样效应基和局部合成效应基。}
+\begin{enumerate}[leftmargin=*,start=5]
+  \item 把每个对象掩码转换到 \(37 \times  37\) 图块网格。若图块至少一半面积被掩码覆盖，就把它纳入感兴趣区域(Region of Interest, ROI)；其余图块作为背景；需要全图时使用全部 1,369 个图块。对匹配的 token 差异取平均得到 \(\delta _{R}\)、\(\delta _{B}\)、\(\delta _{G}\) 和 \(\delta _{L}\)，对非零残差归一化，再根据它们的余弦相似度形成链接公式定义的反事实残差间隔 \(M_{cf}\)。每个训练小批次同时减小成对残差不匹配并提高平均间隔，并保留所选的全局和局部基表示及家族 ID。 【作者需决定：选择残差基是样本、批次中心、可学习原型还是子空间，并明确其估计、归一化、存储和供探针使用的接口。】
+\noindent\emph{两组匹配残差分别从重建对比与背景恢复对比中估计共同的全图重采样效应。}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle \delta_R=\frac{1}{|J|}\sum_{j\in J}(u_j(x_R)-u_j(x_C)),\quad \delta_B=\frac{1}{|\bar m|}\sum_{j\notin m}(u_j(x_G)-u_j(x_L))$} \tag{1}
+\end{equation}
+\noindent\emph{ROI 内残差分别在全图重采样路径和相机背景路径下估计局部语义合成效应。}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle \delta_G=\frac{1}{|m|}\sum_{j\in m}(u_j(x_G)-u_j(x_R)),\quad \delta_L=\frac{1}{|m|}\sum_{j\in m}(u_j(x_L)-u_j(x_C))$} \tag{2}
+\end{equation}
+\noindent\emph{反事实残差间隔奖励同类效应对齐，并惩罚全局效应与局部效应的交叉对齐。}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle M_{cf}=\frac{\cos(\delta_R,\delta_B)+\cos(\delta_G,\delta_L)}{2}-\frac{\cos(\delta_R,\delta_L)+\cos(\delta_B,\delta_G)}{2}$} \tag{3}
+\end{equation}
+\par\emph{为什么：} 家族内部对比可以消除来源内容，并检验全局重采样与局部合成是否具有可迁移的残差方向。
+\end{enumerate}
+\subsection*{Structured History Inference}
+\emph{从一张最终 RGB 图像预测四历史概率、事件边缘概率和相机来源像素图。}
+\begin{enumerate}[leftmargin=*,start=6]
+  \item 对投影后的图块 token 求平均，经过层归一化(Layer Normalization)和一个线性层得到 C、R、G、L 四个历史 logit；再对每个图块通过独立的层归一化和线性 sigmoid 层得到 \(\pi _{j}\)。只更新 \(\phi \) 和这些预测头，损失包括四历史交叉熵、图块二元交叉熵、第5步（把每个对象掩码转换到 \(37\dots \)） 的残差项以及已说明的正交项。将 \(q_\theta (R|x)\) 与 \(q_\theta (G|x)\) 相加得到全局事件概率，将 \(q_\theta (G|x)\) 与 \(q_\theta (L|x)\) 相加得到局部事件概率，并把 \(\pi _{j}\) 扩展回图像分辨率形成相机来源图。 【作者需决定：设定所有损失系数，包括 \(\lambda _{cf}\)，并根据渲染来源记录定义 \(x_{G}\) 的相机来源标签，尤其是渲染器改动的未掩码像素。】
+\noindent\emph{校准后的四历史后验同时支持精确历史判断与事件级边缘概率。}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle q_\theta(h\mid x)=\operatorname{softmax}_h(a_h(x)/T),\quad h\in\{C,R,G,L\}$} \tag{4}
+\end{equation}
+\par\emph{为什么：} 结构化后验能保留二元真实性分数和全局异常分数会合并掉的历史差异，而图块预测头把历史推断与相机来源像素的空间位置连接起来。
+\end{enumerate}
+\subsection*{Family-Aware Compatible-Set Calibration}
+\emph{把历史后验转换为经过校准的单一判断或明确的兼容历史集合。}
+\begin{enumerate}[leftmargin=*,start=7]
+  \item 在留出的验证家族上，为每个历史类别学习一个正温度参数：以验证 logit 的四历史负对数似然为目标，然后用这些温度形成 \(q_\theta \)。在校准分区中，对每个来源家族及其真实历史，取相关处理副本中 1 减去该历史后验的最大值，得到一个家族级分数。在 \(\alpha =0.1\) 下，使用链接的类别条件分位数得到 \(\tau _{h}\)，并返回 \(\Gamma _{0}.1(x)\)：所有通过各自阈值的历史组成的集合。若没有历史通过阈值，就返回空集作为拒判，而不是强制选择概率最大的标签。
+\noindent\emph{基于来源家族的类别条件分位数把后验分数转换为具有目标覆盖率的兼容历史集合。}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle \tau_h=Q_{\lceil(n_h+1)(1-\alpha)\rceil/n_h}\bigl(\{1-q_\theta(h\mid x_i):y_i=h\}\bigr),\quad \Gamma_\alpha(x)=\{h:1-q_\theta(h\mid x)\le\tau_h\}$} \tag{5}
+\end{equation}
+\par\emph{为什么：} 家族级共形校准把可识别性边界转化为可执行规则，并避免把同一来源的后处理副本当作独立证据。
+\end{enumerate}
+\subsection*{Evaluation and Mechanism Stress Tests}
+\emph{测量识别与拒判行为，并检验残差基充分性、控制实验和迁移表现。}
+\begin{enumerate}[leftmargin=*,start=8]
+  \item 只使用来源互不重叠的测试家族，分别评估每个后处理分层。用最大的 \(q_\theta \) 值计算精确历史宏平均准确率；若 \(\Gamma _{0}.1\) 只含一个历史且不是真实历史，则记为错误单例；用真实历史是否属于 \(\Gamma _{0}.1\) 衡量覆盖率；并统计 \(\Gamma _{0}.1\) 中历史数量的平均值。二元检测中，把 C 视为相机来源，把 R、G、L 视为非相机来源，使用 1 减 \(q_\theta (C|x)\) 作为本方法得分，并报告受试者工作特征曲线下面积(Area Under the Receiver Operating Characteristic Curve, AUC)。由构造记录生成相机来源参考图，将预测图在 0.5 处阈值化后报告交并比(Intersection over Union, IoU)。先在每个来源家族内平均处理副本，再对 10,000 个重采样来源家族形成百分位 95\% 区间和配对差异。 【作者需决定：明确在这些相同测试记录上使用的固定检测器基线、版本、预处理和得分方向规则。】
+\par\emph{为什么：} 这些指标能区分有用的拒判与一般性的置信度下降，并检验歧义是否会在二元区分能力变化很小时仍然增大。
+  \item 对三项检查始终固定使用 第1步（为每个 \(MS-COCO\dots \)） 的数据划分。第一项，在每个分区内用固定随机种子打乱衍生家族成员记录，再进行残差比较，从而破坏原本的来源匹配。第二项，令 \(\lambda _{cf}\) 等于零重新训练，同时保持其余已选设置不变。第三项，只用训练家族拟合残差基特征的归一化参数，再训练多项线性探针，并在留出家族上测试。最后，冻结 \(\phi \) 和两个预测头，将同一套推理与校准过程应用于第二个带来源日志的重建和图像修复语料，并按其来源家族报告 第8步（只使用来源互不重叠的测试家族） 的指标。 【作者需决定：明确置换单元和随机种子，并指定第二条流程的独立渲染器、提示词规则、来源日志模式以及与原 SDXL 流程相互独立的判定标准。】
+\par\emph{为什么：} 家族置换、移除正交约束、残差基充分性探针和定向迁移共同检验结果是否来自所提出的形成机制，而不是捷径学习或单一构造流程的伪影。
+\end{enumerate}
+\end{document}

@@ -55,3 +55,38 @@ code/**/generated_*/
 !/data/schemas/examples/
 /data/schemas/examples/*
 !/data/schemas/examples/*.json
+
+# Canonical project documentation and small machine-readable configs
+!/README.md
+!/PROJECT_CLEANUP_MANIFEST_zh.md
+!/docs/
+!/docs/**
+!/code/**/*.md
+!/plans/**/*.md
+!/data/configs/
+/data/configs/*
+!/data/configs/*.json
+!/data/configs/README.md
+
+# Archive indexes and text/code snapshots are versioned; heavy evidence stays local
+!/archive/
+!/archive/**/*.md
+/archive/evidence/**/assets/
+/archive/evidence/**/*.png
+/archive/evidence/**/*.jpg
+/archive/evidence/**/*.jpeg
+/archive/local_only/*
+!/archive/local_only/README.md
+
+# Current report text and audits are versioned; rendered evidence stays local
+!/reports/
+!/reports/**/
+!/reports/**/*.md
+!/reports/**/*.json
+/reports/**/assets/
+/reports/**/*.png
+/reports/**/*.jpg
+/reports/**/*.jpeg
+
+# Local scratch roots are never authoritative
+/tmp/

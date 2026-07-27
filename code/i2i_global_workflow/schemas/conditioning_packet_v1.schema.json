@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/part4_conditioning_packet_v1.schema.json",
+  "title": "Formation History Part 4 conditioning packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "plan_id", "conditioning_packet_id", "anchor_id",
+    "lineage_group_id", "source_dataset", "semantic_stratum", "source_record_id",
+    "source_asset_sha256", "source_semantic_summary", "semantic_summary_status",
+    "semantic_intent", "preservation_constraints", "base_instruction",
+    "forbidden_operations", "approval_status", "conditioning_packet_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "formation_history_part4_conditioning_packet_v1"},
+    "plan_id": {"type": "string", "minLength": 1},
+    "conditioning_packet_id": {"type": "string", "pattern": "^p4packet:[0-9a-f]{20}$"},
+    "anchor_id": {"type": "string", "pattern": "^p4anchor:[0-9a-f]{20}$"},
+    "lineage_group_id": {"type": "string", "minLength": 1},
+    "source_dataset": {"enum": ["RAISE", "MIT-Adobe FiveK"]},
+    "semantic_stratum": {"type": "string", "minLength": 1},
+    "source_record_id": {"type": "string", "minLength": 1},
+    "source_asset_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "source_semantic_summary": {"type": ["string", "null"]},
+    "semantic_summary_status": {"enum": ["machine_draft_pending_human_verification", "missing_pending_human_authoring", "human_verified"]},
+    "semantic_intent": {"const": "preserve_source_content"},
+    "preservation_constraints": {
+      "type": "array", "minItems": 7, "uniqueItems": true,
+      "items": {"enum": ["person_identity", "object_identity_category_and_count", "readable_text", "action", "spatial_relation", "day_night_and_weather", "scene_semantics"]}
+    },
+    "base_instruction": {"type": "string", "minLength": 1},
+    "forbidden_operations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "approval_status": {"enum": ["pending_human_verification", "approved", "rejected"]},
+    "conditioning_packet_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}
+}

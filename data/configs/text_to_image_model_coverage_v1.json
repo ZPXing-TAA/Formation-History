@@ -1,0 +1,376 @@
+{
+  "schema_version": "formation_history_text_to_image_coverage_v2",
+  "plan_id": "formation_history_part3_text_to_image_v2_20260725",
+  "parent_plan": "ai_generated_concrete_plan_zh.md",
+  "counting_unit": "parent_model_coverage_row",
+  "accepted_root_quota_per_parent_model": 300,
+  "production_accepted_root_quota": 3000,
+  "held_out_accepted_root_quota": 900,
+  "total_accepted_root_quota": 3900,
+  "active_parent_model_row_count": 13,
+  "collection_scope": "all_13_active_rows_mandatory_for_frozen_3900",
+  "split_status": "deferred_pending_split",
+  "role_bucket_status": "frozen_by_fh_holdout_v1",
+  "scope_changes": [
+    {
+      "scope_change_id": "FH-SC-001",
+      "decision_date": "2026-07-25",
+      "change": "remove_parent_model_row_from_formation_history",
+      "parent_model_key": "Firefly Image5",
+      "parent_plan_unchanged": true,
+      "quota_delta": -300,
+      "decision_source": "explicit_project_decision"
+    },
+    {
+      "scope_change_id": "FH-SC-002",
+      "decision_date": "2026-07-26",
+      "change": "realign_role_bucket_with_frozen_holdout_policy",
+      "policy_ref": "fh_holdout_v1",
+      "rows_moved_to_production_pool": [
+        "ProGAN",
+        "SD-v1.4"
+      ],
+      "held_out_rows": [
+        "DALL-E 3",
+        "StyleGAN-XL",
+        "Z-Image-Turbo"
+      ],
+      "quota_delta": 0,
+      "collection_quota_unchanged": true,
+      "training_pool_delta": 600,
+      "note": "The 13 rows, the 300-per-row quota and the 3,900 total are unchanged. Only the future-evaluation role_bucket metadata moves, which Part3 plan line 48 explicitly allows because it is not an executed split.",
+      "decision_source": "fh_holdout_v1_freeze",
+      "execution_status_normalised": "All 13 rows become mandatory or mandatory_held_out. The inherited optional_older_baseline and analysis_candidate values contradicted collection_requirement=mandatory_for_frozen_3900 and the plan's 13/13 rows requirement: an optional row cannot be a load-bearing training anchor, and a held-out row that is never collected yields no transfer_gap."
+    }
+  ],
+  "semantic_alignment": {
+    "primary_quota_axis": "accepted_multicamera_real_empirical_semantic_distribution",
+    "status": "pending_part1_multicamera_reference_freeze",
+    "required_camera_datasets": [
+      "RAISE",
+      "MIT-Adobe FiveK",
+      "FODB original",
+      "VISION native"
+    ],
+    "required_reference_fields": [
+      "semantic_reference_manifest_id",
+      "semantic_reference_manifest_sha256",
+      "included_camera_dataset_versions",
+      "accepted_real_count",
+      "embedding_or_taxonomy_version",
+      "semantic_strata_and_weights",
+      "rare_stratum_minimums"
+    ],
+    "accepted_output_reconciliation_required": true,
+    "legacy_prompt_family_role": "audit_crosswalk_only",
+    "camera_module_card_slot_role": "audit_crosswalk_only"
+  },
+  "prompt_families": [
+    "people_portrait",
+    "object_product",
+    "indoor_scene",
+    "outdoor_scene",
+    "night_lowlight",
+    "illustration_graphic",
+    "text_poster_card"
+  ],
+  "quota_scaling": {
+    "method": "largest_remainder",
+    "source": "pending accepted multi-camera Real empirical semantic distribution",
+    "preserve_all_active_parent_model_rows": true,
+    "legacy_prompt_family_quota_binding": false,
+    "allowed_scope_changes": [
+      "quantity_scaling",
+      "FH-SC-001_remove_Firefly_Image5"
+    ]
+  },
+  "models": [
+    {
+      "parent_model_key": "R3GAN",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_8",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 60,
+        "object_product": 60,
+        "indoor_scene": 40,
+        "outdoor_scene": 80,
+        "night_lowlight": 30,
+        "illustration_graphic": 30,
+        "text_poster_card": 0
+      }
+    },
+    {
+      "parent_model_key": "FLUX1-dev",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_4",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [
+        "gen_flux1_dev_001"
+      ],
+      "registry_status": "existing_local_registry",
+      "prompt_family_quota": {
+        "people_portrait": 54,
+        "object_product": 54,
+        "indoor_scene": 42,
+        "outdoor_scene": 48,
+        "night_lowlight": 30,
+        "illustration_graphic": 36,
+        "text_poster_card": 36
+      }
+    },
+    {
+      "parent_model_key": "Stable Diffusion 3",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_4",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [
+        "gen_sd35_medium_001",
+        "gen_sd35_large_001"
+      ],
+      "checkpoint_quota": {
+        "gen_sd35_medium_001": 150,
+        "gen_sd35_large_001": 150
+      },
+      "registry_status": "existing_local_registry",
+      "prompt_family_quota": {
+        "people_portrait": 48,
+        "object_product": 48,
+        "indoor_scene": 42,
+        "outdoor_scene": 48,
+        "night_lowlight": 30,
+        "illustration_graphic": 42,
+        "text_poster_card": 42
+      }
+    },
+    {
+      "parent_model_key": "Qwen-Image",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_4",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [
+        "gen_qwen_image_2512_001"
+      ],
+      "registry_status": "existing_local_registry",
+      "prompt_family_quota": {
+        "people_portrait": 38,
+        "object_product": 30,
+        "indoor_scene": 26,
+        "outdoor_scene": 26,
+        "night_lowlight": 17,
+        "illustration_graphic": 60,
+        "text_poster_card": 103
+      }
+    },
+    {
+      "parent_model_key": "Z-Image",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_4",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [
+        "gen_z_image_001"
+      ],
+      "registry_status": "existing_local_registry",
+      "prompt_family_quota": {
+        "people_portrait": 56,
+        "object_product": 47,
+        "indoor_scene": 34,
+        "outdoor_scene": 47,
+        "night_lowlight": 30,
+        "illustration_graphic": 30,
+        "text_poster_card": 56
+      }
+    },
+    {
+      "parent_model_key": "Imagen 4",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "closed/api",
+      "seed_policy": "fixed_single",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 60,
+        "object_product": 53,
+        "indoor_scene": 40,
+        "outdoor_scene": 47,
+        "night_lowlight": 23,
+        "illustration_graphic": 37,
+        "text_poster_card": 40
+      }
+    },
+    {
+      "parent_model_key": "gpt-image-2",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "closed/api",
+      "seed_policy": "random_single",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 50,
+        "object_product": 50,
+        "indoor_scene": 38,
+        "outdoor_scene": 38,
+        "night_lowlight": 25,
+        "illustration_graphic": 37,
+        "text_poster_card": 62
+      }
+    },
+    {
+      "parent_model_key": "Midjourney-V6",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "closed/web-only",
+      "seed_policy": "fixed_single",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 40,
+        "object_product": 30,
+        "indoor_scene": 30,
+        "outdoor_scene": 60,
+        "night_lowlight": 20,
+        "illustration_graphic": 80,
+        "text_poster_card": 40
+      }
+    },
+    {
+      "parent_model_key": "Z-Image-Turbo",
+      "role_bucket": "held_out_analysis_candidate",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory_held_out",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_4",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [
+        "gen_z_image_turbo_001"
+      ],
+      "registry_status": "existing_local_registry",
+      "prompt_family_quota": {
+        "people_portrait": 60,
+        "object_product": 36,
+        "indoor_scene": 30,
+        "outdoor_scene": 30,
+        "night_lowlight": 18,
+        "illustration_graphic": 54,
+        "text_poster_card": 72
+      }
+    },
+    {
+      "parent_model_key": "StyleGAN-XL",
+      "role_bucket": "held_out_analysis_candidate",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory_held_out",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_8",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 60,
+        "object_product": 60,
+        "indoor_scene": 45,
+        "outdoor_scene": 68,
+        "night_lowlight": 22,
+        "illustration_graphic": 45,
+        "text_poster_card": 0
+      }
+    },
+    {
+      "parent_model_key": "ProGAN",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_8",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 75,
+        "object_product": 75,
+        "indoor_scene": 38,
+        "outdoor_scene": 75,
+        "night_lowlight": 15,
+        "illustration_graphic": 22,
+        "text_poster_card": 0
+      }
+    },
+    {
+      "parent_model_key": "SD-v1.4",
+      "role_bucket": "production_pool",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory",
+      "access_mode": "open/local",
+      "seed_policy": "seed_sweep_4",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 40,
+        "object_product": 40,
+        "indoor_scene": 35,
+        "outdoor_scene": 50,
+        "night_lowlight": 25,
+        "illustration_graphic": 55,
+        "text_poster_card": 55
+      }
+    },
+    {
+      "parent_model_key": "DALL-E 3",
+      "role_bucket": "held_out_analysis_candidate",
+      "collection_requirement": "mandatory_for_frozen_3900",
+      "execution_status": "mandatory_held_out",
+      "access_mode": "closed/api",
+      "seed_policy": "random_single",
+      "accepted_root_quota": 300,
+      "generator_registry_ids": [],
+      "registry_status": "must_freeze",
+      "prompt_family_quota": {
+        "people_portrait": 42,
+        "object_product": 42,
+        "indoor_scene": 36,
+        "outdoor_scene": 36,
+        "night_lowlight": 18,
+        "illustration_graphic": 66,
+        "text_poster_card": 60
+      }
+    }
+  ],
+  "current_raise_pool": {
+    "status": "partial_photographic_development_pool_requires_reconciliation",
+    "generator_registry_ids": [
+      "gen_flux1_dev_001",
+      "gen_qwen_image_2512_001",
+      "gen_z_image_001",
+      "gen_sd35_medium_001",
+      "gen_sd35_large_001"
+    ],
+    "raw_current_count": 1500,
+    "automatic_quota_credit": false
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "blinded_human_gold": false,
+  "cases": [
+    {
+      "agent_review": {
+        "actual_S_review_status": "candidate_pending_human_review_agent_localization_plausible_but_fragmented",
+        "atomicity": "fail_target_identity_and_petals_redrawn",
+        "boundary_transition": "pass_engineering_blend_no_obvious_outer_seam",
+        "finding": "输出仍是粉色，且原本松散开放的花冠被重绘成另一种紧密玫瑰结构。lower-strength 没有实现颜色目标，也没有保住 target geometry；只能说明 mask 与 outside-M 工程链路可运行。",
+        "go_no_go": "NO_GO_recipe_as_tested",
+        "operation_correctness": "fail_requested_blue_not_observed",
+        "operation_family": "attribute_modify",
+        "outside_M_identity": "pass_exact_after_restore",
+        "target_geometry": "fail_original_blossom_geometry_not_preserved"
+      },
+      "case_id": "p6-r2-attribute-rose",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "candidate_fraction_of_M": 0.3929807503735847,
+          "candidate_pixels": 142272,
+          "changed_fraction_inside_M_threshold20": 0.4930213544069187,
+          "connected_components_retained": 56,
+          "derivation": "source_output_absolute_rgb_delta_inside_M_adaptive_p60_min24_open_close3_min_component32",
+          "does_not_assert": "semantic correctness or operation compliance",
+          "mean_absolute_rgb_delta_inside_M": 14.798638982265889,
+          "status": "candidate_pending_human_review",
+          "threshold_rgb_max": 24
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "outside_M_exact_identity": true,
+        "record_validation_errors": []
+      },
+      "operation_family": "attribute_modify",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-attribute-preserve-r2"
+    },
+    {
+      "agent_review": {
+        "actual_S_review_status": "candidate_pending_human_review_agent_localization_matches_changed_bird_region",
+        "atomicity": "fail_remove_collapsed_to_replace",
+        "boundary_transition": "pass_engineering_blend_but_wrong_content",
+        "finding": "原鸟没有被删除，而是变成一只白胸新鸟。该 attempt 在语义上是 replace，不是 remove；即使边界自然、outside-M 精确，也不能计作 operation success。",
+        "go_no_go": "NO_GO_recipe_as_tested",
+        "operation_correctness": "fail_target_occupancy_persists_as_new_bird",
+        "operation_family": "entity_remove",
+        "outside_M_identity": "pass_exact_after_restore",
+        "target_geometry": "fail_expected_background_closure_not_observed"
+      },
+      "case_id": "p6-r2-remove-bird",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "candidate_fraction_of_M": 0.4079197534911165,
+          "candidate_pixels": 6222,
+          "changed_fraction_inside_M_threshold20": 0.5206188946436766,
+          "connected_components_retained": 1,
+          "derivation": "source_output_absolute_rgb_delta_inside_M_adaptive_p60_min24_open_close3_min_component32",
+          "does_not_assert": "semantic correctness or operation compliance",
+          "mean_absolute_rgb_delta_inside_M": 29.14071548766363,
+          "status": "candidate_pending_human_review",
+          "threshold_rgb_max": 37
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "outside_M_exact_identity": true,
+        "record_validation_errors": []
+      },
+      "operation_family": "entity_remove",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-remove-closure-r2"
+    },
+    {
+      "agent_review": {
+        "actual_S_review_status": "candidate_pending_human_review_agent_localization_matches_replacement_region",
+        "atomicity": "pass_single_local_replacement",
+        "boundary_transition": "pass_no_obvious_outer_seam",
+        "finding": "输出是单只红狐，位置、尺度、视角和雪地支撑关系与 source target 基本一致，未见明显边界接缝或额外实体。单例只支持扩大 qualification，不支持 yield 估计或 production admission。",
+        "go_no_go": "GO_expanded_quota_zero_qualification_only",
+        "operation_correctness": "pass_dog_replaced_by_single_red_fox",
+        "operation_family": "entity_replace",
+        "outside_M_identity": "pass_exact_after_restore",
+        "target_geometry": "pass_with_minor_contact_uncertainty_same_location_scale_and_snow_support"
+      },
+      "case_id": "p6-r2-replace-dog",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "candidate_fraction_of_M": 0.4152548642450248,
+          "candidate_pixels": 11226,
+          "changed_fraction_inside_M_threshold20": 0.533217429903085,
+          "connected_components_retained": 3,
+          "derivation": "source_output_absolute_rgb_delta_inside_M_adaptive_p60_min24_open_close3_min_component32",
+          "does_not_assert": "semantic correctness or operation compliance",
+          "mean_absolute_rgb_delta_inside_M": 25.278723089442924,
+          "status": "candidate_pending_human_review",
+          "threshold_rgb_max": 28
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "outside_M_exact_identity": true,
+        "record_validation_errors": []
+      },
+      "operation_family": "entity_replace",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-replace-inframe-r2"
+    },
+    {
+      "agent_review": {
+        "actual_S_review_status": "candidate_pending_human_review_agent_localization_matches_wrong_generated_object",
+        "atomicity": "fail_unintended_object_class_and_printed_miniature_boat",
+        "boundary_transition": "pass_engineering_blend_but_semantic_placement_fails",
+        "finding": "模型把 prompt 中的 mask 解释成医用口罩，并在口罩上生成了小船图案。它没有生成真实水面上的 rowboat，contact、reflection 和 wake 全部失效；这是严重 operation/prompt-contract failure。",
+        "go_no_go": "NO_GO_recipe_as_tested",
+        "operation_correctness": "fail_primary_entity_is_surgical_face_mask_not_rowboat",
+        "operation_family": "entity_add",
+        "outside_M_identity": "pass_exact_after_restore",
+        "target_geometry": "fail_face_mask_floats_above_water_without_valid_contact"
+      },
+      "case_id": "p6-r2-add-rowboat",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "candidate_fraction_of_M": 0.3847253894020794,
+          "candidate_pixels": 19908,
+          "changed_fraction_inside_M_threshold20": 0.5610095466316237,
+          "connected_components_retained": 15,
+          "derivation": "source_output_absolute_rgb_delta_inside_M_adaptive_p60_min24_open_close3_min_component32",
+          "does_not_assert": "semantic correctness or operation compliance",
+          "mean_absolute_rgb_delta_inside_M": 47.29021888970484,
+          "status": "candidate_pending_human_review",
+          "threshold_rgb_max": 65
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "outside_M_exact_identity": true,
+        "record_validation_errors": []
+      },
+      "operation_family": "entity_add",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-add-contextual-r2"
+    }
+  ],
+  "errors": [],
+  "formal_admission": false,
+  "production_admission_granted": false,
+  "quota_credit": 0,
+  "qwen_or_vlm_admission_authority": "none_shadow_only_not_used_for_verdict",
+  "review_scope": "single_attempt_operation_r2_smoke",
+  "reviewed_at": "2026-07-27T15:51:54Z",
+  "reviewer_type": "agent_unblinded_visual_review_not_human_gold",
+  "run_id": "fhv2-p6-flux1-fill-operation-r2-smoke-run06",
+  "schema_version": "fhv2_p6_flux1_fill_agent_visual_review_v2",
+  "status": "pass",
+  "yield_estimated": false
+}

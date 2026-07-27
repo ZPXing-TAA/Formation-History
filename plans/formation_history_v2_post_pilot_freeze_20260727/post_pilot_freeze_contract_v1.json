@@ -15,7 +15,7 @@
   "evidence": {
     "pilot_id": "fhv2-p2-p9-pilot-v2-20260727",
     "pilot_root": "/data0/xzp/dataset/formation-history-v2-pilots/p2-p9-pilot-v2-20260727",
-    "report": "pilot_reports/formation-history-v2-pilot-round2-20260727/reports/FORMATION_HISTORY_V2_P2_P9_PILOT_ROUND2_REPORT_zh.md",
+    "report": "archive/evidence/pilot_round2_20260727/reports/FORMATION_HISTORY_V2_P2_P9_PILOT_ROUND2_REPORT_zh.md",
     "part_outputs": 42,
     "attempt_events": 67,
     "qwen_requests": 40,

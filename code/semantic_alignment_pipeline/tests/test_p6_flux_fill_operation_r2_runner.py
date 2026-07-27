@@ -67,9 +67,13 @@ class P6FluxFillOperationR2RunnerTests(unittest.TestCase):
 
     def test_r2_recipe_versions_are_distinct(self) -> None:
         payload = json.loads(
-            (ROOT / "configs/p6_flux1_fill_operation_recipes_v2.json").read_text(
-                encoding="utf-8"
-            )
+            (
+                ROOT.parents[1]
+                / "archive"
+                / "configs"
+                / "semantic_alignment_legacy"
+                / "p6_flux1_fill_operation_recipes_v2.json"
+            ).read_text(encoding="utf-8")
         )
         recipes = runner.operation_recipe_map(payload)
         versions = {row["recipe_version"] for row in recipes.values()}

@@ -1,0 +1,43 @@
+{
+  "selected_gaps": [
+    {
+      "gap": "No retrieved frontier leaf establishes whether a final-RGB observation supports a calibrated posterior over camera descent, global generator resampling, local generator synthesis, and semantic intervention when two or more histories induce indistinguishable evidence; this is a structural identifiability failure whose primary instance is modern edited imagery — stakes: investigators can issue confident but wrong provenance claims, while the field lacks a principled boundary between inference and abstention.",
+      "chosen_pattern_id": "reframe_as_solvable_object",
+      "anchor_alternates": [
+        "heterogeneous_decomposition"
+      ],
+      "companion_pattern": "controlled_diagnostic_design",
+      "companion_rationale": "Reframing yields a structured history-posterior estimator Q with camera-descent, global-resampling, local-synthesis, and semantic-intervention marginals; controlled diagnostic design consumes Q on matched history families to produce an empirically calibrated compatibility set and abstention rule.",
+      "selection_rationale": "This is the most load-bearing method-shaped gap because it demands the runnable posterior-and-abstention artifact missing from every frontier leaf, rather than only another test of binary scores. Reframing makes set-valued history inference a computable estimation object, while the chained diagnostic makes its claimed separation and compatible-history abstention empirically identifiable without regressing to binary artifact classification, real-image surprise, PRNU-only attribution, or generic manipulation localization."
+    },
+    {
+      "gap": "No retrieved frontier leaf demonstrates that evidence attributed to generation remains discriminative between global image-to-image resampling and local inpainting after source image, semantic operation, and ROI are held fixed — stakes: deployment pipelines can confuse a benign or global processing trace with a localized intervention, blocking reliable localization and defensible media review.",
+      "chosen_pattern_id": "controlled_diagnostic_design",
+      "anchor_alternates": [],
+      "companion_pattern": null,
+      "companion_rationale": "",
+      "selection_rationale": "This sibling shares the anchor's matched history-family object: its source/operation/ROI-controlled renderings are the observations used to calibrate the anchor posterior. Removing it would leave the anchor's global-versus-local factorization unverifiable and its abstention boundary uncalibrated; controlled diagnostic design directly constructs the counterfactual blocks that isolate history while holding semantic content fixed."
+    }
+  ],
+  "coherence_thread_type": "shared_object",
+  "deliverable_coverage": "method — anchor gap → reframe_as_solvable_object constructs the runnable structured-posterior estimator, and chained controlled_diagnostic_design turns it into an empirically calibrated compatibility-set abstention mechanism",
+  "composition_note": "",
+  "pattern_saturation": {
+    "reframe_as_solvable_object": {
+      "share": 0.05,
+      "saturation_band": "untested",
+      "selection_note": "untested lane — differentiation_from_lit must substantively defend the choice"
+    },
+    "controlled_diagnostic_design": {
+      "share": 0.24,
+      "saturation_band": "mid_frequency",
+      "selection_note": ""
+    }
+  },
+  "deferred_gaps": [
+    {
+      "gap": "No retrieved frontier leaf tests the shared binary-authenticity assumption that one global real-versus-generated target is an adequate surrogate for a compositional image-formation history — stakes: a detector can appear robust yet silently attribute the wrong causal process, and published robustness conclusions need not transfer to partially edited or globally re-rendered photographs.",
+      "reason": "fails removal test — the anchor posterior and matched-family calibration already falsify binary sufficiency; a separate assumption-audit leg would duplicate that evidence rather than complete it"
+    }
+  ]
+}

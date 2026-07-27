@@ -1,0 +1,265 @@
+{
+  "cases": [
+    {
+      "S_candidate_stats": {
+        "changed_fraction_inside_M_threshold20": 0.15486985992989588,
+        "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+        "display_connected_components_retained": 34,
+        "display_overlay_morphology": "open_close3_min_component32",
+        "display_overlay_pixels": 212379,
+        "does_not_assert": "semantic correctness or operation compliance",
+        "high_confidence_candidate_pixels": 31507,
+        "high_confidence_fraction_of_M": 0.08702797811249251,
+        "high_confidence_threshold_rgb_max": 24,
+        "low_candidate_fraction_of_M": 0.5926780155400199,
+        "low_candidate_pixels": 214569,
+        "low_threshold_rgb_max": 10,
+        "mean_absolute_rgb_delta_inside_M": 7.798568086334671,
+        "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+        "status": "candidate_pending_human_review",
+        "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+      },
+      "case_id": "p6-r3-attribute-rose",
+      "evidence": {
+        "M_overlay": "assets/p6_inputs/p6-r3-attribute-rose/M_causal_overlay.png",
+        "S_overlay": "assets/p6_outputs/p6-r3-attribute-rose/S_candidate_overlay.png",
+        "delta": "assets/p6_outputs/p6-r3-attribute-rose/delta_preview_1024.png",
+        "raw": "assets/p6_outputs/p6-r3-attribute-rose/raw_model_output_1024.png",
+        "restored": "assets/p6_outputs/p6-r3-attribute-rose/outside_M_restored_1024.png",
+        "source": "assets/p6_inputs/p6-r3-attribute-rose/source_1024.png",
+        "transition_alpha": "assets/p6_outputs/p6-r3-attribute-rose/inner_transition_alpha_1024.png"
+      },
+      "failure_code": null,
+      "formal_admission": false,
+      "mask_machine_gate": "pass",
+      "model_status": "completed_diagnostic",
+      "operation_family": "attribute_modify",
+      "outside_metrics": {
+        "raw_outside_changed_fraction": 0.9963119571534486,
+        "raw_outside_changed_pixel_count": 684011,
+        "restoration_invariant": "unit_tested_by_construction_not_a_review_dimension"
+      },
+      "qualification_cell_id": "fhq-p6-52c5883402ff8632c3b9",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-attribute-color-constrained-r3",
+      "record_ref": "records/p6-r3-attribute-rose-flux1-fill-a1.json",
+      "record_validation_errors": [],
+      "root_id": "fivek:a4090",
+      "runtime": {
+        "elapsed_seconds": 49.42756489478052,
+        "peak_cuda_allocated_bytes": 24470496768,
+        "peak_cuda_reserved_bytes": 25088229376,
+        "started_at": "2026-07-27T17:52:46Z"
+      },
+      "visual_operation_verdict": "pending_blinded_human_review"
+    },
+    {
+      "S_candidate_stats": {
+        "changed_fraction_inside_M_threshold20": 0.518781006378455,
+        "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+        "display_connected_components_retained": 1,
+        "display_overlay_morphology": "open_close3_min_component32",
+        "display_overlay_pixels": 9283,
+        "does_not_assert": "semantic correctness or operation compliance",
+        "high_confidence_candidate_pixels": 6255,
+        "high_confidence_fraction_of_M": 0.40300238386701887,
+        "high_confidence_threshold_rgb_max": 65,
+        "low_candidate_fraction_of_M": 0.5975130468397655,
+        "low_candidate_pixels": 9274,
+        "low_threshold_rgb_max": 10,
+        "mean_absolute_rgb_delta_inside_M": 44.8385413310998,
+        "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+        "status": "candidate_pending_human_review",
+        "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+      },
+      "case_id": "p6-r3-remove-bird",
+      "evidence": {
+        "M_overlay": "assets/p6_inputs/p6-r3-remove-bird/M_causal_overlay.png",
+        "S_overlay": "assets/p6_outputs/p6-r3-remove-bird/S_candidate_overlay.png",
+        "delta": "assets/p6_outputs/p6-r3-remove-bird/delta_preview_1024.png",
+        "raw": "assets/p6_outputs/p6-r3-remove-bird/raw_model_output_1024.png",
+        "restored": "assets/p6_outputs/p6-r3-remove-bird/outside_M_restored_1024.png",
+        "source": "assets/p6_inputs/p6-r3-remove-bird/source_1024.png",
+        "transition_alpha": "assets/p6_outputs/p6-r3-remove-bird/inner_transition_alpha_1024.png"
+      },
+      "failure_code": null,
+      "formal_admission": false,
+      "mask_machine_gate": "pass",
+      "model_status": "completed_diagnostic",
+      "operation_family": "entity_remove",
+      "outside_metrics": {
+        "raw_outside_changed_fraction": 0.9932859334691764,
+        "raw_outside_changed_pixel_count": 1026119,
+        "restoration_invariant": "unit_tested_by_construction_not_a_review_dimension"
+      },
+      "qualification_cell_id": "fhq-p6-b776d9fcd46f705d192b",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-remove-background-only-r3",
+      "record_ref": "records/p6-r3-remove-bird-flux1-fill-a1.json",
+      "record_validation_errors": [],
+      "root_id": "raise:ra3fb7652t",
+      "runtime": {
+        "elapsed_seconds": 60.34826602041721,
+        "peak_cuda_allocated_bytes": 24470496768,
+        "peak_cuda_reserved_bytes": 25088229376,
+        "started_at": "2026-07-27T17:53:36Z"
+      },
+      "visual_operation_verdict": "pending_blinded_human_review"
+    },
+    {
+      "S_candidate_stats": {
+        "changed_fraction_inside_M_threshold20": 0.5333653917289339,
+        "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+        "display_connected_components_retained": 2,
+        "display_overlay_morphology": "open_close3_min_component32",
+        "display_overlay_pixels": 19777,
+        "does_not_assert": "semantic correctness or operation compliance",
+        "high_confidence_candidate_pixels": 11006,
+        "high_confidence_fraction_of_M": 0.40711696382333357,
+        "high_confidence_threshold_rgb_max": 28,
+        "low_candidate_fraction_of_M": 0.7228675001849523,
+        "low_candidate_pixels": 19542,
+        "low_threshold_rgb_max": 10,
+        "mean_absolute_rgb_delta_inside_M": 25.809684101501812,
+        "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+        "status": "candidate_pending_human_review",
+        "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+      },
+      "case_id": "p6-r3-replace-dog",
+      "evidence": {
+        "M_overlay": "assets/p6_inputs/p6-r3-replace-dog/M_causal_overlay.png",
+        "S_overlay": "assets/p6_outputs/p6-r3-replace-dog/S_candidate_overlay.png",
+        "delta": "assets/p6_outputs/p6-r3-replace-dog/delta_preview_1024.png",
+        "raw": "assets/p6_outputs/p6-r3-replace-dog/raw_model_output_1024.png",
+        "restored": "assets/p6_outputs/p6-r3-replace-dog/outside_M_restored_1024.png",
+        "source": "assets/p6_inputs/p6-r3-replace-dog/source_1024.png",
+        "transition_alpha": "assets/p6_outputs/p6-r3-replace-dog/inner_transition_alpha_1024.png"
+      },
+      "failure_code": null,
+      "formal_admission": false,
+      "mask_machine_gate": "pass",
+      "model_status": "completed_diagnostic",
+      "operation_family": "entity_replace",
+      "outside_metrics": {
+        "raw_outside_changed_fraction": 0.9949899269927228,
+        "raw_outside_changed_pixel_count": 1016424,
+        "restoration_invariant": "unit_tested_by_construction_not_a_review_dimension"
+      },
+      "qualification_cell_id": "fhq-p6-8f48f05702c10636e8c7",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-replace-inframe-r3",
+      "record_ref": "records/p6-r3-replace-dog-flux1-fill-a1.json",
+      "record_validation_errors": [],
+      "root_id": "raise:r8645a312t",
+      "runtime": {
+        "elapsed_seconds": 59.32369788736105,
+        "peak_cuda_allocated_bytes": 24470496768,
+        "peak_cuda_reserved_bytes": 25088229376,
+        "started_at": "2026-07-27T17:54:36Z"
+      },
+      "visual_operation_verdict": "pending_blinded_human_review"
+    },
+    {
+      "S_candidate_stats": {
+        "changed_fraction_inside_M_threshold20": 0.24629923085842384,
+        "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+        "display_connected_components_retained": 24,
+        "display_overlay_morphology": "open_close3_min_component32",
+        "display_overlay_pixels": 19712,
+        "does_not_assert": "semantic correctness or operation compliance",
+        "high_confidence_candidate_pixels": 11437,
+        "high_confidence_fraction_of_M": 0.221021914737371,
+        "high_confidence_threshold_rgb_max": 24,
+        "low_candidate_fraction_of_M": 0.41402233989100606,
+        "low_candidate_pixels": 21424,
+        "low_threshold_rgb_max": 10,
+        "mean_absolute_rgb_delta_inside_M": 14.733145235058426,
+        "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+        "status": "candidate_pending_human_review",
+        "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+      },
+      "case_id": "p6-r3-add-rowboat",
+      "evidence": {
+        "M_overlay": "assets/p6_inputs/p6-r3-add-rowboat/M_causal_overlay.png",
+        "S_overlay": "assets/p6_outputs/p6-r3-add-rowboat/S_candidate_overlay.png",
+        "delta": "assets/p6_outputs/p6-r3-add-rowboat/delta_preview_1024.png",
+        "raw": "assets/p6_outputs/p6-r3-add-rowboat/raw_model_output_1024.png",
+        "restored": "assets/p6_outputs/p6-r3-add-rowboat/outside_M_restored_1024.png",
+        "source": "assets/p6_inputs/p6-r3-add-rowboat/source_1024.png",
+        "transition_alpha": "assets/p6_outputs/p6-r3-add-rowboat/inner_transition_alpha_1024.png"
+      },
+      "failure_code": null,
+      "formal_admission": false,
+      "mask_machine_gate": "pass",
+      "model_status": "completed_diagnostic",
+      "operation_family": "entity_add",
+      "outside_metrics": {
+        "raw_outside_changed_fraction": 0.9995646198449084,
+        "raw_outside_changed_pixel_count": 996396,
+        "restoration_invariant": "unit_tested_by_construction_not_a_review_dimension"
+      },
+      "qualification_cell_id": "fhq-p6-cf455549fe92914fb273",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-add-contextual-r3",
+      "record_ref": "records/p6-r3-add-rowboat-flux1-fill-a1.json",
+      "record_validation_errors": [],
+      "root_id": "raise:r05647b9at",
+      "runtime": {
+        "elapsed_seconds": 60.145972875878215,
+        "peak_cuda_allocated_bytes": 24470496768,
+        "peak_cuda_reserved_bytes": 25088229376,
+        "started_at": "2026-07-27T17:55:36Z"
+      },
+      "visual_operation_verdict": "pending_blinded_human_review"
+    }
+  ],
+  "contact_sheet": "reports/p6_flux1_fill_four_operation_contact_sheet.png",
+  "finished_at": "2026-07-27T17:56:37Z",
+  "formal_admission": false,
+  "model": {
+    "inventory": {
+      "bytes": 48670497829,
+      "duplicate_single_file_checkpoint_present": false,
+      "file_count": 58,
+      "model_index_sha256": "sha256:bad7cc444351a432f8d981b508e1cb569545a6078a9274b0a72a06a6e25d089a",
+      "path": "/data0/xzp/dataset/formation-history-v2-qualification/p6-flux1-fill-operation-r3-smoke-v1-20260728-run07/model/FLUX.1-Fill-dev"
+    },
+    "model_id": "black-forest-labs/FLUX.1-Fill-dev",
+    "pipeline": "diffusers.FluxFillPipeline",
+    "revision": "358293da0354175698b67ec8299acf928313a78a"
+  },
+  "operation_recipe_contract_sha256": "sha256:918aa5b98e8a3796e874f17f2c596efef004f5d697200f1d72409301492a6d2f",
+  "operations": [
+    "attribute_modify",
+    "entity_add",
+    "entity_remove",
+    "entity_replace"
+  ],
+  "production_admission_granted": false,
+  "quota_credit": 0,
+  "recipe_versions": {
+    "attribute_modify": "p6-flux1-fill-attribute-color-constrained-r3",
+    "entity_add": "p6-flux1-fill-add-contextual-r3",
+    "entity_remove": "p6-flux1-fill-remove-background-only-r3",
+    "entity_replace": "p6-flux1-fill-replace-inframe-r3"
+  },
+  "records": [
+    "records/p6-r3-attribute-rose-flux1-fill-a1.json",
+    "records/p6-r3-remove-bird-flux1-fill-a1.json",
+    "records/p6-r3-replace-dog-flux1-fill-a1.json",
+    "records/p6-r3-add-rowboat-flux1-fill-a1.json"
+  ],
+  "run_id": "fhv2-p6-flux1-fill-operation-r3-smoke-run07",
+  "runtime": {
+    "accelerate": "1.14.0",
+    "device": "cuda:2",
+    "diffusers": "0.39.0",
+    "gpu_name": "NVIDIA RTX A6000",
+    "host": "ss420h.cs.cityu.edu.hk",
+    "model_load_seconds": 2.6576634533703327,
+    "python": "3.10.20",
+    "torch": "2.5.1+cu121",
+    "transformers": "4.57.6"
+  },
+  "schema_version": "fhv2_p6_flux1_fill_smoke_trace_v1"
+}

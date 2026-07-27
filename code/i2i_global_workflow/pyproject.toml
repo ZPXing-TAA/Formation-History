@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formation-history-i2i-global"
+version = "0.1.0"
+description = "Deterministic planning and audit contracts for Formation History Part 4"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4,<5"]
+
+[project.scripts]
+i2i-global-plan = "i2i_global_workflow.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["i2i_global_workflow*"]

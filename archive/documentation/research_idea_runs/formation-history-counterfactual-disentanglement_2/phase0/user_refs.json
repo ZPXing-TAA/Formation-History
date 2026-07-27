@@ -1,0 +1,42 @@
+[
+  {
+    "type": "title",
+    "value": "INP-X: Less Artifacts, More Evidence -- A Large-scale Dataset for Localized AI-Generated Image Detection",
+    "raw_match": "INP-X"
+  },
+  {
+    "type": "arxiv_id",
+    "value": "2602.00192",
+    "raw_match": "2602.00192"
+  },
+  {
+    "type": "title",
+    "value": "LocateEdit-Bench: Evaluating Localized AI Image Editing Detection and Localization",
+    "raw_match": "LocateEdit-Bench"
+  },
+  {
+    "type": "arxiv_id",
+    "value": "2602.05577",
+    "raw_match": "2602.05577"
+  },
+  {
+    "type": "title",
+    "value": "DiffusionPrint: Learning Generative Fingerprints for Diffusion-Based Inpainting Localization",
+    "raw_match": "DiffusionPrint"
+  },
+  {
+    "type": "title",
+    "value": "https://openaccess.thecvf.com/content/CVPR2026W/AIMS/papers/Giakoumoglou_DiffusionPrint_Learning_Generative_Fingerprints_for_Diffusion-Based_Inpainting_Localization_CVPRW_2026_paper.pdf",
+    "raw_match": "unrecognized id format; stored as title"
+  },
+  {
+    "type": "title",
+    "value": "EXIF As Language: Learning Cross-Modal Associations Between Images and Camera Metadata",
+    "raw_match": "EXIF as Language"
+  },
+  {
+    "type": "title",
+    "value": "https://openaccess.thecvf.com/content/CVPR2023/html/Zheng_EXIF_As_Language_Learning_Cross-Modal_Associations_Between_Images_and_Camera_Metadata_CVPR_2023_paper.html",
+    "raw_match": "unrecognized id format; stored as title"
+  }
+]

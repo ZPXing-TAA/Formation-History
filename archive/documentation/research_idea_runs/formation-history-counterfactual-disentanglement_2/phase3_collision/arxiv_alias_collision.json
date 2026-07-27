@@ -1,0 +1,875 @@
+[
+ {
+  "title": "Extremality of families of sets and set-valued optimization",
+  "title_norm": "extremality of families of sets and set valued optimization",
+  "abstract": "The paper explores a new extremality model involving collections of arbitrary families of sets. We demonstrate its applicability to set-valued optimization problems with general preferences, weakening the assumptions of the known results and streamlining their proofs.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Nguyen Duy Cuong",
+   "Alexander Y. Kruger",
+   "Nguyen Hieu Thao"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2407.20473v4",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2407.20473v4",
+  "published_iso": "2024-07-30T00:21:23Z"
+ },
+ {
+  "title": "Set-valued evenly convex functions: characterizations and c-conjugacy",
+  "title_norm": "set valued evenly convex functions characterizations and c conjugacy",
+  "abstract": "In this work we deal with set-valued functions with values in the power set of a separated locally convex space where a nontrivial pointed convex cone induces a partial order relation. A set-valued function is evenly convex if its epigraph is an evenly convex set, i.e., it is the intersection of an arbitrary family of open half-spaces. In this paper we characterize evenly convex set-valued functions as the pointwise supremum of its set-valued e-affine minorants. Moreover, a suitable conjugation pattern will be developed for these functions, as well as the counterpart of the biconjugation Fenchel-Moreau theorem.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "M. D. Fajardo"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2501.06079v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2501.06079v1",
+  "published_iso": "2025-01-10T16:15:02Z"
+ },
+ {
+  "title": "Simultaneous Latent Budget Trees for Stratified Classification",
+  "title_norm": "simultaneous latent budget trees for stratified classification",
+  "abstract": "In the era of Explainable Artificial Intelligence, there is a renewed focus on single trees for their ease of interpretation. This paper introduces Simultaneous Latent Budget Trees, a probabilistic machine learning framework for classification trees in the presence of a stratification factor such as a temporal, spatial, or demographic variable, acting as a control variable or potential confounder. Standard tree growth procedures are not designed to optimize a conditional split rule. A model-based split rule is proposed in which child nodes are interpreted as latent components of a simultaneous mixture model, such as the Simultaneous Latent Budget Model and its constrained versions, fitted to the parent node. Mixing parameters drive the observations, differently for each group, to the child nodes whereas latent budgets parameters update the response classes profile of each level of the control variable. Parameters are estimated by least squares considering a neural network perspective of the model. An informative tree structure can be interactively visualized with interpretation aids on the node and the paths, including visual pruning and decision tree selection procedure. Suitable measures are proposed to handle an unbalanced response class distribution. The proposed methodology is applied to investigate gender-related differences in disease progression of Amyotrophic Lateral Sclerosis. The SLBT library with the various tree-based algorithms is available in the linked GitHub repository.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Simultaneous Latent Budget Trees for Stratified Classification Cristian Buoncompagni",
+   "Stefano Pellegrino",
+   "Giulia Vannucci",
+   "Raffaele Dubbioso",
+   "Roberta Siciliano"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2606.13295v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2606.13295v2",
+  "published_iso": "2026-06-11T12:48:30Z"
+ },
+ {
+  "title": "An Entropy-Guided Curriculum Learning Strategy for Data-Efficient Acoustic Scene Classification under Domain Shift",
+  "title_norm": "an entropy guided curriculum learning strategy for data efficient acoustic scene",
+  "abstract": "Acoustic Scene Classification (ASC) faces challenges in generalizing across recording devices, particularly when labeled data is limited. The DCASE 2024 Challenge Task 1 highlights this issue by requiring models to learn from small labeled subsets recorded on a few devices. These models need to then generalize to recordings from previously unseen devices under strict complexity constraints. While techniques such as data augmentation and the use of pre-trained models are well-established for improving model generalization, optimizing the training strategy represents a complementary yet less-explored path that introduces no additional architectural complexity or inference overhead. Among various training strategies, curriculum learning offers a promising paradigm by structuring the learning process from easier to harder examples. In this work, we propose an entropy-guided curriculum learning strategy to address the domain shift problem in data-efficient ASC. Specifically, we quantify the uncertainty of device domain predictions for each training sample by computing the Shannon entropy of the device posterior probabilities estimated by an auxiliary domain classifier. Using entropy as a proxy for domain invariance, the curriculum begins with high-entropy samples and gradually incorporates low-entropy, domain-specific ones to facilitate the learning of generalizable representations. Experimental results on multiple DCASE 2024 ASC baselines demonstrate that our strategy effectively mitigates domain shift, particularly under limited labeled data conditions. Our strategy is architecture-agnostic and introduces no additional inference cost, making it easily integrable into existing ASC baselines and offering a practical solution to domain shift.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Peihong Zhang",
+   "Yuxuan Liu",
+   "Zhixin Li",
+   "Rui Sang",
+   "Yiqiang Cai",
+   "Yizhou Tan",
+   "Shengchen Li"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2509.11168v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2509.11168v1",
+  "published_iso": "2025-09-14T09:01:52Z"
+ },
+ {
+  "title": "Set to Be Fair: Demographic Parity Constraints for Set-Valued Classification",
+  "title_norm": "set to be fair demographic parity constraints for set valued classification",
+  "abstract": "Set-valued classification is used in multiclass settings where confusion between classes can occur and lead to misleading predictions. However, its application may amplify discriminatory bias motivating the development of set-valued approaches under fairness constraints. In this paper, we address the problem of set-valued classification under demographic parity and expected size constraints. We propose two complementary strategies: an oracle-based method that minimizes classification risk while satisfying both constraints, and a computationally efficient proxy that prioritizes constraint satisfaction. For both strategies, we derive closed-form expressions for the (optimal) fair set-valued classifiers and use these to build plug-in, data-driven procedures for empirical predictions. We establish distribution-free convergence rates for violations of the size and fairness constraints for both methods, and under mild assumptions we also provide excess-risk bounds for the oracle-based approach. Empirical results demonstrate the effectiveness of both strategies and highlight the efficiency of our proxy method.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Eyal Cohen",
+   "Christophe Denis",
+   "Mohamed Hebiri"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2510.04926v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2510.04926v1",
+  "published_iso": "2025-10-06T15:36:45Z"
+ },
+ {
+  "title": "Subtransversality and Strong CHIP of Closed Sets in Asplund Spaces",
+  "title_norm": "subtransversality and strong chip of closed sets in asplund spaces",
+  "abstract": "In this paper, we mainly study subtransversality and two types of strong CHIP (given via Fréchet and limiting normal cones) for a collection of finitely many closed sets. We first prove characterizations of Asplund spaces in terms of subtransversality and intersection formulae of Fréchet normal cones. Several necessary conditions for subtransversality of closed sets are obtained via Fréchet/limiting normal cones in Asplund spaces. Then, we consider subtransversality for some special closed sets in convex-composite optimization. In this frame we prove an equivalence result on subtransversality, strong Fréchet CHIP and property (G) so as to extend a duality characterization of subtransversality of finitely many closed convex sets via strong CHIP and property (G) to the possibly non-convex case. As applications, we use these results on subtransversality and strong CHIP to study error bounds of inequality systems and give several dual criteria for error bounds via Fréchet normal cones and subdifferentials.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Zhou Wei",
+   "Michel Théra",
+   "Jen-Chih Yao"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2309.03408v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2309.03408v2",
+  "published_iso": "2023-09-07T00:05:07Z"
+ },
+ {
+  "title": "From Generative Modeling to Clinical Classification: A GPT-Based Architecture for EHR Notes",
+  "title_norm": "from generative modeling to clinical classification a gpt based architecture for",
+  "abstract": "The increasing availability of unstructured clinical narratives in electronic health records (EHRs) has created new opportunities for automated disease characterization, cohort identification, and clinical decision support. However, modeling long, domain-specific clinical text remains challenging due to limited labeled data, severe class imbalance, and the high computational cost of adapting large pretrained language models.\n  This study presents a GPT-based architecture for clinical text classification that adapts a pretrained decoder-only Transformer using a selective fine-tuning strategy. Rather than updating all model parameters, the majority of the GPT-2 backbone is frozen, and training is restricted to the final Transformer block, the final layer normalization, and a lightweight classification head. This approach substantially reduces the number of trainable parameters while preserving the representational capacity required to model complex clinical language.\n  The proposed method is evaluated on radiology reports from the MIMIC-IV-Note dataset using uncertainty-aware CheXpert-style labels derived directly from report text. Experiments cover multiple problem formulations, including multi-label classification of radiographic findings, binary per-label classification under different uncertainty assumptions, and aggregate disease outcome prediction. Across varying dataset sizes, the model exhibits stable convergence behavior and strong classification performance, particularly in settings dominated by non-mention and negated findings.\n  Overall, the results indicate that selective fine-tuning of pretrained generative language models provides an efficient and effective pathway for clinical text classification, enabling scalable adaptation to real-world EHR data while significantly reducing computational complexity.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Fariba Afrin Irany",
+   "Sampson Akwafuo"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2601.21955v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2601.21955v3",
+  "published_iso": "2026-01-29T16:33:47Z"
+ },
+ {
+  "title": "Improving Selective Visual Question Answering by Learning from Your Peers",
+  "title_norm": "improving selective visual question answering by learning from your peers",
+  "abstract": "Despite advances in Visual Question Answering (VQA), the ability of models to assess their own correctness remains underexplored. Recent work has shown that VQA models, out-of-the-box, can have difficulties abstaining from answering when they are wrong. The option to abstain, also called Selective Prediction, is highly relevant when deploying systems to users who must trust the system's output (e.g., VQA assistants for users with visual impairments). For such scenarios, abstention can be especially important as users may provide out-of-distribution (OOD) or adversarial inputs that make incorrect answers more likely. In this work, we explore Selective VQA in both in-distribution (ID) and OOD scenarios, where models are presented with mixtures of ID and OOD data. The goal is to maximize the number of questions answered while minimizing the risk of error on those questions. We propose a simple yet effective Learning from Your Peers (LYP) approach for training multimodal selection functions for making abstention decisions. Our approach uses predictions from models trained on distinct subsets of the training data as targets for optimizing a Selective VQA model. It does not require additional manual labels or held-out data and provides a signal for identifying examples that are easy/difficult to generalize to. In our extensive evaluations, we show this benefits a number of models across different architectures and scales. Overall, for ID, we reach 32.92% in the selective prediction metric coverage at 1% risk of error (C@1%) which doubles the previous best coverage of 15.79% on this task. For mixed ID/OOD, using models' softmax confidences for abstention decisions performs very poorly, answering <5% of questions at 1% risk of error even when faced with only 10% OOD examples, but a learned selection function with LYP can increase that to 25.38% C@1%.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Corentin Dancette",
+   "Spencer Whitehead",
+   "Rishabh Maheshwary",
+   "Ramakrishna Vedantam",
+   "Stefan Scherer",
+   "Xinlei Chen",
+   "Matthieu Cord",
+   "Marcus Rohrbach"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2306.08751v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2306.08751v1",
+  "published_iso": "2023-06-14T21:22:01Z"
+ },
+ {
+  "title": "Hierarchical Selective Classification",
+  "title_norm": "hierarchical selective classification",
+  "abstract": "Deploying deep neural networks for risk-sensitive tasks necessitates an uncertainty estimation mechanism. This paper introduces hierarchical selective classification, extending selective classification to a hierarchical setting. Our approach leverages the inherent structure of class relationships, enabling models to reduce the specificity of their predictions when faced with uncertainty. In this paper, we first formalize hierarchical risk and coverage, and introduce hierarchical risk-coverage curves. Next, we develop algorithms for hierarchical selective classification (which we refer to as \"inference rules\"), and propose an efficient algorithm that guarantees a target accuracy constraint with high probability. Lastly, we conduct extensive empirical studies on over a thousand ImageNet classifiers, revealing that training regimes such as CLIP, pretraining on ImageNet21k and knowledge distillation boost hierarchical selective performance.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Shani Goren",
+   "Ido Galil",
+   "Ran El-Yaniv"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2405.11533v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2405.11533v2",
+  "published_iso": "2024-05-19T12:24:30Z"
+ },
+ {
+  "title": "Selective Scene Text Removal",
+  "title_norm": "selective scene text removal",
+  "abstract": "Scene text removal (STR) is the image transformation task to remove text regions in scene images. The conventional STR methods remove all scene text. This means that the existing methods cannot select text to be removed. In this paper, we propose a novel task setting named selective scene text removal (SSTR) that removes only target words specified by the user. Although SSTR is a more complex task than STR, the proposed multi-module structure enables efficient training for SSTR. Experimental results show that the proposed method can remove target words as expected.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Hayato Mitani",
+   "Akisato Kimura",
+   "Seiichi Uchida"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2309.00410v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2309.00410v2",
+  "published_iso": "2023-09-01T12:07:40Z"
+ },
+ {
+  "title": "Set Valued Riemann-Liouville integral and some Regular Selections",
+  "title_norm": "set valued riemann liouville integral and some regular selections",
+  "abstract": "In this article, we introduce the notion of the Riemann-Liouville fractional integral of set-valued mappings via integrable selections. We establish fundamental properties of this fractional integral, including convexity, boundedness, and continuity with respect to the Hausdorff metric. The investigation of preservation of regularity under fractional integration with respect to the Hausdorff metric is given. We show that bounded variation and Lipschitz continuity of a set-valued mapping are inherited by its Riemann-Liouville fractional integral. We discuss the existence of regular selections for the fractional integral under the corresponding regularity assumptions on the original mapping. In the scalar case, we further identify extremal selections given by the pointwise minimum and maximum of the fractional integral and show that they possess the same regularity properties. Finally, we discuss possible applications in differential inclusion and directions for future research.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Subhash Chandra",
+   "Syed Abbas"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2512.23584v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2512.23584v1",
+  "published_iso": "2025-12-29T16:34:44Z"
+ },
+ {
+  "title": "Prototype Learning for Micro-gesture Classification",
+  "title_norm": "prototype learning for micro gesture classification",
+  "abstract": "In this paper, we briefly introduce the solution developed by our team, HFUT-VUT, for the track of Micro-gesture Classification in the MiGA challenge at IJCAI 2024. The task of micro-gesture classification task involves recognizing the category of a given video clip, which focuses on more fine-grained and subtle body movements compared to typical action recognition tasks. Given the inherent complexity of micro-gesture recognition, which includes large intra-class variability and minimal inter-class differences, we utilize two innovative modules, i.e., the cross-modal fusion module and prototypical refinement module, to improve the discriminative ability of MG features, thereby improving the classification accuracy. Our solution achieved significant success, ranking 1st in the track of Micro-gesture Classification. We surpassed the performance of last year's leading team by a substantial margin, improving Top-1 accuracy by 6.13%.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Guoliang Chen",
+   "Fei Wang",
+   "Kun Li",
+   "Zhiliang Wu",
+   "Hehe Fan",
+   "Yi Yang",
+   "Meng Wang",
+   "Dan Guo"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2408.03097v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2408.03097v1",
+  "published_iso": "2024-08-06T10:56:53Z"
+ },
+ {
+  "title": "AUC-based Selective Classification",
+  "title_norm": "auc based selective classification",
+  "abstract": "Selective classification (or classification with a reject option) pairs a classifier with a selection function to determine whether or not a prediction should be accepted. This framework trades off coverage (probability of accepting a prediction) with predictive performance, typically measured by distributive loss functions. In many application scenarios, such as credit scoring, performance is instead measured by ranking metrics, such as the Area Under the ROC Curve (AUC). We propose a model-agnostic approach to associate a selection function to a given probabilistic binary classifier. The approach is specifically targeted at optimizing the AUC. We provide both theoretical justifications and a novel algorithm, called AUCROSS, to achieve such a goal. Experiments show that our method succeeds in trading-off coverage for AUC, improving over existing selective classification methods targeted at optimizing accuracy.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Andrea Pugnana",
+   "Salvatore Ruggieri"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2210.10703v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2210.10703v2",
+  "published_iso": "2022-10-19T16:29:50Z"
+ },
+ {
+  "title": "ROSA-TFormer: A Radar-Optical Sensor-Aware Temporal Transformer for Pinus sylvestris Plantation Classification in Northern Shaanxi Using GEE-Derived Sentinel-1/2 Time Series",
+  "title_norm": "rosa tformer a radar optical sensor aware temporal transformer for pinus sylvest",
+  "abstract": "Accurate identification of Pinus sylvestris var. mongolica plantations is important for monitoring afforestation quality and ecological restoration in northern Shaanxi. This paper proposes ROSA-TFormer, a radar-optical sensor-aware temporal Transformer for P. sylvestris classification using Sentinel-1/2 time-series data generated on Google Earth Engine. The model integrates separate SAR and optical embedding branches, a sensor-aware gate, and temporal attention pooling to capture multi-source seasonal features. Experiments on monthly and half-month point-level datasets show that ROSA-TFormer achieves strong classification performance, with 99.67% overall accuracy, 99.56% macro F1, and 98.91% P. sylvestris F1 on the HalfMonth-dataBig dataset. Spatial block validation and ablation results further indicate the effectiveness of radar-optical temporal fusion and sensor-aware modeling. The results demonstrate the potential of ROSA-TFormer for point-level P. sylvestris plantation classification, while broader wall-to-wall validation remains necessary.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Nengbo Zhang",
+   "Chang sheng"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2606.19204v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2606.19204v1",
+  "published_iso": "2026-06-17T15:41:42Z"
+ },
+ {
+  "title": "Classification of Operational Records in Aviation Using Deep Learning Approaches",
+  "title_norm": "classification of operational records in aviation using deep learning approaches",
+  "abstract": "Ensuring safety in the aviation industry is critical, even minor anomalies can lead to severe consequences. This study evaluates the performance of four different models for DP (deep learning), including: Bidirectional Long Short-Term Memory (BLSTM), Convolutional Neural Networks (CNN), Long Short-Term Memory (LSTM), and Simple Recurrent Neural Networks (sRNN), on a multi-class classification task involving Commercial, Military, and Private categories using the Socrata aviation dataset of 4,864 records. The models were assessed using a classification report, confusion matrix analysis, accuracy metrics, validation loss and accuracy curves. Among the models, BLSTM achieved the highest overall accuracy of 72%, demonstrating superior performance in stability and balanced classification, while LSTM followed closely with 71%, excelling in recall for the Commercial class. CNN and sRNN exhibited lower accuracies of 67% and 69%, with significant misclassifications in the Private class. While the results highlight the strengths of BLSTM and LSTM in handling sequential dependencies and complex classification tasks, all models faced challenges with class imbalance, particularly in predicting the Military and Private categories. Addressing these limitations through data augmentation, advanced feature engineering, and ensemble learning techniques could enhance classification accuracy and robustness. This study underscores the importance of selecting appropriate architectures for domain specific tasks",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Aziida Nanyonga",
+   "Graham Wild"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2501.01222v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2501.01222v2",
+  "published_iso": "2025-01-02T12:12:02Z"
+ },
+ {
+  "title": "Calibrated Selective Classification",
+  "title_norm": "calibrated selective classification",
+  "abstract": "Selective classification allows models to abstain from making predictions (e.g., say \"I don't know\") when in doubt in order to obtain better effective accuracy. While typical selective models can be effective at producing more accurate predictions on average, they may still allow for wrong predictions that have high confidence, or skip correct predictions that have low confidence. Providing calibrated uncertainty estimates alongside predictions -- probabilities that correspond to true frequencies -- can be as important as having predictions that are simply accurate on average. However, uncertainty estimates can be unreliable for certain inputs. In this paper, we develop a new approach to selective classification in which we propose a method for rejecting examples with \"uncertain\" uncertainties. By doing so, we aim to make predictions with {well-calibrated} uncertainty estimates over the distribution of accepted examples, a property we call selective calibration. We present a framework for learning selectively calibrated models, where a separate selector network is trained to improve the selective calibration error of a given base model. In particular, our work focuses on achieving robust calibration, where the model is intentionally designed to be tested on out-of-domain data. We achieve this through a training strategy inspired by distributionally robust optimization, in which we apply simulated input perturbations to the known, in-domain training data. We demonstrate the empirical effectiveness of our approach on multiple image classification and lung cancer risk assessment tasks.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Adam Fisch",
+   "Tommi Jaakkola",
+   "Regina Barzilay"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2208.12084v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2208.12084v2",
+  "published_iso": "2022-08-25T13:31:09Z"
+ },
+ {
+  "title": "Inference on Variable Importance for Treatment Effect Heterogeneity: Shapley Values and Beyond",
+  "title_norm": "inference on variable importance for treatment effect heterogeneity shapley valu",
+  "abstract": "We provide an inferential framework to assess variable importance for heterogeneous treatment effects. This assessment is especially useful in high-risk domains such as medicine, where decision makers hesitate to rely on black-box treatment recommendation algorithms. The variable importance measures we consider are local in that they may differ across individuals, while the inference is global in that it tests whether a given variable is important for any individual. Our approach builds on recent developments in semiparametric theory for function-valued parameters, and is valid even when statistical machine learning algorithms are employed to quantify treatment effect heterogeneity. We demonstrate the applicability of our method to infectious disease prevention strategies.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Pawel Morzywolek",
+   "Peter B. Gilbert",
+   "Alex Luedtke"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2510.18843v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2510.18843v2",
+  "published_iso": "2025-10-21T17:35:33Z"
+ },
+ {
+  "title": "On $J$-folded alcove paths and combinatorial representations of affine Hecke algebras",
+  "title_norm": "on j folded alcove paths and combinatorial representations of affine hecke algeb",
+  "abstract": "We introduce the combinatorial model of $J$-folded alcove paths in an affine Weyl group and construct representations of affine Hecke algebras using this model. We study boundedness of these representations, and we state conjectures linking our combinatorial formulae to Kazhdan-Lusztig theory and Opdam's Plancherel Theorem.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Jérémie Guilhot",
+   "Eloise Little",
+   "James Parkinson"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2212.10781v4",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2212.10781v4",
+  "published_iso": "2022-12-21T05:45:08Z"
+ },
+ {
+  "title": "Deep level Deligne--Lusztig representations of Coxeter type",
+  "title_norm": "deep level deligne lusztig representations of coxeter type",
+  "abstract": "In this article we study the cohomology of deep level Deligne--Lusztig varieties of Coxeter type, attached to a reductive group over a local non-archimedean field, which splits over an unramified extension. This allows to construct some new irreducible representations of parahoric subgroups of $p$-adic groups. Moreover, in the quasi-split case we prove that these compactly induce to finite direct sums of irreducible supercuspidal representations of the $p$-adic group. This extends previous results of \\cite{DI}, \\cite{CI_loopGLn}.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Alexander B. Ivanov",
+   "Sian Nie",
+   "Panjun Tan"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2407.18694v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2407.18694v2",
+  "published_iso": "2024-07-26T12:18:11Z"
+ },
+ {
+  "title": "Khovanov-Seidel braid representation",
+  "title_norm": "khovanov seidel braid representation",
+  "abstract": "These are lecture notes from a lecture series given at CIRM in the Fall 2023. They give a down-to-earth introduction to Khovanov and Seidel's categorical representation of Artin-Tits groups, emphasizing the fact that it is all explicitly computable. Several prospective applications to (geometric) group theory are mentioned.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Hoel Queffelec"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2405.14298v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2405.14298v1",
+  "published_iso": "2024-05-23T08:19:21Z"
+ },
+ {
+  "title": "Gelfand-Kirillov dimension for mod $p$ representations of $p$-adic unitary groups of rank 2",
+  "title_norm": "gelfand kirillov dimension for mod p representations of p adic unitary groups of",
+  "abstract": "Let $p$ be a prime number and $F/F^+$ a CM extension of a totally real field such that every place of $F^+$ above $p$ is unramified and inert in $F$. We fix a finite place $v$ of $F^+$ above $p$, and let $\\overline{r}: \\textrm{Gal}(\\overline{F^+}/F^+) \\longrightarrow {}^C\\textrm{U}_{1,1}(\\overline{\\mathbb{F}}_p)$ be a modular $L$-parameter valued in the $C$-group of a rank 2 unitary group associated to $F/F^+$. We assume $\\overline{r}$ is semisimple and sufficiently generic at $v$. Using recent results of Breuil--Herzig--Hu--Morra--Schraen along with our previous work, we prove that certain admissible smooth $\\overline{\\mathbb{F}}_p$-representations of the $p$-adic unitary group $\\textrm{U}_{1,1}(F^+_v)$ associated to $\\overline{r}$ in spaces of mod $p$ automorphic forms have Gelfand--Kirillov dimension $[F^+_v:\\mathbb{Q}_p]$.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Karol Koziol",
+   "Stefano Morra"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2308.01974v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2308.01974v2",
+  "published_iso": "2023-08-03T18:05:04Z"
+ },
+ {
+  "title": "Adversarially Balanced Representation for Continuous Treatment Effect Estimation",
+  "title_norm": "adversarially balanced representation for continuous treatment effect estimation",
+  "abstract": "Individual treatment effect (ITE) estimation requires adjusting for the covariate shift between populations with different treatments, and deep representation learning has shown great promise in learning a balanced representation of covariates. However the existing methods mostly consider the scenario of binary treatments. In this paper, we consider the more practical and challenging scenario in which the treatment is a continuous variable (e.g. dosage of a medication), and we address the two main challenges of this setup. We propose the adversarial counterfactual regression network (ACFR) that adversarially minimizes the representation imbalance in terms of KL divergence, and also maintains the impact of the treatment value on the outcome prediction by leveraging an attention mechanism. Theoretically we demonstrate that ACFR objective function is grounded in an upper bound on counterfactual outcome prediction error. Our experimental evaluation on semi-synthetic datasets demonstrates the empirical superiority of ACFR over a range of state-of-the-art methods.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Amirreza Kazemi",
+   "Martin Ester"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2312.10570v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2312.10570v1",
+  "published_iso": "2023-12-17T00:46:16Z"
+ },
+ {
+  "title": "Groupoid actions and Koopman representations",
+  "title_norm": "groupoid actions and koopman representations",
+  "abstract": "We study the $C^*$-algebra $C^*(κ)$ generated by the Koopman representation $κ=κ^μ$ of a locally compact groupoid $G$ acting on a measure space $(X,μ)$, where $μ$ is quasi-invariant for the action. We interpret $κ$ as an induced representation and we prove that if the groupoid $G\\ltimes X$ is amenable, then $κ$ is weakly contained in the regular representation $ρ=ρ^μ$ associated to $μ$, so we have a surjective homomorphism $C^*_r(G)\\to C^*(κ)$. We consider the particular case of Renault-Deaconu groupoids $G= G(X,T)$ acting on their unit space $X$ and show that in some cases $C^*(κ)\\cong C^*(G)$.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Valentin Deaconu",
+   "Marius Ionescu"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2212.13633v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2212.13633v2",
+  "published_iso": "2022-12-27T22:36:25Z"
+ },
+ {
+  "title": "Identification Verification for Structural Vector Autoregressions with Sparse Heterogeneous Markov Switching Heteroskedasticity",
+  "title_norm": "identification verification for structural vector autoregressions with sparse he",
+  "abstract": "We propose a structural vector autoregressive model with a new and flexible specification of the volatility process which we call Sparse Heterogeneous Markov-Switching Heteroskedasticity. In this model, the conditional variance of each structural shock changes in time according to its own Markov process. Additionally, it features a sparse representation of Markov processes, in which the number of regimes is set to exceed that of the data-generating process, with some regimes allowed to have zero occurrences throughout the sample. We complement these developments with a definition of a new distribution for normalised conditional variances that facilitates Gibbs sampling and identification verification. In effect, our model: (i) normalises the system and estimates the structural parameters more precisely than popular alternatives; (ii) can be used to verify homoskedasticity reliably and, thus, inform identification through heteroskedasticity; and (iii) features excellent forecasting performance comparable with Stochastic Volatility. Finally, revisiting a prominent macro-financial structural system, we provide evidence for the identification of the US monetary policy shock via heteroskedasticity, with estimates consistent with those reported in the literature.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Fei Shang",
+   "Tomasz Woźniak"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2603.16035v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2603.16035v1",
+  "published_iso": "2026-03-17T00:41:19Z"
+ },
+ {
+  "title": "Space-Filling Input Design for Nonlinear State-Space Identification",
+  "title_norm": "space filling input design for nonlinear state space identification",
+  "abstract": "The quality of a model resulting from (black-box) system identification is highly dependent on the quality of the data that is used during the identification procedure. Designing experiments for linear time-invariant systems is well understood and mainly focuses on the power spectrum of the input signal. Performing experiment design for nonlinear system identification on the other hand remains an open challenge as informativity of the data depends both on the frequency-domain content and on the time-domain evolution of the input signal. Furthermore, as nonlinear system identification is much more sensitive to modeling and extrapolation errors, having experiments that explore the considered operation range of interest is of high importance. Hence, this paper focuses on designing space-filling experiments i.e., experiments that cover the full operation range of interest, for nonlinear dynamical systems that can be represented in a state-space form using a broad set of input signals. The presented experiment design approach can straightforwardly be extended to a wider range of system classes (e.g., NARMAX). The effectiveness of the proposed approach is illustrated on the experiment design for a nonlinear mass-spring-damper system, using a multisine input signal.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Máté Kiss",
+   "Roland Tóth",
+   "Maarten Schoukens"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2405.18207v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2405.18207v2",
+  "published_iso": "2024-05-28T14:12:54Z"
+ },
+ {
+  "title": "Time-Varying Identification of Structural Vector Autoregressions",
+  "title_norm": "time varying identification of structural vector autoregressions",
+  "abstract": "We propose a novel Bayesian heteroskedastic Markov-switching structural vector autoregression with data-driven time-varying identification. The model selects among alternative patterns of exclusion restrictions to identify structural shocks within the Markov process regimes. We implement the selection through a multinomial prior distribution over these patterns, which is a spike'n'slab prior for individual parameters. By combining a Markov-switching structural matrix with heteroskedastic structural shocks following a stochastic volatility process, the model enables shock identification through time-varying volatility within a regime. As a result, the exclusion restrictions become over-identifying, and their selection is driven by the signal from the data. Our empirical application shows that data support time variation in the US monetary policy shock identification. We also verify that time-varying volatility identifies the monetary policy shock within the regimes.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Annika Camehl",
+   "Tomasz Woźniak"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2502.19659v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2502.19659v1",
+  "published_iso": "2025-02-27T01:01:31Z"
+ },
+ {
+  "title": "End-to-end Recording Device Identification Based on Deep Representation Learning",
+  "title_norm": "end to end recording device identification based on deep representation learning",
+  "abstract": "Deep learning techniques have achieved specific results in recording device source identification. The recording device source features include spatial information and certain temporal information. However, most recording device source identification methods based on deep learning only use spatial representation learning from recording device source features, which cannot make full use of recording device source information. Therefore, in this paper, to fully explore the spatial information and temporal information of recording device source, we propose a new method for recording device source identification based on the fusion of spatial feature information and temporal feature information by using an end-to-end framework. From a feature perspective, we designed two kinds of networks to extract recording device source spatial and temporal information. Afterward, we use the attention mechanism to adaptively assign the weight of spatial information and temporal information to obtain fusion features. From a model perspective, our model uses an end-to-end framework to learn the deep representation from spatial feature and temporal feature and train using deep and shallow loss to joint optimize our network. This method is compared with our previous work and baseline system. The results show that the proposed method is better than our previous work and baseline system under general conditions.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Chunyan Zeng",
+   "Dongliang Zhu",
+   "Zhifeng Wang",
+   "Minghu Wu",
+   "Wei Xiong",
+   "Nan Zhao"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2212.02084v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2212.02084v1",
+  "published_iso": "2022-12-05T07:56:04Z"
+ },
+ {
+  "title": "Partial identification and unmeasured confounding with multiple treatments and multiple outcomes",
+  "title_norm": "partial identification and unmeasured confounding with multiple treatments and m",
+  "abstract": "Estimating the health effects of multiple air pollutants is a crucial problem in public health, but one that is difficult due to unmeasured confounding bias. Motivated by this issue, we develop a framework for partial identification of causal effects in the presence of unmeasured confounding in settings with multiple treatments and multiple outcomes. Under a factor confounding assumption, we show that joint partial identification regions for multiple estimands can be more informative than considering partial identification for individual estimands one at a time. We show how assumptions related to the strength of confounding or magnitude of plausible effect sizes for one estimand can reduce the partial identification regions for other estimands. As a special case of this result, we explore how negative control assumptions reduce partial identification regions and discuss conditions under which point identification can be obtained. We develop novel computational approaches to finding partial identification regions under a variety of these assumptions. We then estimate the causal effect of PM2.5 components on a variety of public health outcomes in the United States Medicare cohort, where we find that, in particular, the detrimental effect of black carbon is robust to the potential presence of unmeasured confounding bias.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Suyeon Kang",
+   "Alexander Franks",
+   "Michelle Audirac",
+   "Danielle Braun",
+   "Joseph Antonelli"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2311.12252v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2311.12252v3",
+  "published_iso": "2023-11-21T00:19:25Z"
+ },
+ {
+  "title": "Consistency of Neural Causal Partial Identification",
+  "title_norm": "consistency of neural causal partial identification",
+  "abstract": "Recent progress in Neural Causal Models (NCMs) showcased how identification and partial identification of causal effects can be automatically carried out via training of neural generative models that respect the constraints encoded in a given causal graph [Xia et al. 2022, Balazadeh et al. 2022]. However, formal consistency of these methods has only been proven for the case of discrete variables or only for linear causal models. In this work, we prove the consistency of partial identification via NCMs in a general setting with both continuous and categorical variables. Further, our results highlight the impact of the design of the underlying neural network architecture in terms of depth and connectivity as well as the importance of applying Lipschitz regularization in the training phase. In particular, we provide a counterexample showing that without Lipschitz regularization this method may not be asymptotically consistent. Our results are enabled by new results on the approximability of Structural Causal Models (SCMs) via neural generative models, together with an analysis of the sample complexity of the resulting architectures and how that translates into an error in the constrained optimization problem that defines the partial identification bounds.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Jiyuan Tan",
+   "Jose Blanchet",
+   "Vasilis Syrgkanis"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2405.15673v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2405.15673v3",
+  "published_iso": "2024-05-24T16:12:39Z"
+ },
+ {
+  "title": "Time-Varying Identification of Monetary Policy Shocks",
+  "title_norm": "time varying identification of monetary policy shocks",
+  "abstract": "We propose a new Bayesian heteroskedastic Markov-switching structural vector autoregression with data-driven time-varying identification. The model selects alternative exclusion restrictions over time and, as a condition for the search, allows to verify identification through heteroskedasticity within each regime. Based on four alternative monetary policy rules, we show that a monthly six-variable system supports time variation in US monetary policy shock identification. In the sample-dominating first regime, systematic monetary policy follows a Taylor rule extended by the term spread, effectively curbing inflation. In the second regime, occurring after 2000 and gaining more persistence after the global financial and COVID crises, it is characterized by a money-augmented Taylor rule. This regime's unconventional monetary policy provides economic stimulus, features the liquidity effect, and is complemented by a pure term spread shock. Absent the specific monetary policy of the second regime, inflation would be over one percentage point higher on average after 2008.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Annika Camehl",
+   "Tomasz Woźniak"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2311.05883v4",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2311.05883v4",
+  "published_iso": "2023-11-10T05:53:01Z"
+ },
+ {
+  "title": "Turkish Native Language Identification V2",
+  "title_norm": "turkish native language identification v2",
+  "abstract": "This paper presents the first application of Native Language Identification (NLI) for the Turkish language. NLI is the task of automatically identifying an individual's native language (L1) based on their writing or speech in a non-native language (L2). While most NLI research has focused on L2 English, our study extends this scope to L2 Turkish by analyzing a corpus of texts written by native speakers of Albanian, Arabic and Persian. We leverage a cleaned version of the Turkish Learner Corpus and demonstrate the effectiveness of syntactic features, comparing a structural Part-of-Speech n-gram model to a hybrid model that retains function words. Our models achieve promising results, and we analyze the most predictive features to reveal L1-specific transfer effects. We make our data and code publicly available for further study.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Ahmet Yavuz Uluslu",
+   "Gerold Schneider"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2307.14850v6",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2307.14850v6",
+  "published_iso": "2023-07-27T13:28:31Z"
+ },
+ {
+  "title": "Local categories: a new framework for partiality",
+  "title_norm": "local categories a new framework for partiality",
+  "abstract": "Restriction categories provide a categorical framework for partiality. In this paper, we introduce three new categorical theories for partiality: local categories, partial categories, and inclusion categories. The objects of a local category are partially accessible resources, and morphisms are processes between these resources. In a partial category, partiality is addressed via two operators, restriction and contraction, which control the domain of definition of a morphism. Finally, an inclusion category is a category equipped with a family of monics which axiomatize the inclusions between sets. The main result of this paper shows that restriction categories are $2$-equivalent to local categories, that partial categories are $2$-equivalent to inclusion categories, and that both restriction/local categories are $2$-equivalent to bounded partial/inclusion categories. Our result offers four equivalent ways to describe partiality: on morphisms, via restriction categories; on objects, with local categories; operationally, with partial categories; and via inclusions, with inclusion categories. We also translate several key concepts from restriction category theory to the local category context, which allows us to show that various special kinds of restriction categories, such as inverse categories, are $2$-equivalent to their analogous kind of local categories. In particular, the equivalence between inverse (restriction) categories and inverse local categories is a generalization of the celebrated Ehresmann-Schein-Nambooripad theorem for inverse semigroups.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Marcello Lanfranchi",
+   "Jean-Simon Pacaud Lemay"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2512.03371v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2512.03371v2",
+  "published_iso": "2025-12-03T02:06:52Z"
+ },
+ {
+  "title": "Partial Identification of Treatment Effects with Implicit Generative Models",
+  "title_norm": "partial identification of treatment effects with implicit generative models",
+  "abstract": "We consider the problem of partial identification, the estimation of bounds on the treatment effects from observational data. Although studied using discrete treatment variables or in specific causal graphs (e.g., instrumental variables), partial identification has been recently explored using tools from deep generative modeling. We propose a new method for partial identification of average treatment effects(ATEs) in general causal graphs using implicit generative models comprising continuous and discrete random variables. Since ATE with continuous treatment is generally non-regular, we leverage the partial derivatives of response functions to define a regular approximation of ATE, a quantity we call uniform average treatment derivative (UATD). We prove that our algorithm converges to tight bounds on ATE in linear structural causal models (SCMs). For nonlinear SCMs, we empirically show that using UATD leads to tighter and more stable bounds than methods that directly optimize the ATE.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Vahid Balazadeh",
+   "Vasilis Syrgkanis",
+   "Rahul G. Krishnan"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2210.08139v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2210.08139v1",
+  "published_iso": "2022-10-14T22:18:00Z"
+ },
+ {
+  "title": "In-context Region-based Drag: Drag Any Region to Any Shape",
+  "title_norm": "in context region based drag drag any region to any shape",
+  "abstract": "Diffusion models have shown promise in drag-style editing. Previous works mainly focus on point-based drag, which is inherently ambiguous. This paper focuses on region-based drag and introduces a novel In-Context Region-based Drag (ICRDrag) method. Under the in-context learning framework, ICRDrag consumes a source image, a source region mask, and a target region mask, producing the target dragged image. Built upon the basic in-context learning model, we introduce two novel attention regularization: 1) image-mask attention consistency to ensure that a target region attends to similar source regions for image and mask modalities; 2) source-target attention correspondence to ensure the mutual correspondence between source and target regions. To facilitate region-based drag, we also construct Paired Region Dataset (PRD), a large-scale dataset with paired masks and images. Extensive experiments show that ICRDrag significantly outperforms existing methods in both quantitative metrics and user studies, achieving superior editing accuracy and visual fidelity. The dataset, code, and model are available at https://github.com/bcmi/ICRDrag-Region-Drag-Editing.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Jiacheng Sui",
+   "Tianyu Hao",
+   "Bingjie Gao",
+   "Li Niu",
+   "Guangtao Zhai"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2606.25907v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2606.25907v1",
+  "published_iso": "2026-06-24T14:55:07Z"
+ },
+ {
+  "title": "On the homology of partial group representations",
+  "title_norm": "on the homology of partial group representations",
+  "abstract": "We study how the partial group (co)homology of a group $G$ with coefficient in a partial representation $M$ can be described using the usual group (co)homology. To address this, we introduce the concept of the \\textit{universal globalization} $Λ(M)$ of a partial group representation $M$ of $G$. Our main result shows that the partial group homology $H^{\\text{par}}_{\\bullet}(G, M)$ is naturally isomorphic to the classical group homology $H_{\\bullet}(G, Λ(M))$. We extend this result to the cohomological framework, obtaining a spectral sequence involving the classical group cohomology that converges to the partial group cohomology. Notably, when $G$ is countable, the spectral sequence collapses, resulting in a natural isomorphism $H^{\\bullet}_{\\text{par}}(G, M) \\cong H^{\\bullet}(G, \\operatorname{Hom}_{K_{\\text{par}} G}(Λ(K_{par}G), M))$, where $K_{par}G$ stands for the partial group algebra of $G$.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Emmanuel Jerez"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2404.14650v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2404.14650v2",
+  "published_iso": "2024-04-23T01:14:42Z"
+ },
+ {
+  "title": "Contrastive Region Guidance: Improving Grounding in Vision-Language Models without Training",
+  "title_norm": "contrastive region guidance improving grounding in vision language models withou",
+  "abstract": "Highlighting particularly relevant regions of an image can improve the performance of vision-language models (VLMs) on various vision-language (VL) tasks by guiding the model to attend more closely to these regions of interest. For example, VLMs can be given a \"visual prompt\", where visual markers such as bounding boxes delineate key image regions. However, current VLMs that can incorporate visual guidance are either proprietary and expensive or require costly training on curated data that includes visual prompts. We introduce Contrastive Region Guidance (CRG), a training-free guidance method that enables open-source VLMs to respond to visual prompts. CRG contrasts model outputs produced with and without visual prompts, factoring out biases revealed by the model when answering without the information required to produce a correct answer (i.e., the model's prior). CRG achieves substantial improvements in a wide variety of VL tasks: When region annotations are provided, CRG increases absolute accuracy by up to 11.1% on ViP-Bench, a collection of six diverse region-based tasks such as recognition, math, and object relationship reasoning. We also show CRG's applicability to spatial reasoning, with 10% improvement on What'sUp, as well as to compositional generalization -- improving accuracy by 11.5% and 7.5% on two challenging splits from SugarCrepe -- and to image-text alignment for generated images, where we improve by up to 8.4 AUROC and 6.8 F1 points on SeeTRUE. When reference regions are absent, CRG allows us to re-rank proposed regions in referring expression comprehension and phrase grounding benchmarks like RefCOCO/+/g and Flickr30K Entities, with an average gain of 3.2% in accuracy. Our analysis explores alternative masking strategies for CRG, quantifies CRG's probability shift, and evaluates the role of region guidance strength, empirically validating CRG's design choices.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "David Wan",
+   "Jaemin Cho",
+   "Elias Stengel-Eskin",
+   "Mohit Bansal"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2403.02325v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2403.02325v1",
+  "published_iso": "2024-03-04T18:55:30Z"
+ },
+ {
+  "title": "Partial identification for discrete data with nonignorable missing outcomes",
+  "title_norm": "partial identification for discrete data with nonignorable missing outcomes",
+  "abstract": "Nonignorable missing outcomes are common in real world datasets and often require strong parametric assumptions to achieve identification. These assumptions can be implausible or untestable, and so we may forgo them in favour of partially identified models that narrow the set of a priori possible values to an identification region. Here we propose a new nonparametric Bayes method that allows for the incorporation of multiple clinically relevant restrictions of the parameter space simultaneously. We focus on two common restrictions, instrumental variables and the direction of missing data bias, and investigate how these restrictions narrow the identification region for parameters of interest. Additionally, we propose a rejection sampling algorithm that allows us to quantify the evidence for these assumptions in the data. We compare our method to a standard Heckman selection model in both simulation studies and in an applied problem examining the effectiveness of cash-transfers for people experiencing homelessness.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Daniel Daly-Grafstein",
+   "Paul Gustafson"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2308.07319v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2308.07319v2",
+  "published_iso": "2023-07-10T06:40:37Z"
+ },
+ {
+  "title": "Structural Representations and Identification of Marginal Policy Effects",
+  "title_norm": "structural representations and identification of marginal policy effects",
+  "abstract": "This paper investigates the structural interpretation of the marginal policy effect (MPE) within nonseparable models. We demonstrate that, for a smooth functional of the outcome distribution, the MPE equals its functional derivative evaluated at the outcome-conditioned weighted average structural derivative. This equivalence is definitional rather than identification-based. Building on this theoretical result, we propose an alternative identification strategy for the MPE that complements existing methods.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Zhixin Wang",
+   "Yu Zhang",
+   "Zhengyu Zhang"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2506.11694v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2506.11694v2",
+  "published_iso": "2025-06-13T11:47:34Z"
+ },
+ {
+  "title": "Locally Asymptotically Minimax Statistical Treatment Rules Under Partial Identification",
+  "title_norm": "locally asymptotically minimax statistical treatment rules under partial identif",
+  "abstract": "Policymakers often desire a statistical treatment rule (STR) that determines a treatment assignment rule deployed in a future population from available data. With the true knowledge of the data generating process, the average treatment effect (ATE) is the key quantity characterizing the optimal treatment rule. Unfortunately, the ATE is often not point identified but partially identified. Presuming the partial identification of the ATE, this study conducts a local asymptotic analysis and develops the locally asymptotically minimax (LAM) STR. The analysis does not assume the full differentiability but the directional differentiability of the boundary functions of the identification region of the ATE. Accordingly, the study shows that the LAM STR differs from the plug-in STR. A simulation study also demonstrates that the LAM STR outperforms the plug-in STR.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Daido Kido"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2311.08958v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2311.08958v1",
+  "published_iso": "2023-11-15T13:47:24Z"
+ },
+ {
+  "title": "One-point thermal conformal blocks from four-point conformal integrals",
+  "title_norm": "one point thermal conformal blocks from four point conformal integrals",
+  "abstract": "We develop the thermal shadow formalism to study the conformal blocks decomposition in $D$-dimensional conformal field theory on $\\mathbb{S}_β^{1} \\times \\mathbb{S}^{D-1}$, where the temperature is $T = β^{-1}$. It is demonstrated that both the 1-point thermal ($T\\neq 0$) conformal blocks and the 4-point plane ($T=0$) conformal blocks are defined by the same 4-point conformal integral. It is shown that up to power prefactors the 1-point thermal conformal block is given by the fourth Appell function.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "K. B. Alkalaev",
+   "Semyon Mandrygin"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2407.01741v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2407.01741v3",
+  "published_iso": "2024-07-01T19:16:00Z"
+ },
+ {
+  "title": "Everywhere Valid Bounds on False Discovery Proportions in Conformal Inference",
+  "title_norm": "everywhere valid bounds on false discovery proportions in conformal inference",
+  "abstract": "Modern applications of conformal inference to multiple testing problems, such as outlier detection and candidate selection, often involve selecting test samples whose conformal p-values fall below a threshold. The quality of such methods is often measured by the false discovery proportion (FDP), defined as the fraction of incorrect selections. Existing approaches typically control the expected value of the FDP, using methods such as the Benjamini-Hochberg procedure. This approach fails to provide high-probability bounds on the realized false discovery proportion and invalidates statistical guarantees if the rejection threshold is selected after inspecting the data. This paper establishes finite-sample, distribution-free upper bounds on the FDP that hold simultaneously over all possible rejection thresholds, enabling arbitrary post hoc selection of the threshold. Simultaneous validity is achieved by constructing a high-probability envelope for the empirical distribution function of null conformal p-values by sampling from their joint distribution. Furthermore, our framework allows practitioners to modulate the envelope's shape, thereby producing tight bounds in rejection regions of primary interest. We use this flexible approach to derive simultaneous FDP upper bounds for both outlier detection and conformal selection. We demonstrate through synthetic and real-data experiments that the resulting bounds are both valid and substantially less conservative than those derived from existing approaches.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Ziang Song",
+   "Ying Jin",
+   "Emmanuel J. Candès"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2605.20726v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2605.20726v2",
+  "published_iso": "2026-05-20T05:24:39Z"
+ },
+ {
+  "title": "Efficient Conformal Block Evaluation with GoBlocks",
+  "title_norm": "efficient conformal block evaluation with goblocks",
+  "abstract": "Conformal blocks in odd spacetime dimensions are not known in closed analytic form. To facilitate efficient computations in the conformal bootstrap, we introduce $\\texttt{GoBlocks}$: a novel conformal-block generator implemented in the Go programming language, designed for rapid, on-the-fly, parallel evaluation using recursive relations. The package supports both multi-point and derivative-based bootstrap approaches and allows flexible control over accuracy and performance. We benchmark $\\texttt{GoBlocks}$ against the $\\texttt{scalar_blocks}$ package, finding significant speed improvements in applications where computational speed and moderate accuracy are critical, but ultra-high precision is not essential. As an illustration, we apply $\\texttt{GoBlocks}$ to the mixed-correlator bootstrap of the three-dimensional Ising model, formulated as a non-convex optimisation problem in a suitable truncation scheme. We simultaneously optimise over external scaling dimensions and OPE CFT data. In addition, we discuss how the approach scales as we increase the number of mixed correlators in more general $O(N)$ vector models.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "James Chryssanthacopoulos",
+   "Vasilis Niarchos",
+   "Constantinos Papageorgakis",
+   "Alexander G. Stapleton"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2603.10627v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2603.10627v3",
+  "published_iso": "2026-03-11T10:42:43Z"
+ },
+ {
+  "title": "Computationally Relaxed Locally Decodable Codes, Revisited",
+  "title_norm": "computationally relaxed locally decodable codes revisited",
+  "abstract": "We revisit computationally relaxed locally decodable codes (crLDCs) (Blocki et al., Trans. Inf. Theory '21) and give two new constructions. Our first construction is a Hamming crLDC that is conceptually simpler than prior constructions, leveraging digital signature schemes and an appropriately chosen Hamming code. Our second construction is an extension of our Hamming crLDC to handle insertion-deletion (InsDel) errors, yielding an InsDel crLDC. This extension crucially relies on the noisy binary search techniques of Block et al. (FSTTCS '20) to handle InsDel errors. Both crLDC constructions have binary codeword alphabets, are resilient to a constant fraction of Hamming and InsDel errors, respectively, and under suitable parameter choices have poly-logarithmic locality and encoding length linear in the message length and polynomial in the security parameter. These parameters compare favorably to prior constructions in the poly-logarithmic locality regime.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Alexander R. Block",
+   "Jeremiah Blocki"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2305.01083v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2305.01083v3",
+  "published_iso": "2023-05-01T20:31:01Z"
+ },
+ {
+  "title": "Cognitive Effort in the Two-Step Task: An Active Inference Drift-Diffusion Model Approach",
+  "title_norm": "cognitive effort in the two step task an active inference drift diffusion model ",
+  "abstract": "High-level theories rooted in the Bayesian Brain Hypothesis often frame cognitive effort as the cost of resolving the conflict between habits and optimal policies. In parallel, evidence accumulator models (EAMs) provide a mechanistic account of how effort arises from competition between the subjective values of available options. Although EAMs have been combined with frameworks like Reinforcement Learning to bridge the gap between high-level theories and process-level mechanisms, relatively less attention has been paid to their implications for a unified notion of cognitive effort. Here, we combine Active Inference (AIF) with the Drift-Diffusion Model (DDM) to investigate whether the resulting AIF-DDM can simultaneously account for effort arising from both habit violation and value discriminability. To our knowledge, this is the first time AIF has been combined with an EAM. We tested the AIF-DDM on a behavioral dataset from the two-step task and compared its predictions to an information-theoretic definition of cognitive effort based on AIF. The model's predictions successfully accounted for second-stage reaction times but failed to capture the dynamics of the first stage. We argue the latter discrepancy likely stems from the experimental design rather than a fundamental flaw in the model's assumptions about cognitive effort. Accordingly, we propose several modifications of the two-step task to better measure and isolate cognitive effort. Finally, we found that integrating the DDM significantly improved parameter recovery, which could help future studies to obtain more reliable parameter estimates.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Alvaro Garrido Perez",
+   "Viktor Lemoine",
+   "Amrapali Pednekar",
+   "Yara Khaluf",
+   "Pieter Simoens"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2508.04435v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2508.04435v2",
+  "published_iso": "2025-08-06T13:22:15Z"
+ },
+ {
+  "title": "Conformal Policy Learning for Sensorimotor Control Under Distribution Shifts",
+  "title_norm": "conformal policy learning for sensorimotor control under distribution shifts",
+  "abstract": "This paper focuses on the problem of detecting and reacting to changes in the distribution of a sensorimotor controller's observables. The key idea is the design of switching policies that can take conformal quantiles as input, which we define as conformal policy learning, that allows robots to detect distribution shifts with formal statistical guarantees. We show how to design such policies by using conformal quantiles to switch between base policies with different characteristics, e.g. safety or speed, or directly augmenting a policy observation with a quantile and training it with reinforcement learning. Theoretically, we show that such policies achieve the formal convergence guarantees in finite time. In addition, we thoroughly evaluate their advantages and limitations on two compelling use cases: simulated autonomous driving and active perception with a physical quadruped. Empirical results demonstrate that our approach outperforms five baselines. It is also the simplest of the baseline strategies besides one ablation. Being easy to use, flexible, and with formal guarantees, our work demonstrates how conformal prediction can be an effective tool for sensorimotor learning under uncertainty.",
+  "year": 2023,
+  "venue": "arXiv",
+  "authors": [
+   "Huang Huang",
+   "Satvik Sharma",
+   "Antonio Loquercio",
+   "Anastasios Angelopoulos",
+   "Ken Goldberg",
+   "Jitendra Malik"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2311.01457v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2311.01457v1",
+  "published_iso": "2023-11-02T17:59:30Z"
+ },
+ {
+  "title": "Block Selection Method for Using Feature Norm in Out-of-distribution Detection",
+  "title_norm": "block selection method for using feature norm in out of distribution detection",
+  "abstract": "Detecting out-of-distribution (OOD) inputs during the inference stage is crucial for deploying neural networks in the real world. Previous methods commonly relied on the output of a network derived from the highly activated feature map. In this study, we first revealed that a norm of the feature map obtained from the other block than the last block can be a better indicator of OOD detection. Motivated by this, we propose a simple framework consisting of FeatureNorm: a norm of the feature map and NormRatio: a ratio of FeatureNorm for ID and OOD to measure the OOD detection performance of each block. In particular, to select the block that provides the largest difference between FeatureNorm of ID and FeatureNorm of OOD, we create Jigsaw puzzle images as pseudo OOD from ID training samples and calculate NormRatio, and the block with the largest value is selected. After the suitable block is selected, OOD detection with the FeatureNorm outperforms other OOD detection methods by reducing FPR95 by up to 52.77% on CIFAR10 benchmark and by up to 48.53% on ImageNet benchmark. We demonstrate that our framework can generalize to various architectures and the importance of block selection, which can improve previous OOD detection methods as well.",
+  "year": 2022,
+  "venue": "arXiv",
+  "authors": [
+   "Yeonguk Yu",
+   "Sungho Shin",
+   "Seongju Lee",
+   "Changhyun Jun",
+   "Kyoobin Lee"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2212.02295v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2212.02295v3",
+  "published_iso": "2022-12-05T14:19:21Z"
+ },
+ {
+  "title": "Self-Supervised Models for Phoneme Recognition: Applications in Children's Speech for Reading Learning",
+  "title_norm": "self supervised models for phoneme recognition applications in children s speech",
+  "abstract": "Child speech recognition is still an underdeveloped area of research due to the lack of data (especially on non-English languages) and the specific difficulties of this task. Having explored various architectures for child speech recognition in previous work, in this article we tackle recent self-supervised models. We first compare wav2vec 2.0, HuBERT and WavLM models adapted to phoneme recognition in French child speech, and continue our experiments with the best of them, WavLM base+. We then further adapt it by unfreezing its transformer blocks during fine-tuning on child speech, which greatly improves its performance and makes it significantly outperform our base model, a Transformer+CTC. Finally, we study in detail the behaviour of these two models under the real conditions of our application, and show that WavLM base+ is more robust to various reading tasks and noise levels. Index Terms: speech recognition, child speech, self-supervised learning",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Lucas Block Medin",
+   "Thomas Pellegrini",
+   "Lucile Gelin"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2503.04710v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2503.04710v1",
+  "published_iso": "2025-03-06T18:57:16Z"
+ },
+ {
+  "title": "Conformal Validity Guarantees Exist for Any Data Distribution (and How to Find Them)",
+  "title_norm": "conformal validity guarantees exist for any data distribution and how to find th",
+  "abstract": "As artificial intelligence (AI) / machine learning (ML) gain widespread adoption, practitioners are increasingly seeking means to quantify and control the risk these systems incur. This challenge is especially salient when such systems have autonomy to collect their own data, such as in black-box optimization and active learning, where their actions induce sequential feedback-loop shifts in the data distribution. Conformal prediction is a promising approach to uncertainty and risk quantification, but prior variants' validity guarantees have assumed some form of ``quasi-exchangeability'' on the data distribution, thereby excluding many types of sequential shifts. In this paper we prove that conformal prediction can theoretically be extended to \\textit{any} joint data distribution, not just exchangeable or quasi-exchangeable ones. Although the most general case is exceedingly impractical to compute, for concrete practical applications we outline a procedure for deriving specific conformal algorithms for any data distribution, and we use this procedure to derive tractable algorithms for a series of AI/ML-agent-induced covariate shifts. We evaluate the proposed algorithms empirically on synthetic black-box optimization and active learning tasks.",
+  "year": 2024,
+  "venue": "arXiv",
+  "authors": [
+   "Drew Prinster",
+   "Samuel Stanton",
+   "Anqi Liu",
+   "Suchi Saria"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2405.06627v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2405.06627v3",
+  "published_iso": "2024-05-10T17:40:24Z"
+ }
+]

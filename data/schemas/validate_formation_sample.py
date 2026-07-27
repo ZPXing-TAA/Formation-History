@@ -20,7 +20,55 @@ except ImportError as exc:  # pragma: no cover - environment-specific failure
     raise SystemExit("jsonschema>=4 is required to run this validator") from exc
 
 
-SCHEMA_PATH = Path(__file__).with_name("formation_sample_v1.schema.json")
+SCHEMA_PATHS = {
+    "formation_sample_v1": Path(__file__).with_name("formation_sample_v1.schema.json"),
+    "formation_sample_v2": Path(__file__).with_name("formation_sample_v2.schema.json"),
+}
+PROFILE_PATH = Path(__file__).with_name("detector_ready_profile_v1.schema.json")
+DENSE_CONTRACT_PATH = Path(__file__).with_name("dense_label_contract_v2.json")
+# Kept as an alias so existing callers importing SCHEMA_PATH keep working.
+SCHEMA_PATH = SCHEMA_PATHS["formation_sample_v1"]
+
+# fa_qwen_dense_v2 c_label_mode assignment. Parts 4 and 5 carry C=0 as a
+# consequence of global resampling policy, not as a measured loss of camera
+# evidence, and FA spec 14.2 requires the two be reported separately.
+PROCESS_POLICY_C_LABELS = {"i2i_global", "i2i_global_local_semantic"}
+
+# fh_holdout_v1 core_principle.mechanisms. Only the generator axis holds out
+# units that were already inside a frozen collection quota.
+QUOTA_BEARING_HOLDOUT_ROLES = {"held_out_generator"}
+EXTERNAL_TRANCHE_HOLDOUT_ROLES = {
+    "held_out_editor",
+    "held_out_camera",
+    "held_out_dataset",
+    "held_out_postprocess",
+    "held_out_operation",
+}
+HOLDOUT_ROLES = QUOTA_BEARING_HOLDOUT_ROLES | EXTERNAL_TRANCHE_HOLDOUT_ROLES
+# Roles whose records are consumed by the detector, and therefore carry the
+# full obligation set regardless of quota status. A held-out tranche is
+# compared against matched records to produce transfer_gap, so an unpinned
+# resample kernel there corrupts the number the holdout exists to measure.
+DETECTOR_FACING_ROLES = {"training", "validation", "test"} | HOLDOUT_ROLES
+
+
+def _load_dense_contract() -> dict[str, dict[str, Any]]:
+    """Index the fa_qwen_dense_v2 truth table by history_label.
+
+    The assertions are driven from the contract rather than copied into this
+    module, so a contract edit cannot silently diverge from the validator.
+    """
+
+    if not DENSE_CONTRACT_PATH.exists():  # pragma: no cover
+        return {}
+    contract = json.loads(DENSE_CONTRACT_PATH.read_text(encoding="utf-8"))
+    return {
+        entry["history_label"]: entry for entry in contract["truth_table"]["classes"]
+    }
+
+
+DENSE_TRUTH_TABLE = _load_dense_contract()
+
 COMPOSITION_LABELS = {
     "real_splice",
     "real_background_ai_insert",
@@ -144,8 +192,47 @@ def _class_policy_errors(record: dict[str, Any]) -> list[str]:
             )
         if s_status != "observed":
             errors.append("i2i_global_local_semantic requires an observed semantic ROI")
-        if not record["split"].get("paired_group_id"):
-            errors.append("i2i_global_local_semantic requires split.paired_group_id")
+        assignment_unit = record["split"]["assignment_unit"]
+        paired_group_id = record["split"].get("paired_group_id")
+        paired_controls = record["qa"]["shortcut_controls"].get(
+            "paired_control_sample_ids", []
+        )
+        pair_check = next(
+            (
+                check
+                for check in record["qa"]["structural_checks"]
+                if check["check_id"] == "part4_part5_pair_match"
+            ),
+            None,
+        )
+        if assignment_unit == "controlled_pair":
+            if not paired_group_id:
+                errors.append("paired-core Part 5 requires split.paired_group_id")
+            if len(paired_controls) != 1:
+                errors.append(
+                    "paired-core Part 5 requires exactly one Part 4 "
+                    "paired_control_sample_id"
+                )
+            if not pair_check or pair_check["status"] != "pass":
+                errors.append(
+                    "paired-core Part 5 requires part4_part5_pair_match=pass"
+                )
+        elif assignment_unit == "root_lineage":
+            if paired_group_id:
+                errors.append("broad-pool Part 5 must omit split.paired_group_id")
+            if paired_controls:
+                errors.append(
+                    "broad-pool Part 5 must omit paired_control_sample_ids"
+                )
+            if not pair_check or pair_check["status"] != "not_applicable":
+                errors.append(
+                    "broad-pool Part 5 requires part4_part5_pair_match=not_applicable"
+                )
+        else:
+            errors.append(
+                "i2i_global_local_semantic assignment_unit must be "
+                "controlled_pair or root_lineage"
+            )
     elif label == "inpaint_pixel_local":
         if ("local_ai_edit", "local") not in scoped_events:
             errors.append("inpaint_pixel_local requires a local local_ai_edit event")
@@ -188,6 +275,281 @@ def _class_policy_errors(record: dict[str, Any]) -> list[str]:
     return errors
 
 
+# Facts only production can supply. Shared by the validator and the migrator so
+# that "what is missing" has exactly one definition.
+CONTRACT_REQUIRED_FIELDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("canonicalization.production_canvas", ("canonicalization", "production_canvas")),
+    (
+        "canonicalization.resample_implementation_pin",
+        ("canonicalization", "resample_implementation_pin"),
+    ),
+    ("canonicalization.scale_factor", ("canonicalization", "scale_factor")),
+    ("canonicalization.scale_factor_bucket", ("canonicalization", "scale_factor_bucket")),
+    ("canonicalization.codec_generations", ("canonicalization", "codec_generations")),
+    (
+        "dense_labels.model_targets.C.c_label_mode",
+        ("dense_labels", "model_targets", "C", "c_label_mode"),
+    ),
+    (
+        "dense_labels.model_targets.S.s_evidence_mode",
+        ("dense_labels", "model_targets", "S", "s_evidence_mode"),
+    ),
+    (
+        "dense_labels.provenance_maps.transition_band",
+        ("dense_labels", "provenance_maps", "transition_band"),
+    ),
+)
+
+
+def _get_path(record: dict[str, Any], path: tuple[str, ...]) -> Any:
+    node: Any = record
+    for key in path:
+        if not isinstance(node, dict) or key not in node:
+            return None
+        node = node[key]
+    return node
+
+
+def contract_gaps(record: dict[str, Any]) -> list[str]:
+    """Recompute which contract facts are absent, for v1 and v2 alike.
+
+    Always derived from the record, never read back from contract_gaps, so a
+    record cannot report itself complete by carrying a stale list. This is the
+    single definition of "missing" shared with migrate_v1_to_v2.py.
+    """
+
+    gaps = [
+        name for name, path in CONTRACT_REQUIRED_FIELDS if _get_path(record, path) is None
+    ]
+
+    dense = record.get("dense_labels") or {}
+    label = (record.get("formation") or {}).get("history_label")
+    if label in PROCESS_POLICY_C_LABELS and not dense.get(
+        "tile_resampling_stats_asset_id"
+    ):
+        gaps.append("dense_labels.tile_resampling_stats_asset_id")
+
+    if label == "i2i_global_local_semantic":
+        if not dense.get("production_annotations"):
+            gaps.append("dense_labels.production_annotations")
+        if not dense.get("annotation_containment"):
+            gaps.append("dense_labels.annotation_containment")
+
+    band = _get_path(record, ("dense_labels", "provenance_maps", "transition_band"))
+    if isinstance(band, dict) and band.get("status") == "unknown":
+        # Present but unresolved. B no longer carries the real transition
+        # support, so an unknown band is a missing fact rather than a recorded
+        # absence.
+        gaps.append("dense_labels.provenance_maps.transition_band.status")
+
+    if dense.get("policy_version") not in (None, "fa_qwen_dense_v2"):
+        gaps.append("dense_labels.policy_version")
+
+    canon = record.get("canonicalization") or {}
+    if canon.get("interpolation") not in (None, "lanczos"):
+        gaps.append("canonicalization.interpolation")
+
+    return sorted(gaps)
+
+
+def _truth_table_errors(record: dict[str, Any], *, detector_facing: bool) -> list[str]:
+    """Assert the four map statuses and modes against fa_qwen_dense_v2.
+
+    The contract listed truth_table_assertion as a validation requirement from
+    the start. Checking only Part 4's s_evidence_mode left the annotated
+    classes free to claim a deterministic construction they never performed.
+    """
+
+    label = record["formation"]["history_label"]
+    expected = DENSE_TRUTH_TABLE.get(label)
+    if expected is None:
+        return [f"no fa_qwen_dense_v2 truth-table entry for history_label={label}"]
+
+    errors: list[str] = []
+    targets = record["dense_labels"]["model_targets"]
+
+    for target in ("S", "G", "C", "B"):
+        want = expected[target].get("status")
+        got = targets[target]["status"]
+        if want and got != want:
+            errors.append(
+                f"{label}: {target}.status={got} contradicts fa_qwen_dense_v2 "
+                f"truth table, which requires {want}"
+            )
+
+    want_c_mode = expected["C"].get("c_label_mode")
+    got_c_mode = targets["C"].get("c_label_mode")
+    if want_c_mode and got_c_mode is not None and got_c_mode != want_c_mode:
+        errors.append(
+            f"{label}: c_label_mode={got_c_mode} contradicts fa_qwen_dense_v2 "
+            f"truth table, which assigns {want_c_mode}"
+        )
+
+    want_s_mode = expected["S"].get("s_evidence_mode")
+    got_s_mode = targets["S"].get("s_evidence_mode")
+    if want_s_mode and got_s_mode is not None and got_s_mode != want_s_mode:
+        errors.append(
+            f"{label}: s_evidence_mode={got_s_mode} contradicts fa_qwen_dense_v2 "
+            f"truth table, which assigns {want_s_mode}"
+        )
+
+    band_rule = expected.get("transition_band")
+    band = (record["dense_labels"].get("provenance_maps") or {}).get("transition_band")
+    if band_rule and isinstance(band, dict):
+        status = band.get("status")
+        allowed = band_rule.get("allowed_status", [])
+        forbidden = band_rule.get("forbidden_status", [])
+        if status in forbidden and detector_facing:
+            errors.append(
+                f"{label}: transition_band.status={status} is not permitted on a "
+                "detector-ready record; B no longer carries the real transition "
+                "support, so an unrecorded band is information loss"
+            )
+        elif allowed and status not in allowed and status not in forbidden:
+            errors.append(
+                f"{label}: transition_band.status={status} is not in the "
+                f"fa_qwen_dense_v2 allowed set {allowed}"
+            )
+
+    return errors
+
+
+def _v2_policy_errors(record: dict[str, Any]) -> list[str]:
+    """Checks that only apply once the v2 envelope fields are available.
+
+    These encode the parts of fa_qwen_dense_v2 and fh_holdout_v1 that JSON
+    Schema cannot express: cross-field agreement between the class label, the
+    C label mode, the holdout mechanism and the quota credit.
+    """
+
+    if record.get("schema_version") != "formation_sample_v2":
+        return []
+
+    errors: list[str] = []
+    label = record["formation"]["history_label"]
+    dense = record["dense_labels"]
+    targets = dense["model_targets"]
+    role = record["sample_role"]
+    split_name = record["split"]["name"]
+    quota_credit = record.get("quota_credit")
+    mechanism = record.get("holdout_mechanism")
+    detector_facing = role in DETECTOR_FACING_ROLES
+
+    errors.extend(_truth_table_errors(record, detector_facing=detector_facing))
+
+    # g_resampling_gate_v1 is the observation basis for G and C on the two
+    # globally regenerated classes. Gated on the consuming role, not on quota:
+    # a held-out editor record is Part 4/5 by construction and needs the same
+    # basis, or its transfer_gap is measured against a different quantity.
+    if label in PROCESS_POLICY_C_LABELS and detector_facing:
+        if not dense.get("tile_resampling_stats_asset_id"):
+            errors.append(
+                f"{label} with sample_role={role} requires "
+                "tile_resampling_stats_asset_id; without it G=1 and C=0 are "
+                "assertions rather than observations"
+            )
+
+    # Completeness and quota are independent facts. Conflating them is what let
+    # a stripped record pass by declaring quota_credit=0.
+    contract_status = record.get("contract_status")
+    if detector_facing and contract_status == "evidence_incomplete":
+        errors.append(
+            f"sample_role={role} is detector-facing and requires "
+            "contract_status=evidence_complete; an incomplete record must stay "
+            "at sample_role=collection until its gaps are filled"
+        )
+    declared_gaps = record.get("contract_gaps") or []
+    if contract_status == "evidence_complete" and declared_gaps:
+        errors.append(
+            f"contract_status=evidence_complete contradicts contract_gaps="
+            f"{sorted(declared_gaps)}"
+        )
+    if contract_status == "evidence_incomplete" and not declared_gaps:
+        errors.append(
+            "contract_status=evidence_incomplete requires contract_gaps to name "
+            "the missing fields, otherwise the record cannot be re-audited"
+        )
+    actual_gaps = contract_gaps(record)
+    if contract_status == "evidence_complete" and actual_gaps:
+        errors.append(
+            f"contract_status=evidence_complete but these fields are absent: "
+            f"{actual_gaps}"
+        )
+    if declared_gaps and sorted(declared_gaps) != actual_gaps:
+        errors.append(
+            f"contract_gaps is stale: declared {sorted(declared_gaps)}, "
+            f"recomputed {actual_gaps}"
+        )
+
+    # fh_holdout_v1: the mechanism determines the quota credit, and the two
+    # must never disagree. This is the contradiction the policy rewrite fixed.
+    if role in EXTERNAL_TRANCHE_HOLDOUT_ROLES:
+        if quota_credit != 0:
+            errors.append(
+                f"sample_role={role} is an external eval-only tranche and "
+                f"requires quota_credit=0, got {quota_credit}"
+            )
+        if mechanism not in (None, "external_eval_only_tranche"):
+            errors.append(
+                f"sample_role={role} requires "
+                f"holdout_mechanism=external_eval_only_tranche, got {mechanism}"
+            )
+    if role in QUOTA_BEARING_HOLDOUT_ROLES:
+        if quota_credit != 1:
+            errors.append(
+                f"sample_role={role} is held out by split assignment inside a "
+                f"frozen quota and keeps quota_credit=1, got {quota_credit}"
+            )
+        if mechanism not in (None, "split_assignment_inside_frozen_quota"):
+            errors.append(
+                f"sample_role={role} requires holdout_mechanism="
+                f"split_assignment_inside_frozen_quota, got {mechanism}"
+            )
+    if role in HOLDOUT_ROLES and split_name in {"train", "validation"}:
+        errors.append(f"sample_role={role} must never appear in split {split_name}")
+    if mechanism == "attribute_level_stratification":
+        errors.append(
+            "attribute_level_stratification reallocates no image and must not "
+            "appear as a record-level holdout_mechanism"
+        )
+    if mechanism is not None and role not in HOLDOUT_ROLES:
+        errors.append(
+            f"holdout_mechanism is set but sample_role={role} is not a "
+            "held_out_* role"
+        )
+
+    # These two are enforced structurally by the profile for detector-facing
+    # roles. Repeat them here so a manifest checked with --envelope-only still
+    # reports the substantive defect rather than passing silently.
+    if detector_facing:
+        if canon_interp := record["canonicalization"].get("interpolation"):
+            if canon_interp != "lanczos":
+                errors.append(
+                    f"sample_role={role} requires the pinned lanczos resample, "
+                    f"got {canon_interp}; an unpinned kernel is the strongest "
+                    "single shortcut available to the forensic branch"
+                )
+        if dense.get("policy_version") != "fa_qwen_dense_v2":
+            errors.append(
+                f"sample_role={role} requires dense policy_version="
+                f"fa_qwen_dense_v2, got {dense.get('policy_version')}"
+            )
+
+    # fh_geometry_encoding_v1: scale factor and its bucket must agree, or the
+    # shortcut audit cannot stratify on the bucket.
+    canon = record["canonicalization"]
+    factor = canon.get("scale_factor")
+    bucket = canon.get("scale_factor_bucket")
+    if factor is not None and bucket is not None:
+        low, high = (float(part) for part in bucket.split("-"))
+        if not low <= factor < high:
+            errors.append(
+                f"scale_factor={factor} falls outside scale_factor_bucket={bucket}"
+            )
+
+    return errors
+
+
 def semantic_errors(record: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     formation = record["formation"]
@@ -202,6 +564,13 @@ def semantic_errors(record: dict[str, Any]) -> list[str]:
     mask_assets = dense["mask_assets"]
     mask_ids = {mask["mask_id"] for mask in mask_assets}
     rights_ids = {item["rights_record_id"] for item in record["rights"]["records"]}
+
+    is_pending_split = record["split"]["name"] == "pending_split"
+    is_collection = record["sample_role"] == "collection"
+    if is_pending_split != is_collection:
+        errors.append(
+            "sample_role=collection and split.name=pending_split must be used together"
+        )
 
     for label, values in (
         ("node_id", [node["node_id"] for node in nodes]),
@@ -350,9 +719,100 @@ def semantic_errors(record: dict[str, Any]) -> list[str]:
                     f"mask {mask['mask_id']} maps a value to unknown node {source_node_id}"
                 )
 
+    annotations = dense.get("production_annotations") or []
+    annotation_ids = {
+        item.get("annotation_id") for item in annotations if item.get("annotation_id")
+    }
+    duplicate_annotation_ids = _duplicates(
+        item["annotation_id"] for item in annotations if item.get("annotation_id")
+    )
+    if duplicate_annotation_ids:
+        errors.append(
+            f"duplicate production annotation ids: {sorted(duplicate_annotation_ids)}"
+        )
+    for mask in mask_assets:
+        for annotation_id in mask.get("source_annotation_ids", []):
+            if annotation_id not in annotation_ids:
+                errors.append(
+                    f"mask {mask['mask_id']} references unknown production "
+                    f"annotation {annotation_id}"
+                )
+
+    containment = dense.get("annotation_containment")
+    detector_facing = record.get("sample_role") in DETECTOR_FACING_ROLES
+    if formation["history_label"] == "i2i_global_local_semantic" and detector_facing:
+        by_kind = defaultdict(list)
+        for annotation in annotations:
+            by_kind[annotation.get("annotation_kind")].append(annotation)
+        if not by_kind["operation_envelope"]:
+            errors.append("Part 5 detector-facing record requires a 1024 operation envelope")
+        if not by_kind["semantic_support"]:
+            errors.append("Part 5 detector-facing record requires a 1024 semantic support")
+        if not isinstance(containment, dict):
+            errors.append("Part 5 detector-facing record requires annotation_containment")
+
+    if isinstance(containment, dict):
+        annotation_by_id = {
+            item["annotation_id"]: item
+            for item in annotations
+            if item.get("annotation_id")
+        }
+        envelope_id = containment.get("operation_envelope_annotation_id")
+        semantic_id = containment.get("semantic_support_annotation_id")
+        envelope = annotation_by_id.get(envelope_id)
+        semantic = annotation_by_id.get(semantic_id)
+        if not envelope or envelope.get("annotation_kind") != "operation_envelope":
+            errors.append(
+                "annotation_containment.operation_envelope_annotation_id must "
+                "reference an operation_envelope"
+            )
+        if not semantic or semantic.get("annotation_kind") != "semantic_support":
+            errors.append(
+                "annotation_containment.semantic_support_annotation_id must "
+                "reference a semantic_support"
+            )
+        elif semantic.get("derived_mask_asset_id") != dense["model_targets"]["S"].get(
+            "mask_asset_id"
+        ):
+            errors.append(
+                "the 1024 semantic support must derive the detector-space S target"
+            )
+        else:
+            s_mask_id = dense["model_targets"]["S"].get("mask_asset_id")
+            s_mask = next(
+                (item for item in mask_assets if item.get("mask_id") == s_mask_id),
+                None,
+            )
+            if not s_mask or semantic_id not in s_mask.get("source_annotation_ids", []):
+                errors.append(
+                    "the detector-space S target must back-reference its 1024 "
+                    "semantic support in source_annotation_ids"
+                )
+
+        check_id = containment.get("check_id")
+        check = next(
+            (
+                item
+                for item in record["qa"]["structural_checks"]
+                if item.get("check_id") == check_id
+            ),
+            None,
+        )
+        if not check or check.get("status") != "pass" or check.get("threshold") != 18:
+            errors.append(
+                "annotation containment requires a passing structural check with "
+                "threshold=18 in canonical_1024_pixels"
+            )
+
     if dense["coordinate_space"] == "canonical_896_pixels":
         if (dense["width"], dense["height"]) != (896, 896):
             errors.append("canonical_896_pixels requires width=height=896")
+    elif dense["coordinate_space"] == "canonical_1024_pixels":
+        # Added by v2 for fh_geometry_encoding_v1: masks are authored on the
+        # 1024 production canvas, so this space is not the observed image and
+        # must not be checked against observed_asset dimensions.
+        if (dense["width"], dense["height"]) != (1024, 1024):
+            errors.append("canonical_1024_pixels requires width=height=1024")
     elif (dense["width"], dense["height"]) != (
         record["observed_asset"]["width"],
         record["observed_asset"]["height"],
@@ -414,6 +874,7 @@ def semantic_errors(record: dict[str, Any]) -> list[str]:
         errors.append("detector-facing path must be declared label-free")
 
     errors.extend(_class_policy_errors(record))
+    errors.extend(_v2_policy_errors(record))
     return errors
 
 
@@ -447,9 +908,49 @@ def dataset_errors(records: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
-def validate(path: Path) -> int:
-    schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+def _build_validators() -> tuple[dict[str, Any], Any]:
+    """Load one validator per envelope version, plus the strict profile.
+
+    The profile refers to the v2 envelope by $id, so both documents are put in
+    a registry rather than resolved over the network.
+    """
+
+    schemas = {
+        version: json.loads(path.read_text(encoding="utf-8"))
+        for version, path in SCHEMA_PATHS.items()
+        if path.exists()
+    }
+    envelope_validators = {
+        version: Draft202012Validator(schema, format_checker=FormatChecker())
+        for version, schema in schemas.items()
+    }
+
+    profile_validator = None
+    if PROFILE_PATH.exists() and "formation_sample_v2" in schemas:
+        profile = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+        try:
+            from referencing import Registry, Resource
+
+            registry = Registry().with_resources(
+                [
+                    (schema["$id"], Resource.from_contents(schema))
+                    for schema in schemas.values()
+                    if "$id" in schema
+                ]
+            )
+            profile_validator = Draft202012Validator(
+                profile, format_checker=FormatChecker(), registry=registry
+            )
+        except ImportError as exc:  # pragma: no cover - jsonschema>=4.18 ships this
+            raise SystemExit(
+                "referencing>=0.30 is required to resolve the strict profile "
+                "against the v2 envelope; it ships with jsonschema>=4.18"
+            ) from exc
+    return envelope_validators, profile_validator
+
+
+def validate(path: Path, *, strict_profile: bool = True) -> int:
+    envelope_validators, profile_validator = _build_validators()
     try:
         records = _load_records(path)
     except (OSError, ValueError) as exc:
@@ -460,11 +961,39 @@ def validate(path: Path) -> int:
     structurally_valid_records: list[dict[str, Any]] = []
     for index, record in enumerate(records, start=1):
         sample_id = record.get("sample_id", f"record-{index}")
+        version = record.get("schema_version")
+        validator = envelope_validators.get(version)
+        if validator is None:
+            failures += 1
+            print(f"FAIL {sample_id}")
+            print(
+                f"  - schema schema_version: unknown or unsupported value "
+                f"{version!r}; expected one of {sorted(envelope_validators)}"
+            )
+            continue
+
         schema_errors = sorted(validator.iter_errors(record), key=lambda item: list(item.path))
         messages = [
             f"schema {'.'.join(str(part) for part in error.path) or '<root>'}: {error.message}"
             for error in schema_errors
         ]
+        # The strict profile applies to every v2 record. Which obligations fire
+        # is decided inside the profile by sample_role, never by a field the
+        # record can understate to exempt itself.
+        if (
+            not schema_errors
+            and strict_profile
+            and profile_validator is not None
+            and version == "formation_sample_v2"
+        ):
+            profile_errors = sorted(
+                profile_validator.iter_errors(record), key=lambda item: list(item.path)
+            )
+            messages.extend(
+                f"profile {'.'.join(str(part) for part in error.path) or '<root>'}: "
+                f"{error.message}"
+                for error in profile_errors
+            )
         if not schema_errors:
             messages.extend(f"semantic: {message}" for message in semantic_errors(record))
             structurally_valid_records.append(record)
@@ -490,8 +1019,19 @@ def validate(path: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="JSON object, JSON array, or JSONL")
+    parser.add_argument(
+        "--envelope-only",
+        action="store_true",
+        help=(
+            "Skip detector_ready_profile_v1. This is the migration-window "
+            "opt-out: explicit and auditable at the command line, unlike a "
+            "field inside the record. Substantive checks on detector-facing "
+            "records are still reported. Production manifests must pass with "
+            "the profile on."
+        ),
+    )
     args = parser.parse_args()
-    return validate(args.input)
+    return validate(args.input, strict_profile=not args.envelope_only)
 
 
 if __name__ == "__main__":

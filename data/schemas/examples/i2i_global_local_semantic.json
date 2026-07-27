@@ -8,10 +8,10 @@
     "build_id": "build_20260724_01"
   },
   "label_status": "controlled_complete",
-  "sample_role": "training",
+  "sample_role": "collection",
   "split": {
-    "name": "train",
-    "split_policy_version": "lineage_split_v1",
+    "name": "pending_split",
+    "split_policy_version": "pending_split_v1",
     "lineage_group_id": "lineage:raise_000001",
     "semantic_group_id": "semantic:scene_000001",
     "paired_group_id": "pair:i2i_000001",

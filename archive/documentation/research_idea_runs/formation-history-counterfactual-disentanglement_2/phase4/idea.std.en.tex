@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.55cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{fontspec}
+\usepackage[CJKmath=true]{xeCJK}
+% CJK main font is resolved at COMPILE time on the actual machine, not baked in at
+% generation time, so a .tex generated on one OS still renders on another (the older
+% Python-side probe hardcoded one OS's font name into the file and broke when moved).
+% Walk a cross-platform priority list and use the first font that exists; AutoFakeBold
+% + AutoFakeSlant give bold/italic CJK even on faces that ship no bold/italic cut.
+\newcommand{\setCJKto}[1]{\setCJKmainfont{#1}[AutoFakeBold=true,AutoFakeSlant=0.2]}
+\IfFontExistsTF{Noto Sans CJK SC}{\setCJKto{Noto Sans CJK SC}}{%        % Linux (fonts-noto-cjk); cross-platform if installed
+ \IfFontExistsTF{Source Han Sans SC}{\setCJKto{Source Han Sans SC}}{%   % Adobe 思源黑体; cross-platform
+  \IfFontExistsTF{PingFang SC}{\setCJKto{PingFang SC}}{%               % macOS 10.11+
+   \IfFontExistsTF{Hiragino Sans GB}{\setCJKto{Hiragino Sans GB}}{%    % older macOS
+    \IfFontExistsTF{Microsoft YaHei}{\setCJKto{Microsoft YaHei}}{%     % Windows
+     \IfFontExistsTF{WenQuanYi Micro Hei}{\setCJKto{WenQuanYi Micro Hei}}{% % older Linux
+      \setCJKto{Songti SC}}}}}}}                                       % macOS bottom fallback
+\definecolor{cblue}{HTML}{4C72B0}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\setlist[enumerate]{topsep=2pt,itemsep=2pt,parsep=1pt,partopsep=0pt}
+\setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=1pt,partopsep=0pt}
+% Let prose-embedded inline math break across lines and absorb small overflows, so simple
+% formulas inserted mid-sentence stop running past the right margin.
+\tolerance=1200
+\emergencystretch=2.5em
+\relpenalty=20
+\binoppenalty=40
+\hfuzz=1pt
+\begin{document}
+
+\section*{History Sets: Counterfactual Calibration for Abstaining Image Provenance}
+\textbf{Method.} Counterfactual History-Set Calibration (CHSC)
+\section*{Motivation}
+Final-image provenance is an inverse problem with no guaranteed unique answer. Pixels inherited from a camera, a whole-image variational autoencoder (VAE) or diffusion pass, synthesis within a region of interest (ROI), and the semantic edit itself can change overlapping RGB evidence. Recompression, resizing, and blur may erase one trace or imitate another. The core problem is therefore not only weak generalization: one final observation may be compatible with several formation histories, yet conventional systems force it into one authenticity label.
+
+Existing systems mainly stop at image-level detection. B-Free builds semantically matched examples, including default-inpaint and restored-background variants, but combines them into a binary generated-image target. SPAI measures departure from a learned real-image spectral distribution, while ZED measures excess coding surprise under a real-image model. These scores can indicate that an image is unusual or synthetic, but they do not separate global reconstruction from a local intervention when source, prompt, seed, operation, and ROI are matched. What is needed is a calibrated posterior over a declared finite set of formation histories, together with abstention when the final pixels do not support one unique history.
+
+This gap is timely because recent work has exposed diverse deployment conditions while controlled formation comparisons have become practical. The NTIRE 2026 in-the-wild challenge emphasizes heterogeneous generators and realistic transformations;\allowbreak{} HEDGE and FeatDistill show that degradation and generator shifts remain central even for stronger ensembles;\allowbreak{} and the GPT-Image-2 in-the-wild dataset documents provenance loss after platform processing. Meanwhile, public COCO masks, reproducible SDXL reconstruction and inpainting pipelines, frozen DINOv2 features, and finite-sample conformal calibration allow uncontrolled binary mixtures to be replaced with source-matched history families.
+
+Prior methods stopped for structural reasons. B-Free uses binary supervision aimed at generator detection rather than event-level formation attribution under ambiguity. SPAI reduces evidence to one global spectral-deviation statistic, without the matched interventions needed to separate overlapping global resampling and within-ROI synthesis effects. ZED uses a one-dimensional image-level anomaly formulation without a construction oracle or paired residual basis for distinguishing formation events.
+
+If this gap closes, provenance reporting becomes set-valued and auditable. The system identifies a history only when evidence supports it;\allowbreak{} otherwise, it returns the exact alternatives still compatible with the pixels, event marginals, and a camera-descent map. Robustness questions then become calibrated statements about which formation evidence survives a processing chain, rather than another binary accuracy claim.
+\section*{Method}
+\subsection*{Background}
+\emph{Prepare source-disjoint data and fixed image features without changing the claimed formation mechanism.}
+\begin{enumerate}[leftmargin=*,start=1]
+  \item Make one record for each MS-COCO 2017 image and keep every object mask from that image in the same split. With a fixed random seed, make category-balanced training, validation, calibration, and test splits of 70\%, 10\%, 10\%, and 10\%;\allowbreak{} save the image ID, object ID, category, run-length encoded mask, image path, and file digest in \(source_{manifest}.jsonl.\) Check that no image ID occurs in more than one split before generating any new image.
+\par\emph{Why:} Because observations are organized as source families, blocking at the source level is necessary for valid generalization estimates and exchangeable conformal calibration units.
+  \item Decode each final image as 8-bit standard red-green-blue (sRGB), use the fixed 518-pixel image transform, apply the published DINOv2 normalization values, and run the frozen DINOv2 Vision Transformer Base with 14-pixel patches (ViT-B/14). Save its \(37 \times  37\) grid of 768-number patch tokens and the transform metadata, but do not use the class token. Send each patch token through the same trainable two-layer projection \(\phi \) to obtain \(u_{j}\);\allowbreak{} at inference, provide only the final RGB image. 【author decision: choose the aspect-ratio, crop, resize, padding, interpolation, and multi-crop policy for the 518-pixel input.】 【author decision: choose \(\phi 's\) hidden and output widths, normalization placement, activation, and token-normalization rule.】
+\par\emph{Why:} Using a fixed strong encoder keeps the claimed contribution focused on formation-aware residual learning and calibration instead of backbone scaling.
+\end{enumerate}
+\subsection*{Source-Matched History Construction}
+\emph{Build controlled four-history families and preserve their identity under declared postprocessing transformations.}
+\begin{enumerate}[leftmargin=*,start=3]
+  \item For each source record, treat the original photograph as \(x_{C},\) render a no-edit reconstruction \(x_{R}\) and an ordinary inpaint \(x_{G},\) then make \(x_{L}\) by taking pixels inside the binary object mask from \(x_{G}\) and pixels outside it from \(x_{C}.\) Save \(a family_{manifest}.jsonl\) record with source and object IDs, split, prompt, seed, mask, checkpoint IDs, renderer settings, image paths, file digests, and labels C, R, G, and L;\allowbreak{} this is the construction ground-truth record. 【author decision: choose the fixed Stable Diffusion XL (SDXL) checkpoints, variational autoencoder (VAE), scheduler, sampler, generation settings, prompt rule, and retry or selection policy.】
+\par\emph{Why:} The family changes the formation path while holding the source, semantic operation, prompt, seed, and ROI fixed, which directly controls the confounding between global and local effects.
+  \item Keep an unchanged copy of every family member and make one additional record for each declared postprocessing setting. Each record must keep the source ID, object ID, split, history label, parent family ID, transformation name, ordered parameters, codec or library version, file path, and file digest so transformed copies stay linked to the original family. 【author decision: declare Joint Photographic Experts Group (JPEG) and WebP quality values, resize scales and target-side rule, Gaussian \(\sigma \) values, transformation order, and codec and library versions.】
+\par\emph{Why:} The proposal predicts that destructive processing enlarges compatible-history sets when formation evidence becomes less separable, rather than merely lowering binary detection performance.
+\end{enumerate}
+\subsection*{Counterfactual Residual Disentanglement}
+\emph{Use within-family contrasts to learn separate global-resampling and local-synthesis effect bases.}
+\begin{enumerate}[leftmargin=*,start=5]
+  \item Convert each object mask to the \(37 \times  37\) patch grid. A patch belongs to the region of interest (ROI) when at least half of its area is masked;\allowbreak{} use the remaining patches as background and all 1,369 patches where the linked definition requires all patches. Average the matched token differences to obtain \(\delta _{R}, \delta _{B}, \delta _{G},\) and \(\delta _{L},\) normalize nonzero residuals, and use their cosine similarities to form the linked counterfactual residual margin \(M_{cf}.\) For each training minibatch, reduce paired-residual mismatch and increase the average margin, while retaining the selected global and local basis representation with family IDs. 【author decision: select whether residual bases are samples, batch centroids, learned prototypes, or subspaces, and specify their estimation, normalization, storage, and probe interface.】
+\noindent\emph{Two matched residuals estimate the shared whole-image resampling effect from reconstruction and restored-background contrasts.}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle \delta_R=\frac{1}{|J|}\sum_{j\in J}(u_j(x_R)-u_j(x_C)),\quad \delta_B=\frac{1}{|\bar m|}\sum_{j\notin m}(u_j(x_G)-u_j(x_L))$} \tag{1}
+\end{equation}
+\noindent\emph{Within-ROI residuals estimate local semantic synthesis under globally resampled and camera-background paths.}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle \delta_G=\frac{1}{|m|}\sum_{j\in m}(u_j(x_G)-u_j(x_R)),\quad \delta_L=\frac{1}{|m|}\sum_{j\in m}(u_j(x_L)-u_j(x_C))$} \tag{2}
+\end{equation}
+\noindent\emph{The counterfactual residual margin rewards within-effect alignment and penalizes global/local cross-alignment.}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle M_{cf}=\frac{\cos(\delta_R,\delta_B)+\cos(\delta_G,\delta_L)}{2}-\frac{\cos(\delta_R,\delta_L)+\cos(\delta_B,\delta_G)}{2}$} \tag{3}
+\end{equation}
+\par\emph{Why:} Within-family contrasts remove source content and test whether global resampling and local synthesis have transferable residual directions.
+\end{enumerate}
+\subsection*{Structured History Inference}
+\emph{Predict four-history probabilities, event marginals, and the camera-descent map from one final RGB image.}
+\begin{enumerate}[leftmargin=*,start=6]
+  \item Average the projected patch tokens, apply Layer Normalization followed by one linear layer to produce four history logits for C, R, G, and L, and use a separate Layer Normalization plus linear sigmoid layer on each patch to produce \(\pi _{j}.\) Update only \(\phi \) and these heads using four-history cross-entropy, patch binary cross-entropy, the residual terms from step 5 (Convert each object mask to the \(37\dots ),\) and the stated orthogonality term. Add \(q_\theta (R|x)\) and \(q_\theta (G|x)\) for the global-event probability, add \(q_\theta (G|x)\) and \(q_\theta (L|x)\) for the local-event probability, and expand \(\pi _{j}\) back to image resolution for the camera-descent map. 【author decision: set all loss coefficients, including \(\lambda _{cf},\) and define \(x_{G}\) camera-source targets from the renderer provenance record, especially for unmasked pixels that the renderer changes.】
+\noindent\emph{The calibrated four-history posterior supports both exact histories and event-level marginal probabilities.}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle q_\theta(h\mid x)=\operatorname{softmax}_h(a_h(x)/T),\quad h\in\{C,R,G,L\}$} \tag{4}
+\end{equation}
+\par\emph{Why:} A structured posterior keeps distinctions that binary authenticity and global anomaly scores merge, while the patch head links history inference to the spatial location of camera-descended pixels.
+\end{enumerate}
+\subsection*{Family-Aware Compatible-Set Calibration}
+\emph{Convert history posteriors into calibrated singleton decisions or explicit compatible-history sets.}
+\begin{enumerate}[leftmargin=*,start=7]
+  \item Using held-out validation families, learn one positive temperature for each history class by minimizing four-history negative log likelihood on the validation logits, then use those temperatures when forming \(q_\theta .\) In the calibration split, for each source family and true history, use the largest value of 1 minus that history's posterior across the relevant transformed copies;\allowbreak{} this makes one family-level score. At \(\alpha =0.1,\) use the linked class-specific quantile to obtain \(\tau _{h}\) and return \(\Gamma _{0}.1(x),\) the set of all histories whose score passes its own threshold. If no history passes, return the empty set as an abstention instead of forcing the largest-probability label.
+\noindent\emph{Family-level class-conditional quantiles convert posterior scores into a compatible-history set with target coverage.}
+\begin{equation}
+\resizebox{\ifdim\width>\linewidth \linewidth\else\width\fi}{!}{$\displaystyle \tau_h=Q_{\lceil(n_h+1)(1-\alpha)\rceil/n_h}\bigl(\{1-q_\theta(h\mid x_i):y_i=h\}\bigr),\quad \Gamma_\alpha(x)=\{h:1-q_\theta(h\mid x)\le\tau_h\}$} \tag{5}
+\end{equation}
+\par\emph{Why:} Family-level conformal calibration represents the identifiability boundary and avoids counting postprocessing duplicates as independent evidence.
+\end{enumerate}
+\subsection*{Evaluation and Mechanism Stress Tests}
+\emph{Measure identification and abstention behavior, then test residual-basis sufficiency, controls, and transfer.}
+\begin{enumerate}[leftmargin=*,start=8]
+  \item Evaluate every postprocessing group using only source-disjoint test families. Use the largest \(q_\theta \) value for exact-history macro accuracy;\allowbreak{} call a prediction a wrong singleton when \(\Gamma _{0}.1\) contains exactly one history and not the true one;\allowbreak{} measure coverage by whether the true history is in \(\Gamma _{0}.1\);\allowbreak{} and average the number of histories in \(\Gamma _{0}.1.\) For binary detection, treat C as camera and R, G, and L as non-camera, use 1 minus \(q_\theta (C|x)\) as this method's score, and report area under the receiver operating characteristic curve (AUC). Make the camera-source reference map from the construction record, threshold the predicted map at 0.5, and report intersection over union (IoU). First average transformed records within each source family, then use 10,000 resampled source families for percentile 95\% intervals and paired differences. 【author decision: name the fixed detector baselines, versions, preprocessing, and score-orientation rule used on these identical test records.】
+\par\emph{Why:} These measures separate useful abstention from general confidence loss and test whether ambiguity can increase while binary discrimination changes little.
+  \item Keep the step 1 (Make one record for each \(MS-COCO\dots )\) data split fixed for three checks. First, use a fixed random seed to shuffle the derived family-member records within each split before making residual comparisons, which breaks the original source matching. Second, retrain with \(\lambda _{cf}\) equal to zero while leaving every other selected setting unchanged. Third, normalize the residual-basis features chosen in step 5 (Convert each object mask to the \(37\dots )\) using training families only, then fit a multinomial linear probe and test it on held-out families. Finally, freeze \(\phi \) and both prediction heads, apply the same inference and calibration procedure to a second provenance-logged reconstruction and inpainting corpus, and report the step 8 (Evaluate every postprocessing \(group\dots )\) measurements by its source families. 【author decision: specify the permutation unit and seed, and nominate the independent renderer, prompt rule, provenance-log schema, and independence criteria for the second pipeline.】
+\par\emph{Why:} The permutation control, orthogonality removal, basis-sufficiency probe, and directional transfer test whether the result comes from the proposed formation mechanism rather than shortcuts or artifacts of one construction pipeline.
+\end{enumerate}
+\end{document}

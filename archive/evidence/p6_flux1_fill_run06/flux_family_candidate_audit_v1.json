@@ -1,0 +1,102 @@
+{
+  "schema_version": "fhv2_flux_family_p6_candidate_audit_v1",
+  "audited_at": "2026-07-27",
+  "audit_method": {
+    "hub_account": "xzp721",
+    "hf_cli_version": "1.17.0",
+    "runtime_signature_source": "ss420h diffusers 0.39.0 inspect.signature",
+    "download_or_paid_api_invoked_for_alternatives": false
+  },
+  "strict_p6_definition": "pipeline natively consumes source image plus binary mask_image; outside-M restore wrapper alone does not qualify a full-image editor",
+  "candidates": [
+    {
+      "repo_id": "black-forest-labs/FLUX.1-Fill-dev",
+      "revision": "358293da0354175698b67ec8299acf928313a78a",
+      "source": "official",
+      "pipeline": "diffusers.FluxFillPipeline",
+      "native_binary_mask_input": true,
+      "strict_p6_status": "qualification_candidate_smoked_not_production_admitted",
+      "access": "gated_approved_for_xzp721",
+      "license": "FLUX_dev_non_commercial_license_v2",
+      "ss420h_runtime": "confirmed_RTX_A6000_with_cpu_offload",
+      "observed_peak_cuda_allocated_bytes": 24470496768
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.1-Kontext-dev",
+      "revision": "24e9dedc4ef646698dc8eb4e18ae2cec3c9fea0d",
+      "source": "official",
+      "pipeline": "diffusers.FluxKontextPipeline",
+      "native_binary_mask_input": false,
+      "observed_call_inputs": ["image", "prompt"],
+      "strict_p6_status": "ineligible_full_image_editor",
+      "allowed_scope": "P5_or_diagnostic_wrapper",
+      "downloaded_or_run": false
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "source": "official",
+      "pipeline": "diffusers.Flux2KleinPipeline",
+      "native_binary_mask_input": false,
+      "observed_call_inputs": ["image", "prompt"],
+      "strict_p6_status": "ineligible_full_image_editor",
+      "allowed_scope": "P5_or_diagnostic_wrapper",
+      "license": "apache-2.0",
+      "downloaded_or_run": false
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.2-klein-9B",
+      "revision": "92196c8e11f7b6cf2b7493e037d8c5345c559216",
+      "source": "official",
+      "pipeline": "diffusers.Flux2KleinPipeline",
+      "native_binary_mask_input": false,
+      "strict_p6_status": "ineligible_full_image_editor",
+      "allowed_scope": "P5_or_diagnostic_wrapper",
+      "access": "gated",
+      "downloaded_or_run": false
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.1-Depth-dev",
+      "revision": "fb5e9b1bae41b8c8adcea4ea2a87b74dd298f07a",
+      "source": "official",
+      "pipeline": "diffusers.FluxControlPipeline",
+      "native_binary_mask_input": false,
+      "strict_p6_status": "ineligible_control_map_model",
+      "allowed_scope": "P5_or_diagnostic_control",
+      "downloaded_or_run": false
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.1-Canny-dev",
+      "revision": "27c3d8bdc17509b47cf4fd9ba25ab1c7508a69a2",
+      "source": "official",
+      "pipeline": "diffusers.FluxControlPipeline",
+      "native_binary_mask_input": false,
+      "strict_p6_status": "ineligible_control_map_model",
+      "allowed_scope": "P5_or_diagnostic_control",
+      "downloaded_or_run": false
+    },
+    {
+      "repo_id": "diffusers/FLUX.1-Fill-dev-nf4",
+      "revision": "affe813a66938ecfcf20d0ba96007c14ee328537",
+      "source": "community_conversion",
+      "pipeline": "derived_FLUX.1_Fill_components",
+      "native_binary_mask_input": true,
+      "strict_p6_status": "not_an_independent_second_family",
+      "blocking_reasons": [
+        "same_FLUX.1_Fill_base_family",
+        "community_quantization_not_official_producer_family",
+        "repo_contains_partial_components_and_requires_base_assembly",
+        "license_field_remains_other"
+      ],
+      "downloaded_or_run": false
+    }
+  ],
+  "conclusion": {
+    "second_high_confidence_independent_mask_native_flux_candidate_found": false,
+    "new_smoke_started": false,
+    "reason": "No audited official independent FLUX repo besides FLUX.1 Fill exposes a native binary mask input. Kontext, Klein, Depth and Canny cannot become strict P6 by post-hoc outside-M restoration.",
+    "paid_or_non_hub_service_candidates": "not_called; require separate user approval and rights/input-signature audit"
+  },
+  "quota_credit": 0,
+  "formal_admission": false
+}

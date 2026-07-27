@@ -1,0 +1,273 @@
+[
+ {
+  "title": "Review Residuals: Update-Conditioned Residual Gating for Transformers",
+  "title_norm": "review residuals update conditioned residual gating for transformers",
+  "abstract": "Residual connections add every sublayer's proposed update with a fixed coefficient of one; the network never evaluates whether an update is reliable before committing it. Drawing on the human-factors principle of independent verification, we introduce Review Residuals, which scale each update by a learned, input-dependent gate conditioned on both the current state and the proposed update: h_l = h_{l-1} + r_l * u_l with r_l = sigmoid(W[RMSNorm(h_{l-1}), RMSNorm(u_l)]). Conditioning the gate on the update is the property that distinguishes it from prior gated and scaled residuals. We report two findings. First, a depth-stability result: a convex (Highway-style) form of the gate reintroduces vanishing gradients and fails to train beyond ~20 layers, whereas the additive, identity-preserving form trains stably at all depths we tested. Second, an emergence-with-scale result: trained from scratch across five sizes (60M-1B parameters, multi-seed), Review Residuals show no advantage at small scale but at 590M significantly outperform both a parameter-matched Highway gate and a parameter-matched standard residual (p<0.05), with a larger advantage at 1B. The benefit grows with model size rather than shrinking.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Kyle Kramer"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2606.31859v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2606.31859v1",
+  "published_iso": "2026-06-30T15:53:27Z"
+ },
+ {
+  "title": "Massive Activations Are Architecturally Robust: A Controlled Scratch/Commitment Residual Stream Test",
+  "title_norm": "massive activations are architecturally robust a controlled scratch commitment r",
+  "abstract": "Trained transformers reliably develop massive activations, a small number of hidden dimensions whose magnitude is far above the median and which concentrate on the sequence-start token. Whether these outliers are a removable artifact of the residual stream's overloaded read and write role, or instead a functional necessity, is actively debated. We test the artifact hypothesis directly, with an architectural intervention. Our architecture, Ledger Residuals, splits the residual stream into a mutable scratch stream (Deliberation) that intermediate computation may freely overwrite and a protected, decode-only accumulator (Commitment) that holds the representation the model reads out. If massive activations exist only because one stream is forced to be both scratchpad and answer, then a dedicated answer channel should remove the need for them. We find that it does not. In matched-loss language models at the 160M and 290M scales, the model rebuilds the canonical fixed-dimension, start-token outlier inside the protected channel. The rebuilt feature is smaller in magnitude than in a standard transformer but more sharply concentrated on the start token, and a stronger sparsity penalty makes it more persistent and more concentrated still, rather than removing it. Massive activations therefore look architecturally robust: they re-emerge in whichever representation the model decodes from, which is what we would expect if they are functional rather than incidental. We release our architecture and measurement code.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Maruthi Vemula"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2606.20743v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2606.20743v1",
+  "published_iso": "2026-06-17T20:30:55Z"
+ },
+ {
+  "title": "Formation and evolution of planetary systems",
+  "title_norm": "formation and evolution of planetary systems",
+  "abstract": "Various problems of the formation and evolution of planetary systems are studied. Most of the studies are devoted to the Solar System. The collapse of the presolar cloud and the accumulation of planets are studied. The author considers the formation of the Earth-Moon system, binary trans-Neptunian objects, and the axial rotations of planets. He discusses the formation of asteroid and trans-Neptunian belts, including the evolution of resonant asteroid orbits and the formation of the Kirkwood gaps in the asteroid belt. The book discusses the migration of bodies during the formation of the Solar System and at present, including a discussion of the delivery of icy bodies from beyond the ice line to the terrestrial planets and the formation of craters on the Moon. The Deep Impact mission is discussed; during this mission the impact module of the spacecraft collided with the comet Tempel 1. The book studies the migration of dust in the Solar System and the formation of the zodiacal belt, as well as the migration of bodies and dust particles ejected from the terrestrial planets and the Moon. The author considers the migration of bodies in some exoplanetary systems (Proxima Centauri, Trappist 1, and Gliese 581), the spectra of Earth-like exoplanets with different rotation periods, as well as the efficiency of exoplanet searches using microlensing observations with various telescopes. English text is only in the list of publications and in the contents. An English reader can look the contents to find an interesting section. In this section he can find the numbers for relative publications. Using these numbers and the list of publications, he can find the websites where he can upload free files with these publications, and then he can read relevant papers in English and can get more detailed information than in this book.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "S. I. Ipatov"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2601.08952v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2601.08952v1",
+  "published_iso": "2026-01-13T19:43:28Z"
+ },
+ {
+  "title": "Authenticated Contradictions from Desynchronized Provenance and Watermarking",
+  "title_norm": "authenticated contradictions from desynchronized provenance and watermarking",
+  "abstract": "Cryptographic provenance standards such as C2PA and invisible watermarking are positioned as complementary defenses for content authentication, yet the two verification layers are technically independent: neither conditions on the output of the other. This work formalizes and empirically demonstrates the $\\textit{Integrity Clash}$, a condition in which a digital asset carries a cryptographically valid C2PA manifest asserting human authorship while its pixels simultaneously carry a watermark identifying it as AI-generated, with both signals passing their respective verification checks in isolation. We construct metadata washing workflows that produce these authenticated fakes through standard editing pipelines, requiring no cryptographic compromise, only the semantic omission of a single assertion field permitted by the current C2PA specification. To close this gap, we propose a cross-layer audit protocol that jointly evaluates provenance metadata and watermark detection status, achieving 100% classification accuracy across 3,500 test images spanning four conflict-matrix states and three realistic perturbation conditions. Our results demonstrate that the gap between these verification layers is unnecessary and technically straightforward to close.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Alexander Nemecek",
+   "Hengzhi He",
+   "Guang Cheng",
+   "Erman Ayday"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2603.02378v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2603.02378v2",
+  "published_iso": "2026-03-02T20:42:12Z"
+ },
+ {
+  "title": "HDP: A Lightweight Cryptographic Protocol for Human Delegation Provenance in Agentic AI Systems",
+  "title_norm": "hdp a lightweight cryptographic protocol for human delegation provenance in agen",
+  "abstract": "Agentic AI systems increasingly execute consequential actions on behalf of human principals, delegating tasks through multi-step chains of autonomous agents. No existing standard addresses a fundamental accountability gap: verifying that terminal actions in a delegation chain were genuinely authorized by a human principal, through what chain of delegation, and under what scope. This paper presents the Human Delegation Provenance (HDP) protocol, a lightweight token-based scheme that cryptographically captures and verifies human authorization context in multi-agent systems. An HDP token binds a human authorization event to a session, records each agent's delegation action as a signed hop in an append-only chain, and enables any participant to verify the full provenance record using only the issuer's Ed25519 public key and the current session identifier. Verification is fully offline, requiring no registry lookups or third-party trust anchors. We situate HDP within the existing landscape of delegation protocols, identify its distinct design point relative to OAuth 2.0 Token Exchange (RFC 8693), JSON Web Tokens (RFC 7519), UCAN, and the Intent Provenance Protocol (draft-haberkamp-ipp-00), and demonstrate that existing standards fail to address the multi-hop, append-only, human-provenance requirements of agentic systems. HDP has been published as an IETF Internet-Draft (draft-helixar-hdp-agentic-delegation-00) and a reference TypeScript SDK is publicly available.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Asiri Dalugoda"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2604.04522v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2604.04522v1",
+  "published_iso": "2026-04-06T08:35:27Z"
+ },
+ {
+  "title": "Towards an Interactive Evidence-RAG Peer-Review Workspace for the Journal of Digital History",
+  "title_norm": "towards an interactive evidence rag peer review workspace for the journal of dig",
+  "abstract": "This preliminary paper presents an interactive Evidence-RAG workspace for editorial assessment of AI-assisted peer review in the Journal of Digital History. The workflow makes model recommendations easier to inspect by linking reviewer comments, paper evidence, retrieval traces, and reproducibility checks. The system does not replace editors or reviewers. It treats large language models as auditable assistants whose outputs must be checked by human scholars. We describe the current pipeline: paper conversion, semantic chunking, vector indexing, retrieval-augmented evidence assessment, and a lightweight editorial interface. This is a preliminary version of a full paper associated with the accepted presentation \"Towards an Interactive Evidence-RAG Peer-Review Workspace for the Journal of Digital History\" at the conference AI through History, History through AI, C2DH, University of Luxembourg, 15-16 June 2026. The work was submitted to the conference on 26 February 2026. We also report a first editor-annotation analysis of 80 saved decisions for the Claude-Qwen audit configuration. For Claude-Qwen, strict editor-confirmed accuracy is 70.0%, the correct-or-mostly-correct rate is 86.2%. The useful-output rate includes all responses judged correct, mostly correct, or partially correct, since these outputs can still assist with editorial review even if the model's assessment is not fully accurate. This rate was 90.0%. The full version may include additional experiments, extended evaluation, and a more complete release of materials.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Elisabeth Guerard",
+   "Mehrdad Almasi",
+   "Marion Salaun",
+   "Frederic Clavert",
+   "Mirjam Pfeiffer"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2606.25837v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2606.25837v1",
+  "published_iso": "2026-06-24T13:51:19Z"
+ },
+ {
+  "title": "Conditional Counterfactual Mean Embeddings: Doubly Robust Estimation and Learning Rates",
+  "title_norm": "conditional counterfactual mean embeddings doubly robust estimation and learning",
+  "abstract": "A complete understanding of heterogeneous treatment effects involves characterizing the full conditional distribution of potential outcomes. To this end, we propose the Conditional Counterfactual Mean Embeddings (CCME), a framework that embeds conditional distributions of counterfactual outcomes into a reproducing kernel Hilbert space (RKHS). Under this framework, we develop a two-stage meta-estimator for CCME that accommodates any RKHS-valued regression in each stage. Based on this meta-estimator, we develop three practical CCME estimators: (1) Ridge Regression estimator, (2) Deep Feature estimator that parameterizes the feature map by a neural network, and (3) Neural-Kernel estimator that performs RKHS-valued regression, with the coefficients parameterized by a neural network. We provide finite-sample convergence rates for all estimators, establishing that they possess the double robustness property. Our experiments demonstrate that our estimators accurately recover distributional features including multimodal structure of conditional counterfactual distributions.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Thatchanon Anancharoenkij",
+   "Donlapark Ponnoprat"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2602.04736v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2602.04736v1",
+  "published_iso": "2026-02-04T16:40:29Z"
+ },
+ {
+  "title": "Coupled Local and Global World Models for Efficient First Order RL",
+  "title_norm": "coupled local and global world models for efficient first order rl",
+  "abstract": "World models offer a promising avenue for more faithfully capturing complex dynamics, including contacts and non-rigidity, as well as complex sensory information, such as visual perception, in situations where standard simulators struggle. However, these models are computationally complex to evaluate, posing a challenge for popular RL approaches that have been successfully used with simulators to solve complex locomotion tasks but yet struggle with manipulation. This paper introduces a method that bypasses simulators entirely, training RL policies inside world models learned from robots' interactions with real environments. At its core, our approach enables policy training with large-scale diffusion models via a novel decoupled first-order gradient (FoG) method: a full-scale world model generates accurate forward trajectories, while a lightweight latent-space surrogate approximates its local dynamics for efficient gradient computation. This coupling of a local and global world model ensures high-fidelity unrolling alongside computationally tractable differentiation. We demonstrate the efficacy of our method on the Push-T manipulation task, where it significantly outperforms PPO in sample efficiency. We further evaluate our approach through an ego-centric object manipulation task with a quadruped. Together, these results demonstrate that learning inside data-driven world models is a promising pathway for solving hard-to-model RL tasks in image space without reliance on hand-crafted physics simulators.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Joseph Amigo",
+   "Rooholla Khorrambakht",
+   "Nicolas Mansard",
+   "Ludovic Righetti"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2602.06219v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2602.06219v2",
+  "published_iso": "2026-02-05T21:57:41Z"
+ },
+ {
+  "title": "Counterfactual Graph for Multi-Agent LLM Calibration",
+  "title_norm": "counterfactual graph for multi agent llm calibration",
+  "abstract": "Multi-agent LLM systems often treat agreement as evidence: when many agents in a panel give the same answer, that answer is assumed to be more reliable. We show that this assumption can fail after agents communicate. Communication can induce correlated failures and false consensus, so the same vote share may reflect reliable agreement in one topology but over-confidence in another. We propose CAGE-CAL, a counterfactual agent-graph calibration framework for multi-agent LLMs. For each query, CAGE-CAL compares an observed post-communication agent graph with a matched counterfactual no-communication graph, capturing both pairwise failure correlations and group-level dependencies. Rather than simply counting how many agents agree, CAGE-CAL estimates the counterfactual shift between observed and no-communication dependence, and calibrates confidence accordingly. Across five benchmarks, CAGE-CAL improves reliability discrimination with competitive ECE, and its calibrated confidence further improves topology selection over the best fixed-topology strategy.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Jiatan Huang",
+   "Mingchen Li",
+   "Ziming Li",
+   "Sunjae Kwon",
+   "Hong Yu",
+   "Chuxu Zhang"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2605.30653v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2605.30653v1",
+  "published_iso": "2026-05-28T23:16:29Z"
+ },
+ {
+  "title": "The Choice of Line Lengths in Multiline Thru-Reflect-Line Calibration",
+  "title_norm": "the choice of line lengths in multiline thru reflect line calibration",
+  "abstract": "This paper presents an analysis and rigorous procedure for determining the optimal lengths of line standards in multiline thru-reflect-line (TRL) calibration of vector network analyzers (VNAs). The solution is obtained through nonlinear constrained optimization of the eigenvalue problem in multiline TRL calibration. Additionally, we propose a simplified approach for near-optimal length selection based on predefined sparse rulers. Alongside the length calculation, we discuss the required number of lines to meet bandwidth requirements. The proposed methods are validated through measurements of multiple multiline TRL calibration kits on printed circuit boards of different materials and stackups, covering frequencies up to 150 GHz. A measurement-based Monte Carlo uncertainty analysis, using error boxes derived from impedance standard substrate measurements, demonstrates that the proposed line lengths distribute calibration uncertainty more evenly across lines compared to a commercial calibration kit. Practical examples are provided for various applications, including lossy and dispersive lines, as well as banded solutions for waveguides.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Ziad Hatab",
+   "Michael Gadringer",
+   "Wolfgang Bösch"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2512.18641v3",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2512.18641v3",
+  "published_iso": "2025-12-21T08:31:08Z"
+ },
+ {
+  "title": "An Efficient Calibration Framework for Volatility Derivatives under Rough Volatility with Jumps",
+  "title_norm": "an efficient calibration framework for volatility derivatives under rough volati",
+  "abstract": "We present a fast and robust calibration method for stochastic volatility models that admit Fourier-analytic transform-based pricing via characteristic functions. The design is structure-preserving: we keep the original pricing transform and (i) split the pricing formula into data-independent inte- grals and a market-dependent remainder; (ii) precompute those data-independent integrals with GPU acceleration; and (iii) approximate only the remaining, market-dependent pricing map with a small neural network. We instantiate the workflow on a rough volatility model with tempered-stable jumps tailored to power-type volatility derivatives and calibrate it to VIX options with a global-to-local search. We verify that a pure-jump rough volatility model adequately captures the VIX dynamics, consistent with prior empirical findings, and demonstrate that our calibration method achieves high accuracy and speed.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Keyuan Wu",
+   "Tenghan Zhong",
+   "Yuxuan Ouyang"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2510.19126v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2510.19126v1",
+  "published_iso": "2025-10-21T23:10:40Z"
+ },
+ {
+  "title": "GALACTIC: Global and Local Agnostic Counterfactuals for Time-series Clustering",
+  "title_norm": "galactic global and local agnostic counterfactuals for time series clustering",
+  "abstract": "Time-series clustering is a fundamental tool for pattern discovery, yet existing explainability methods, primarily based on feature attribution or metadata, fail to identify the transitions that move an instance across cluster boundaries. While Counterfactual Explanations (CEs) identify the minimal temporal perturbations required to alter the prediction of a model, they have been mostly confined to supervised settings. This paper introduces GALACTIC, the first unified framework to bridge local and global counterfactual explainability for unsupervised time-series clustering. At instance level (local), GALACTIC generates perturbations via a cluster-aware optimization objective that respects the target and underlying cluster assignments. At cluster level (global), to mitigate cognitive load and enhance interpretability, we formulate a representative CE selection problem. We propose a Minimum Description Length (MDL) objective to extract a non-redundant summary of global explanations that characterize the transitions between clusters. We prove that our MDL objective is supermodular, which allows the corresponding MDL reduction to be framed as a monotone submodular set function. This enables an efficient greedy selection algorithm with provable $(1-1/e)$ approximation guarantees. Extensive experimental evaluation on the UCR Archive demonstrates that GALACTIC produces significantly sparser local CEs and more concise global summaries than state-of-the-art baselines adapted for our problem, offering the first unified approach for interpreting clustered time-series through counterfactuals.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Christos Fragkathoulas",
+   "Eleni Psaroudaki",
+   "Themis Palpanas",
+   "Evaggelia Pitoura"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2603.05318v2",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2603.05318v2",
+  "published_iso": "2026-03-05T15:59:33Z"
+ },
+ {
+  "title": "VL-Calibration: Decoupled Confidence Calibration for Large Vision-Language Models Reasoning",
+  "title_norm": "vl calibration decoupled confidence calibration for large vision language models",
+  "abstract": "Large Vision Language Models (LVLMs) achieve strong multimodal reasoning but frequently exhibit hallucinations and incorrect responses with high certainty, which hinders their usage in high-stakes domains. Existing verbalized confidence calibration methods, largely developed for text-only LLMs, typically optimize a single holistic confidence score using binary answer-level correctness. This design is mismatched to LVLMs: an incorrect prediction may arise from perceptual failures or from reasoning errors given correct perception, and a single confidence conflates these sources while visual uncertainty is often dominated by language priors. To address these issues, we propose VL-Calibration, a reinforcement learning framework that explicitly decouples confidence into visual and reasoning confidence. To supervise visual confidence without ground-truth perception labels, we introduce an intrinsic visual certainty estimation that combines (i) visual grounding measured by KL-divergence under image perturbations and (ii) internal certainty measured by token entropy. We further propose token-level advantage reweighting to focus optimization on tokens based on visual certainty, suppressing ungrounded hallucinations while preserving valid perception. Experiments on thirteen benchmarks show that VL-Calibration effectively improves calibration while boosting visual reasoning accuracy, and it generalizes to out-of-distribution benchmarks across model scales and architectures.",
+  "year": 2026,
+  "venue": "arXiv",
+  "authors": [
+   "Wenyi Xiao",
+   "Xinchi Xu",
+   "Leilei Gan"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2604.09529v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2604.09529v1",
+  "published_iso": "2026-04-10T17:47:19Z"
+ },
+ {
+  "title": "Calibrated Counterfactual Conformal Fairness ($C^3F$): Post-hoc, Shift-Aware Coverage Parity via Conformal Prediction and Counterfactual Regularization",
+  "title_norm": "calibrated counterfactual conformal fairness c 3f post hoc shift aware coverage ",
+  "abstract": "We present Calibrated Counterfactual Conformal Fairness ($C^3F$), a post-hoc procedure that targets group-conditional coverage parity under covariate shift. $C^3F$ combines importance-weighted conformal calibration with a counterfactual regularizer based on path-specific effects in a structural causal model. The method estimates group-specific nonconformity quantiles using likelihood-ratio weights so that coverage degrades gracefully with the second moment of the weights. We derive finite-sample lower bounds on group-wise coverage and a bound on the equalized conditional coverage gap, and we show first-order control of a counterfactual coverage-parity surrogate via smooth threshold regularization. The approach is model-agnostic, label-efficient, and deployable without retraining. Empirical evaluations on standard classification benchmarks demonstrate improved group-conditional coverage and competitive efficiency relative to shift-aware and fairness-oriented conformal baselines. We discuss practical considerations, including partial availability of sensitive attributes and robustness to structural causal misspecification.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Faruk Alpay",
+   "Taylan Alpay"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2509.25295v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2509.25295v1",
+  "published_iso": "2025-09-29T15:30:40Z"
+ },
+ {
+  "title": "Collimator-assisted high-precision calibration method for event cameras",
+  "title_norm": "collimator assisted high precision calibration method for event cameras",
+  "abstract": "Event cameras are a new type of brain-inspired visual sensor with advantages such as high dynamic range and high temporal resolution. The geometric calibration of event cameras, which involves determining their intrinsic and extrinsic parameters, particularly in long-range measurement scenarios, remains a significant challenge. To address the dual requirements of long-distance and high-precision measurement, we propose an event camera calibration method utilizing a collimator with flickering star-based patterns. The proposed method first linearly solves camera parameters using the sphere motion model of the collimator, followed by nonlinear optimization to refine these parameters with high precision. Through comprehensive real-world experiments across varying conditions, we demonstrate that the proposed method consistently outperforms existing event camera calibration methods in terms of accuracy and reliability.",
+  "year": 2025,
+  "venue": "arXiv",
+  "authors": [
+   "Zibin Liu",
+   "Shunkun Liang",
+   "Banglei Guan",
+   "Dongcai Tan",
+   "Yang Shang",
+   "Qifeng Yu"
+  ],
+  "citations": null,
+  "source": "arxiv",
+  "source_id": "2512.16092v1",
+  "doi": "",
+  "paper_url": "https://arxiv.org/abs/2512.16092v1",
+  "published_iso": "2025-12-18T02:16:22Z"
+ }
+]

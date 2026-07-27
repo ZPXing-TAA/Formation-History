@@ -50,6 +50,7 @@
         "held_out_camera",
         "held_out_dataset",
         "held_out_postprocess",
+        "collection",
         "diagnostic"
       ]
     },
@@ -143,7 +144,7 @@
       ],
       "properties": {
         "name": {
-          "enum": ["train", "validation", "test", "diagnostic"]
+          "enum": ["train", "validation", "test", "pending_split", "diagnostic"]
         },
         "split_policy_version": {
           "type": "string",

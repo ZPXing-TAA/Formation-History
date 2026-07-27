@@ -1,0 +1,142 @@
+{
+  "blockers": [],
+  "checked_at": "2026-07-27T13:21:32Z",
+  "fallback_model_allowed": false,
+  "formal_admission": false,
+  "gated_access": {
+    "approved": true,
+    "cli_path": "/data0/xzp/conda_envs/prnc/bin/hf",
+    "returncode": 0,
+    "status": "approved_dry_run_succeeded"
+  },
+  "gpu_inventory": {
+    "gpus": [
+      {
+        "driver_version": "550.135",
+        "index": 0,
+        "memory_free_mib": 7018,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 1,
+        "memory_free_mib": 17733,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 2,
+        "memory_free_mib": 32583,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 3,
+        "memory_free_mib": 15628,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 4,
+        "memory_free_mib": 32394,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 5,
+        "memory_free_mib": 27814,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 6,
+        "memory_free_mib": 17734,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 7,
+        "memory_free_mib": 8118,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 8,
+        "memory_free_mib": 8118,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      },
+      {
+        "driver_version": "550.135",
+        "index": 9,
+        "memory_free_mib": 8118,
+        "memory_total_mib": 49140,
+        "name": "NVIDIA RTX A6000"
+      }
+    ],
+    "status": "available"
+  },
+  "hub": {
+    "estimated_download_bytes": 58056239932,
+    "file_count": 28,
+    "gated": "auto",
+    "license_field": "other",
+    "license_name": "flux-1-dev-non-commercial-license",
+    "model_id": "black-forest-labs/FLUX.1-Fill-dev",
+    "private": false,
+    "requested_revision": "358293da0354175698b67ec8299acf928313a78a",
+    "resolved_revision": "358293da0354175698b67ec8299acf928313a78a",
+    "revision_exact_match": true,
+    "status": "visible"
+  },
+  "model_launch_attempted": false,
+  "model_smoke_allowed": true,
+  "quota_credit": 0,
+  "rights": {
+    "formal_dataset_redistribution": "conditional_review_and_ai_disclosure; project rights sign-off still required before production",
+    "legal_advice": false,
+    "license": "FLUX [dev] Non-Commercial License v2.0",
+    "model_use_boundary": "non-commercial and non-production research/evaluation only unless a separate commercial license is obtained",
+    "official_page_sha256": "sha256:da88c583772828e3df91bb336b33978b64446ebb6945e8183cb0878f3d306afd",
+    "official_page_status": "official_page_reachable",
+    "official_url": "https://bfl.ai/legal/non-commercial-license-terms",
+    "output_boundary": [
+      "BFL claims no ownership in Outputs.",
+      "Outputs may be used subject to the license prohibitions and may not train, fine-tune or distill a model competitive with a FLUX dev model.",
+      "Before public or non-public distribution, use content filtering or review for unlawful/infringing content.",
+      "Distributed or displayed Output must disclose that AI generated or modified it."
+    ],
+    "qualification_scope_assessment": "compatible_in_principle_with_non_commercial_quota_zero_research_after_gated_access",
+    "reviewed_at": "2026-07-27T13:21:32Z"
+  },
+  "run_id": "fhv2-p6-flux1-fill-smoke-v1-20260727-run05",
+  "runtime": {
+    "installation_policy": "isolated_runtime_only; do_not_modify_existing_qwen_or_prnc_environments",
+    "packages": {
+      "accelerate": "1.14.0",
+      "diffusers": "0.39.0",
+      "huggingface_hub": "0.36.2",
+      "torch": "2.5.1+cu121",
+      "transformers": "4.57.6"
+    },
+    "pipeline": "diffusers.FluxFillPipeline",
+    "pipeline_available": true,
+    "pipeline_error": null,
+    "python": "3.10.20"
+  },
+  "schema_version": "fhv2_flux_fill_preflight_v1",
+  "storage": {
+    "free_bytes": 7520495726592,
+    "path": "/data0",
+    "total_bytes": 27999439159296,
+    "used_bytes": 20478943432704
+  }
+}

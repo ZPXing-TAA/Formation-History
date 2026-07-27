@@ -1,0 +1,144 @@
+{
+  "schema_version": "formation_history_joint_part4_part5_reserve_editor_candidates_v1",
+  "registry_id": "joint_part4_part5_reserve_candidates_v1_20260726",
+  "status": "reference_only_not_in_executable_roster",
+  "current_roster_ref": "code/i2i_global_workflow/registries/editors_local_v2.json",
+  "current_roster_sha256": "sha256:cd6d92c479ae29363eaef2d6d76154d76c34bb79332a7ee245d09947687b3260",
+  "activation_changes_current_roster": false,
+  "formal_execution_authorized": false,
+  "ranked_candidates": [
+    {
+      "candidate_id": "reserve_local_flux2_klein_4b",
+      "rank": 1,
+      "deployment_mode": "local",
+      "model_id": "black-forest-labs/FLUX.2-klein-4B",
+      "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+      "pipeline_class": "Flux2KleinPipeline",
+      "pipeline_call_accepts_source_image": true,
+      "hf_pipeline_tag": "image-to-image",
+      "license": "Apache-2.0",
+      "hf_access_for_xzp721": "pass",
+      "official_hardware_claim": "approximately_13GB_VRAM",
+      "recommended_deployment_envelope": "one_24GB_or_larger_GPU",
+      "part4_candidate": true,
+      "part5_candidate": true,
+      "priority_reason": "Official edit-capable unified pipeline, open commercial license, low deployment cost, and no custom Diffusers fork.",
+      "activation_blockers": [
+        "exact_snapshot_not_downloaded",
+        "quota_zero_content_preservation_gate_not_run",
+        "quota_zero_four_operation_locality_gate_not_run",
+        "rights_and_output_release_snapshot_not_frozen"
+      ]
+    },
+    {
+      "candidate_id": "reserve_local_flux2_dev",
+      "rank": 2,
+      "deployment_mode": "local_high_compute",
+      "model_id": "black-forest-labs/FLUX.2-dev",
+      "revision": "26afe3a78bb242c0a8bb181dcc8937bb16e5c66c",
+      "pipeline_class": "Flux2Pipeline",
+      "pipeline_call_accepts_source_image": true,
+      "hf_pipeline_tag": "image-to-image",
+      "license": "FLUX Non-Commercial License",
+      "hf_access_for_xzp721": "fail_gated_approval_required",
+      "parameter_count": "32B",
+      "recommended_deployment_envelope": "two_80GB_or_four_48GB_GPUs_for_unquantized_local_preflight",
+      "deployment_envelope_status": "planning_estimate_runtime_gate_required",
+      "part4_candidate": true,
+      "part5_candidate": true,
+      "priority_reason": "Official model card claims state-of-the-art single-reference and multi-reference editing.",
+      "activation_blockers": [
+        "gated_repository_approval",
+        "license_review",
+        "exact_snapshot_not_downloaded",
+        "multi_gpu_or_quantized_runtime_contract_not_frozen",
+        "quota_zero_joint_gate_not_run"
+      ]
+    },
+    {
+      "candidate_id": "reserve_local_step1x_edit_v1p2",
+      "rank": 3,
+      "deployment_mode": "local_high_compute_custom_runtime",
+      "model_id": "stepfun-ai/Step1X-Edit-v1p2",
+      "revision": "ca85b97fd19f2235dc0d6fd3633d1319f169e149",
+      "pipeline_class": "Step1XEditPipelineV1P2",
+      "pipeline_call_accepts_source_image": true,
+      "hf_pipeline_tag": "image-to-image",
+      "license": "Apache-2.0",
+      "hf_access_for_xzp721": "pass",
+      "approximate_weight_download": "42GB",
+      "recommended_deployment_envelope": "one_80GB_or_two_48GB_GPUs",
+      "runtime_constraint": "Requires the step1xedit_v1p2 custom Diffusers branch; the current pinned Diffusers runtime cannot import this pipeline.",
+      "strict_recipe_constraint": {
+        "enable_thinking_mode": false,
+        "enable_reflection_mode": false,
+        "region_e_acceleration": "disabled_until_separately_qualified",
+        "reason": "Reflection can generate and select revised candidates, conflicting with one-call and no-best-of collection rules."
+      },
+      "part4_candidate": true,
+      "part5_candidate": true,
+      "priority_reason": "Edit-specific model with strong reported instruction-editing benchmarks and explicit add/remove/attribute capability.",
+      "activation_blockers": [
+        "custom_runtime_revision_not_frozen",
+        "exact_snapshot_not_downloaded",
+        "single_pass_base_mode_quality_not_qualified",
+        "quota_zero_joint_gate_not_run"
+      ]
+    },
+    {
+      "candidate_id": "reserve_api_flux2_pro_pinned",
+      "rank": 4,
+      "deployment_mode": "closed_api",
+      "provider": "Black Forest Labs",
+      "model_slug": "flux-2-pro",
+      "model_slug_policy": "Pinned slug only; preview slugs are forbidden for formal collection.",
+      "official_documentation": "https://docs.bfl.ai/flux_2/flux2_image_editing",
+      "source_image_input": "input_image",
+      "official_api_reference_limit": "up_to_8_reference_images_and_up_to_4MP_output",
+      "part4_candidate": true,
+      "part5_candidate": true,
+      "priority_reason": "Provider-recommended current generation with a documented source-conditioned editing API and stronger quality tier than legacy Kontext.",
+      "replay_policy": "Treat as non-replayable unless the activated endpoint documents and honors a fixed seed and immutable model version.",
+      "activation_blockers": [
+        "source_upload_rights_not_approved",
+        "provider_terms_retention_and_training_use_snapshot_not_frozen",
+        "endpoint_and_returned_model_slug_not_frozen",
+        "request_response_redaction_contract_not_frozen",
+        "cost_budget_not_approved",
+        "quota_zero_joint_gate_not_run"
+      ]
+    }
+  ],
+  "watchlist_not_ranked_for_activation": [
+    {
+      "model_id": "HiDream-ai/HiDream-E1-1",
+      "revision": "a7cc57091a5716187d58919238cdcf41402dbc31",
+      "license": "MIT with separately licensed Llama and encoder components",
+      "reason": "Edit-specific but has mixed component licenses, gated Llama dependency, and optional VLM/API prompt refinement."
+    },
+    {
+      "model_id": "OmniGen2/OmniGen2",
+      "revision": "df5dca8a981d74e6c3af214c145f5c735fe72367",
+      "license": "Apache-2.0",
+      "reason": "Official any-to-any pipeline, but atomic locality and full-raster provenance need stronger evidence before ranking."
+    },
+    {
+      "model_id": "ByteDance-Seed/BAGEL-7B-MoT",
+      "revision": "5019f57d168e5816e8f3f701b17cc816bb7cf24b",
+      "license": "Apache-2.0",
+      "reason": "Broad any-to-any model with a custom bagel-mot runtime; not yet a lower-risk replacement for a dedicated editor."
+    }
+  ],
+  "activation_contract": {
+    "quota_credit_during_gate": 0,
+    "pilot_anchor_count": 16,
+    "same_joint_part4_part5_anchors_required": true,
+    "part4_content_preservation_gate_required": true,
+    "part5_four_operation_locality_gate_required": true,
+    "one_canonical_recipe_per_part_and_editor": true,
+    "best_of_selection_allowed": false,
+    "all_attempts_retained": true,
+    "current_three_editor_quotas_unchanged_until_admission": true,
+    "final_split_and_formal_generation_still_blocked": true
+  }
+}

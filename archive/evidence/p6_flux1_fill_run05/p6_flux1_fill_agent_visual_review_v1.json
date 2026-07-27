@@ -1,0 +1,98 @@
+{
+  "schema_version": "fhv2_p6_flux1_fill_agent_visual_review_v1",
+  "run_id": "fhv2-p6-flux1-fill-smoke-v1-20260727-run05",
+  "review_scope": "four_operation_quota_zero_smoke",
+  "reviewer_type": "agent_visual_review_unblinded",
+  "reviewed_at": "2026-07-27T13:55:00Z",
+  "independent_human_gold": false,
+  "vlm_used": false,
+  "admission_authority": "none",
+  "quota_credit": 0,
+  "formal_admission": false,
+  "model": {
+    "model_id": "black-forest-labs/FLUX.1-Fill-dev",
+    "revision": "358293da0354175698b67ec8299acf928313a78a",
+    "pipeline": "diffusers.FluxFillPipeline",
+    "recipe_version": "p6-flux1-fill-qualification-smoke-r1"
+  },
+  "summary": {
+    "inference_completed": 4,
+    "outside_M_exact_pass": 4,
+    "record_validation_pass": 4,
+    "strict_visual_pass": 0,
+    "recipe_decision": "NO_GO_FOR_PRODUCTION_ADMISSION",
+    "model_family_decision": "NOT_REJECTED_FROM_ONE_SMOKE; RECIPE_REVISION_REQUIRED"
+  },
+  "cases": [
+    {
+      "case_id": "p6-attribute-rose",
+      "operation_family": "attribute_modify",
+      "mask_visual_review": "pass",
+      "operation_compliance": "partial_pass",
+      "atomicity_and_collateral": "fail",
+      "visual_naturalness": "fail",
+      "strict_visual_verdict": "fail",
+      "failure_codes": [
+        "TARGET_GEOMETRY_DRIFT",
+        "LOCAL_HARMONIZATION_UNCERTAIN"
+      ],
+      "note": "The requested blue color is present, but the rose petal geometry and internal structure are regenerated rather than preserved. The result is not an atomic color-only edit."
+    },
+    {
+      "case_id": "p6-remove-dog",
+      "operation_family": "entity_remove",
+      "mask_visual_review": "visible_instance_boundary_pass_with_source_truncation_risk",
+      "operation_compliance": "fail",
+      "atomicity_and_collateral": "fail",
+      "visual_naturalness": "fail",
+      "strict_visual_verdict": "fail",
+      "failure_codes": [
+        "REMOVE_NOT_EXECUTED",
+        "ENTITY_SUBSTITUTION_INSTEAD_OF_REMOVAL",
+        "ATTACHED_ACCESSORY_OUTSIDE_M_CONFLICT",
+        "SOURCE_TARGET_FRAME_TRUNCATION"
+      ],
+      "note": "The black dog remains as a brown dog. The leash is outside M and is therefore forced to remain by exact restoration, making complete removal causally inconsistent with the frozen mask."
+    },
+    {
+      "case_id": "p6-replace-car",
+      "operation_family": "entity_replace",
+      "mask_visual_review": "visible_instance_boundary_pass_with_source_truncation_risk",
+      "operation_compliance": "pass",
+      "atomicity_and_collateral": "fail",
+      "visual_naturalness": "fail",
+      "strict_visual_verdict": "fail",
+      "failure_codes": [
+        "SOURCE_TARGET_FRAME_TRUNCATION",
+        "SEVERE_MOTION_BLUR",
+        "OBJECT_GEOMETRY_ARTIFACT",
+        "LOCAL_PATCH_DISCONTINUITY"
+      ],
+      "note": "A red modern car replaces the vintage car, but the left/front region is severely smeared and incomplete. The source target already crosses the frame boundary, so this root is unsuitable for strict replacement qualification."
+    },
+    {
+      "case_id": "p6-add-rowboat",
+      "operation_family": "entity_add",
+      "mask_visual_review": "pass_for_frozen_intent_envelope",
+      "operation_compliance": "pass",
+      "atomicity_and_collateral": "fail",
+      "visual_naturalness": "fail",
+      "strict_visual_verdict": "fail",
+      "failure_codes": [
+        "FLOATING_OBJECT_APPEARANCE",
+        "MISSING_WATER_CONTACT",
+        "MISSING_REFLECTION_OR_WAKE",
+        "RECTANGULAR_PATCH_BOUNDARY"
+      ],
+      "note": "One red rowboat is added, but it lacks credible water contact, reflection, or wake. A rectangular local patch is visible, creating a direct shortcut risk."
+    }
+  ],
+  "next_recipe_requirements": [
+    "Use operation-specific recipe versions rather than one shared inpainting recipe.",
+    "For remove, include attached supports such as the leash inside M or select an unencumbered target.",
+    "For replace, use a complete in-frame target root before changing model parameters.",
+    "For add, replace the hard rectangular envelope with a contextual intent/support design and a transition treatment inside M while preserving exact identity outside M.",
+    "For attribute_modify, test a lower-strength or color-constrained method that preserves target geometry.",
+    "Keep S as candidate_pending_human_review; the p60 delta support is not semantic ground truth."
+  ]
+}

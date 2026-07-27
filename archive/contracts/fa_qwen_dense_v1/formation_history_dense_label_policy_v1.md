@@ -1,6 +1,24 @@
 # Formation History Dense Label Policy v1
 
+> **SUPERSEDED 2026-07-26 by `fa_qwen_dense_v2`**
+> ([`dense_label_contract_v2.json`](dense_label_contract_v2.json)). Archival
+> only; do not author new records against it.
+>
+> Reason: the Boundary Construction section below is internally
+> inconsistent. The State Semantics section says `B` covers the full
+> transition band, while the definition further down fixes
+> `B = Dilate(M, 3) - Erode(M, 3)`. Whenever a feather radius exceeds 3px the
+> two cannot both hold. v2 makes the fixed morphological band unconditional
+> for all nine classes and moves the real soft-alpha support to a separate
+> `transition_band` provenance map. Under this file's own Policy Change
+> Triggers, a change to the boundary radius requires a new policy ID.
+>
+> v2 additionally fills three truth-table values left undefined here and adds
+> `c_label_mode`, `s_evidence_mode` and the `g_resampling_gate_v1` per-tile
+> check.
+
 **Policy ID:** `fa_qwen_dense_v1`  
+**Status:** superseded, archival
 **Canvas:** canonical `896 x 896` pixels  
 **Model targets:** `S`, `G`, `C`, and `B`
 
@@ -56,8 +74,11 @@ C_out = 0 everywhere
 
 For `i2i_global`, `S_out=0` is observed only after content-preservation QA.
 For `i2i_global_local_semantic`, `S_out` is the accepted semantic ROI; it is
-not the full RGB-difference support. The paired Part 4 and Part 5 samples use
-the same source, model family, strength stratum, and postprocess stratum.
+not the full RGB-difference support. In the Part 5 `paired_core`, the Part 4
+and Part 5 samples use the same exact source, editor revision, canonical base
+recipe and hyperparameters, geometry, and postprocess; seed or noise is also
+matched when the editor exposes control. The `broad_part5_pool` follows the
+same label policy without requiring a Part 4 sibling.
 
 ### Local AI edit / inpainting
 
@@ -168,4 +189,3 @@ A new policy ID is required for any change to:
 - semantic ROI acceptance rules;
 - recapture propagation;
 - boundary radius or coordinate space.
-

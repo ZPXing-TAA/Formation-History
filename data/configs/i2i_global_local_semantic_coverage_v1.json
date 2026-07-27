@@ -1,0 +1,251 @@
+{
+  "schema_version": "formation_history_part5_i2i_global_local_semantic_coverage_v1",
+  "plan_id": "formation_history_part5_i2i_global_local_semantic_v1_20260725",
+  "history_label": "i2i_global_local_semantic",
+  "plan_status": "operation_workflow_label_and_two_pool_policy_frozen_counts_attribute_whitelist_editor_admission_and_recipes_pending",
+  "execution_status": "not_started",
+  "split_status": "deferred_pending_split",
+  "counts": {
+    "final_total_accepted_target": null,
+    "final_target_per_admitted_editor": null,
+    "paired_core_target": null,
+    "broad_part5_pool_target": null,
+    "status": "TBD_after_Part1",
+    "scaling_basis": "camera_dataset_semantic_stratum_and_operation_eligible_coverage_not_raw_real_pool_size",
+    "full_pairing_required": false,
+    "four_editor_complete_case_required": false
+  },
+  "label_truth": {
+    "policy_ref": "fa_qwen_dense_v2",
+    "C": {
+      "status": "observed_mvp_policy_constant",
+      "scope": "full_image",
+      "constant_value": 0
+    },
+    "G": {
+      "status": "observed_policy_derived_after_recipe_qualification",
+      "scope": "full_image",
+      "constant_value": 1,
+      "assignment_basis": "registered_single_call_global_ai_regeneration_recipe"
+    },
+    "S": {
+      "status": "observed_after_human_semantic_change_verification",
+      "scope": "accepted_local_semantic_support",
+      "is_rgb_difference_mask": false
+    },
+    "B": {
+      "status": "derived_from_accepted_S",
+      "scope": "fixed_radius_band",
+      "policy_ref": "fa_qwen_dense_v2"
+    }
+  },
+  "source_policy": {
+    "source_history_label": "real",
+    "source_pool_ref": null,
+    "source_pool_status": "pending_part1_multicamera_accepted_pool_freeze",
+    "semantic_reference_ref": null,
+    "required_camera_datasets": [
+      "RAISE",
+      "MIT-Adobe FiveK",
+      "FODB original",
+      "VISION native"
+    ],
+    "part4_output_as_part5_input_forbidden": true,
+    "independent_root_lineage_required_across_anchor_units": true,
+    "operation_eligibility_preregistered_before_assignment": true
+  },
+  "workflow_boundary": {
+    "input": "accepted_part1_real_source",
+    "call_count": 1,
+    "call_type": "global_generative_edit",
+    "instruction_components": [
+      "fixed_content_preservation_instruction",
+      "one_atomic_semantic_clause"
+    ],
+    "mask_or_inpainting_forbidden": true,
+    "crop_edit_paste_forbidden": true,
+    "source_background_restoration_forbidden": true,
+    "second_global_regeneration_forbidden": true,
+    "independent_complete_output_raster_required": true
+  },
+  "target_policy": {
+    "operation_count_per_strict_sample": 1,
+    "target_semantic_unit_count": 1,
+    "pre_edit_target_envelope_count": 1,
+    "pre_edit_target_envelope_bounded_and_local": true,
+    "pre_edit_target_roi_stored_separately_from_post_edit_S": true,
+    "post_edit_S_human_verified": true,
+    "post_edit_S_may_have_multiple_connected_components": true,
+    "all_S_components_must_remain_within_preregistered_envelope_and_frozen_tolerance": true
+  },
+  "operation_taxonomy": {
+    "allocation_method": "approximately_equal_within_each_admitted_editor_using_largest_remainder_after_final_count_freeze",
+    "replacement_cell": "same_source_dataset_semantic_stratum_and_operation",
+    "post_failure_operation_switch_forbidden": true,
+    "operations": [
+      {
+        "operation_id": "entity_add",
+        "definition": "add_one_entity_at_a_preregistered_location",
+        "pre_edit_roi_role": "planned_placement_envelope",
+        "accepted_S_rule": "new_entity_support_and_necessary_local_semantic_effects"
+      },
+      {
+        "operation_id": "entity_remove",
+        "definition": "remove_one_existing_entity",
+        "pre_edit_roi_role": "source_entity_envelope",
+        "accepted_S_rule": "union_of_source_entity_footprint_and_semantically_reconstructed_fill_region"
+      },
+      {
+        "operation_id": "entity_replace",
+        "definition": "replace_one_existing_entity_with_one_new_entity",
+        "pre_edit_roi_role": "source_entity_envelope",
+        "accepted_S_rule": "union_of_old_and_new_entity_semantic_support"
+      },
+      {
+        "operation_id": "attribute_modify",
+        "definition": "modify_exactly_one_whitelisted_attribute_of_one_entity",
+        "pre_edit_roi_role": "target_entity_or_part_envelope",
+        "accepted_S_rule": "verified_support_of_the_single_attribute_change",
+        "attribute_whitelist_ref": null,
+        "attribute_whitelist_status": "pending_user_approval"
+      }
+    ]
+  },
+  "panel_policy": {
+    "panels_are_disjoint": true,
+    "paired_core": {
+      "description": "part5_records_with_exactly_one_matched_part4_i2i_global_sibling",
+      "assignment_unit": "controlled_pair",
+      "paired_group_id_required": true,
+      "part4_paired_control_sample_id_count": 1,
+      "part4_part5_pair_match_check": "pass",
+      "exact_match_axes": [
+        "real_source",
+        "editor_revision",
+        "canonical_base_recipe_and_hyperparameters",
+        "geometry",
+        "postprocess",
+        "seed_or_noise_when_controllable"
+      ],
+      "only_designed_difference": "atomic_semantic_clause",
+      "opaque_random_pair_label": "matched_sibling_opaque_random",
+      "strict_counterfactual_claim_allowed_when_randomness_unlocked": false
+    },
+    "broad_part5_pool": {
+      "description": "unpaired_part5_records_expanding_camera_semantic_and_operation_coverage",
+      "assignment_unit": "root_lineage",
+      "paired_group_id_forbidden": true,
+      "paired_control_sample_ids_forbidden": true,
+      "part4_part5_pair_match_check": "not_applicable",
+      "original_real_source_and_full_edit_evidence_required": true
+    },
+    "pairing_role_is_derived_not_duplicated_in_sample_schema": true,
+    "existing_exact_match_part4_control_reused_without_duplicate_generation": true,
+    "release_manifest_pair_reconciliation_required_for_paired_core": true
+  },
+  "editor_policy": {
+    "part4_editor_config_ref": "data/configs/i2i_global_coverage_v1.json",
+    "metadata_reused_from_part4_config_without_duplication": true,
+    "admission_status": "pending_joint_qualification_pilot_and_user_approval",
+    "candidates": [
+      {
+        "editor_id": "flux_1_kontext_dev",
+        "candidate_role": "strict_admission_candidate"
+      },
+      {
+        "editor_id": "qwen_image_edit_2511",
+        "candidate_role": "strict_admission_candidate"
+      },
+      {
+        "editor_id": "gpt_image_2_edit",
+        "candidate_role": "strict_admission_candidate",
+        "g_evidence_tier": "opaque_api_operational"
+      },
+      {
+        "editor_id": "sdxl_img2img",
+        "candidate_role": "mandatory_qualification_candidate",
+        "strict_pool_role": "pending_user_approval_for_conditional_admission"
+      }
+    ]
+  },
+  "joint_qualification_pilot": {
+    "shared_with_part4": true,
+    "part4_config_ref": "data/configs/i2i_global_coverage_v1.json",
+    "anchors_disjoint_from_formal_primary_and_reserve": true,
+    "quota_credit": 0,
+    "status": "not_started",
+    "part5_gate_dimensions": [
+      "single_call_full_canvas_workflow",
+      "all_four_operations_attempted",
+      "operation_fulfillment",
+      "outside_target_semantic_preservation",
+      "local_S_verifiability",
+      "global_regeneration_evidence",
+      "failure_rate_without_best_of_or_cherry_pick"
+    ],
+    "part4_and_part5_admission_independent": true
+  },
+  "qa_policy": {
+    "human_review_fraction_of_candidates": 1.0,
+    "operation_fulfillment_required": true,
+    "target_instance_identity_verified": true,
+    "outside_target_semantic_preservation_required": true,
+    "unexpected_drift_relabel_as_another_operation_forbidden": true,
+    "retain_all_attempts_failures_and_replacements": true,
+    "first_passing_attempt_enters_quota": true,
+    "best_of_successes_selection_forbidden": true,
+    "paired_core_release_reconciliation_required": true
+  },
+  "required_sample_ledger_fields": [
+    "anchor_manifest_id",
+    "anchor_id",
+    "root_source_id",
+    "lineage_group_id",
+    "source_dataset",
+    "semantic_stratum",
+    "operation_id",
+    "operation_assignment_id",
+    "pre_edit_target_roi_asset_id",
+    "target_envelope_tolerance_ref",
+    "editor_id",
+    "editor_revision",
+    "canonical_base_recipe_id",
+    "canonical_base_recipe_sha256",
+    "semantic_clause_template_id",
+    "semantic_clause_sha256",
+    "seed_or_null",
+    "seed_control_level",
+    "attempt_index",
+    "request_id",
+    "collection_window_id",
+    "input_sha256",
+    "output_sha256",
+    "accepted_S_asset_id",
+    "qa_status",
+    "failure_reason",
+    "replacement_for_anchor_id",
+    "assignment_unit",
+    "rights_snapshot_ref"
+  ],
+  "conditional_paired_core_fields": [
+    "paired_group_id",
+    "paired_control_sample_ids",
+    "pair_randomness_control_status"
+  ],
+  "formal_generation_gates": [
+    "part1_multicamera_real_pool_and_semantic_reference_frozen",
+    "part4_and_part5_final_counts_frozen",
+    "paired_core_target_frozen",
+    "attribute_modify_whitelist_frozen",
+    "editor_admission_frozen_after_joint_pilot",
+    "canonical_base_recipes_and_operation_templates_frozen",
+    "primary_and_reserve_operation_assignment_manifests_frozen_and_hashed",
+    "retry_and_human_qa_thresholds_frozen",
+    "model_api_rights_and_release_snapshots_frozen",
+    "pending_split_collection_representation_supported_by_schema"
+  ],
+  "open_decisions": [
+    "sdxl_part5_conditional_admission_policy",
+    "attribute_modify_v1_whitelist"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/part4_qa_record_v1.schema.json",
+  "title": "Formation History Part 4 paired QA record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "qa_record_id", "attempt_id", "anchor_id", "editor_id",
+    "automated_integrity", "full_raster_evidence", "content_preservation",
+    "applicable_checks", "primary_review", "second_review", "final_status"
+  ],
+  "properties": {
+    "schema_version": {"const": "formation_history_part4_qa_record_v1"},
+    "qa_record_id": {"type": "string", "minLength": 1},
+    "attempt_id": {"type": "string", "minLength": 1},
+    "anchor_id": {"type": "string", "minLength": 1},
+    "editor_id": {"type": "string", "minLength": 1},
+    "automated_integrity": {"$ref": "#/$defs/checkMap"},
+    "full_raster_evidence": {"$ref": "#/$defs/checkMap"},
+    "content_preservation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["person_identity", "object_identity_category_and_count", "readable_text", "action", "spatial_relation", "day_night_and_weather", "scene_semantics"],
+      "properties": {
+        "person_identity": {"$ref": "#/$defs/status"}, "object_identity_category_and_count": {"$ref": "#/$defs/status"},
+        "readable_text": {"$ref": "#/$defs/status"}, "action": {"$ref": "#/$defs/status"},
+        "spatial_relation": {"$ref": "#/$defs/status"}, "day_night_and_weather": {"$ref": "#/$defs/status"},
+        "scene_semantics": {"$ref": "#/$defs/status"}
+      }
+    },
+    "applicable_checks": {"type": "array", "uniqueItems": true, "items": {"enum": ["ocr", "face_identity", "object_count", "relation"]}},
+    "primary_review": {"$ref": "#/$defs/review"},
+    "second_review": {"oneOf": [{"$ref": "#/$defs/review"}, {"type": "null"}]},
+    "final_status": {"enum": ["pending", "pass", "borderline", "fail"]}
+  },
+  "$defs": {
+    "status": {"enum": ["pass", "fail", "not_applicable", "uncertain"]},
+    "checkMap": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/status"}},
+    "review": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reviewer_id", "reviewed_at", "decision", "notes"],
+      "properties": {
+        "reviewer_id": {"type": "string", "minLength": 1}, "reviewed_at": {"type": "string", "format": "date-time"},
+        "decision": {"enum": ["pass", "borderline", "fail"]}, "notes": {"type": "string"}
+      }
+    }
+  }
+}

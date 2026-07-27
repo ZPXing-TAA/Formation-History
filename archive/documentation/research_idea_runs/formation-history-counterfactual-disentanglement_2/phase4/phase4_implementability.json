@@ -1,0 +1,108 @@
+{
+  "underspecified_points": [
+    {
+      "step_id": "S2",
+      "hole": "The SDXL rendering recipe and the deterministic rule that turns each source annotation into a replacement prompt are not specified.",
+      "fill": "The authors must select and freeze the base and inpainting checkpoints, VAE, scheduler, sampler, step count, guidance scale, negative-prompt template, prompt-construction rule, and retry or selection policy; all choices must be recorded per family.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S3",
+      "hole": "The declared postprocessing transformations have no parameter grid, composition order, or implementation identity.",
+      "fill": "The authors must declare the JPEG and WebP quality values, resize scales and target-side rule, Gaussian σ values, whether transformations are applied singly or in sequences, and the exact codec and image-library versions.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S4",
+      "hole": "The policy that converts arbitrarily sized final images into 518-pixel DINOv2 inputs is absent.",
+      "fill": "The authors must choose and freeze an aspect-ratio policy, such as center crop, deterministic resize-and-pad, or fixed multi-crop aggregation, including interpolation and padding behavior.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S4",
+      "hole": "The two-layer projection φ has no hidden width, output width, normalization, or activation specification.",
+      "fill": "The authors must select the projection geometry and layer order, including hidden and output dimensions, normalization placement, activation, and whether token vectors are normalized before residual formation.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S5",
+      "hole": "It is not defined whether the global and local residual bases are per-family residual samples, batch centroids, learned prototypes, or subspaces.",
+      "fill": "The authors must select one basis representation and state how it is estimated from training families, normalized, stored, and supplied to the residual-basis probe in S9.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S6",
+      "hole": "The loss weights, including λ_cf, and the mapping from the ordinary inpaint x_G to camera-source patch targets are not defined.",
+      "fill": "The authors must set every loss coefficient and define whether each x_G patch is camera-derived or synthesized according to the rendering provenance record, including the treatment of unmasked pixels changed by the inpainting renderer.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S8",
+      "hole": "The detector-baseline inventory and the rule for orienting each baseline score toward the binary camera-versus-non-camera task are not available in the method view.",
+      "fill": "The authors must name the fixed baseline detectors, versions, preprocessing, and score-orientation rule before evaluation; each must be evaluated on the identical source-family test records.",
+      "severity": "open"
+    },
+    {
+      "step_id": "S9",
+      "hole": "The family-permutation control and the independently implemented transfer pipeline are described without a reproducible construction protocol.",
+      "fill": "The authors must define which derived members are permuted, the permutation unit and random seed, and the second pipeline's renderer, prompt rule, provenance-log schema, and independence criteria from the original SDXL path.",
+      "severity": "open"
+    }
+  ],
+  "enriched_steps": [
+    {
+      "step_id": "S1",
+      "what_changes": "Create one manifest row per MS-COCO 2017 image_id and assign every instance mask derived from that image to the same partition before any rendering. Use a seeded, category-balanced group split with train/validation/calibration/test proportions 70/10/10/10; balance image-level category indicators greedily while never splitting an image_id across partitions. Write source_manifest.jsonl records containing image_id, split, instance_id, category_id, mask RLE, image path, and SHA-256 digest, then reject any manifest with an image_id appearing in more than one split.",
+      "what_to_do_en": "Make one record for each MS-COCO 2017 image and keep every object mask from that image in the same split. With a fixed random seed, make category-balanced training, validation, calibration, and test splits of 70%, 10%, 10%, and 10%; save the image ID, object ID, category, run-length encoded mask, image path, and file digest in source_manifest.jsonl. Check that no image ID occurs in more than one split before generating any new image.",
+      "what_to_do_zh": "为每个 MS-COCO 2017 图像建立一条记录，并把该图像的所有实例掩码始终放入同一个分区。使用固定随机种子，按类别尽量均衡地划分训练、验证、校准和测试集，比例为 70%、10%、10% 和 10%；在 source_manifest.jsonl 中保存图像 ID、实例 ID、类别、游程编码掩码、图像路径和文件摘要。生成新图像前，检查任何图像 ID 都不会出现在多个分区中。"
+    },
+    {
+      "step_id": "S2",
+      "what_changes": "For each source_manifest row, canonicalize the source photograph as x_C, render the no-edit reconstruction x_R and ordinary inpaint x_G, and create x_L by copying x_G inside the binary instance mask and x_C outside it. Store one family_manifest.jsonl record with source and instance identifiers, split, replacement prompt, seed, mask RLE, checkpoint identifiers, renderer settings, paths and digests for x_C/x_R/x_G/x_L, and the history labels C/R/G/L; this record is the external construction oracle. 【author decision: choose the frozen SDXL checkpoints, VAE, scheduler, sampler, generation settings, prompt-construction rule, and retry or selection policy.】",
+      "what_to_do_en": "For each source record, treat the original photograph as x_C, render a no-edit reconstruction x_R and an ordinary inpaint x_G, then make x_L by taking pixels inside the binary object mask from x_G and pixels outside it from x_C. Save a family_manifest.jsonl record with source and object IDs, split, prompt, seed, mask, checkpoint IDs, renderer settings, image paths, file digests, and labels C, R, G, and L; this is the construction ground-truth record. 【author decision: choose the fixed Stable Diffusion XL (SDXL) checkpoints, variational autoencoder (VAE), scheduler, sampler, generation settings, prompt rule, and retry or selection policy.】",
+      "what_to_do_zh": "对每条来源记录，把原始照片作为 x_C，生成无编辑重建 x_R 和普通修复结果 x_G，再用 x_G 的掩码内像素与 x_C 的掩码外像素拼接得到 x_L。保存 family_manifest.jsonl，其中包含来源和实例 ID、分区、提示词、随机种子、掩码、检查点 ID、渲染设置、图像路径、文件摘要以及 C、R、G、L 标签；它就是构造真值记录。 【作者需决定：选择固定的 Stable Diffusion XL (SDXL) 检查点、变分自编码器(Variational Autoencoder, VAE)、调度器、采样器、生成设置、提示词规则和重试或选择策略。】"
+    },
+    {
+      "step_id": "S3",
+      "what_changes": "Expand each rendered family into an identity stratum and one record per declared postprocessing setting. For every output, retain source_id, instance_id, split, history label, parent family_id, transform_id, ordered parameter list, codec or library version, output path, and digest, so all transformed copies remain linked to their untransformed family. 【author decision: declare JPEG and WebP quality values, resize scales and target-side rule, Gaussian σ values, transformation ordering, and codec and library versions.】",
+      "what_to_do_en": "Keep an unchanged copy of every family member and make one additional record for each declared postprocessing setting. Each record must keep the source ID, object ID, split, history label, parent family ID, transformation name, ordered parameters, codec or library version, file path, and file digest so transformed copies stay linked to the original family. 【author decision: declare Joint Photographic Experts Group (JPEG) and WebP quality values, resize scales and target-side rule, Gaussian σ values, transformation order, and codec and library versions.】",
+      "what_to_do_zh": "保留每个家族成员的未处理副本，并为每个预先声明的后处理设置建立一条额外记录。每条记录都要保存来源 ID、实例 ID、分区、历史标签、父家族 ID、变换名称、按顺序记录的参数、编解码器或图像库版本、文件路径和文件摘要，使处理后的副本始终能关联回原始家族。 【作者需决定：声明 Joint Photographic Experts Group (JPEG) 与 WebP 质量值、缩放比例及目标边规则、高斯 σ 值、变换顺序以及编解码器和图像库版本。】"
+    },
+    {
+      "step_id": "S4",
+      "what_changes": "Decode each final image to 8-bit sRGB, apply the frozen 518-pixel input transform, normalize with the published DINOv2 preprocessing constants, and run frozen DINOv2 ViT-B/14. Cache the 37 × 37 patch-token grid z_j ∈ R^768 with image and transform metadata; discard the class token. Apply the same trainable two-layer projection φ independently to every patch token to obtain u_j, and pass only a final RGB image through this path at inference. 【author decision: choose the aspect-ratio, crop, resize, padding, interpolation, and multi-crop policy for the 518-pixel input.】 【author decision: choose φ's hidden and output widths, normalization placement, activation, and token-normalization rule.】",
+      "what_to_do_en": "Decode each final image as 8-bit standard red-green-blue (sRGB), use the fixed 518-pixel image transform, apply the published DINOv2 normalization values, and run the frozen DINOv2 Vision Transformer Base with 14-pixel patches (ViT-B/14). Save its 37 × 37 grid of 768-number patch tokens and the transform metadata, but do not use the class token. Send each patch token through the same trainable two-layer projection φ to obtain u_j; at inference, provide only the final RGB image. 【author decision: choose the aspect-ratio, crop, resize, padding, interpolation, and multi-crop policy for the 518-pixel input.】 【author decision: choose φ's hidden and output widths, normalization placement, activation, and token-normalization rule.】",
+      "what_to_do_zh": "把每张最终图像解码为 8 位标准红绿蓝(Standard Red Green Blue, sRGB)图像，使用固定的 518 像素输入变换，按公开的 DINOv2 归一化常数处理后，运行冻结的 DINOv2 Vision Transformer Base with 14-pixel patches (ViT-B/14)。保存其 37 × 37 网格、每个含 768 个数的图块 token 及变换元数据，不使用类别 token。将每个图块 token 送入同一个可训练的两层投影 φ 得到 u_j；推理时只提供最终 RGB 图像。 【作者需决定：选择 518 像素输入的宽高比处理、裁剪、缩放、填充、插值和多裁剪策略。】 【作者需决定：选择 φ 的隐藏层和输出层宽度、归一化位置、激活函数以及 token 归一化规则。】"
+    },
+    {
+      "step_id": "S5",
+      "what_changes": "Rasterize each source mask onto the 37 × 37 token grid and define the ROI token set as patches with at least 50% mask coverage; its complement supplies the background set, while all 1,369 patches supply J. Use the linked residual definitions to average matched projected-token differences for δ_R, δ_B, δ_G, and δ_L, L2-normalize nonzero residuals, and form M_cf from their within-effect and cross-effect cosine similarities. Over each minibatch, minimize the negative mean counterfactual residual margin together with paired residual misalignment, then retain the selected global and local basis representation with family IDs for later probing. 【author decision: select whether residual bases are samples, batch centroids, learned prototypes, or subspaces, and specify their estimation, normalization, storage, and probe interface.】",
+      "what_to_do_en": "Convert each object mask to the 37 × 37 patch grid. A patch belongs to the region of interest (ROI) when at least half of its area is masked; use the remaining patches as background and all 1,369 patches where the linked definition requires all patches. Average the matched token differences to obtain δ_R, δ_B, δ_G, and δ_L, normalize nonzero residuals, and use their cosine similarities to form the linked counterfactual residual margin M_cf. For each training minibatch, reduce paired-residual mismatch and increase the average margin, while retaining the selected global and local basis representation with family IDs. 【author decision: select whether residual bases are samples, batch centroids, learned prototypes, or subspaces, and specify their estimation, normalization, storage, and probe interface.】",
+      "what_to_do_zh": "把每个对象掩码转换到 37 × 37 图块网格。若图块至少一半面积被掩码覆盖，就把它纳入感兴趣区域(Region of Interest, ROI)；其余图块作为背景；需要全图时使用全部 1,369 个图块。对匹配的 token 差异取平均得到 δ_R、δ_B、δ_G 和 δ_L，对非零残差归一化，再根据它们的余弦相似度形成链接公式定义的反事实残差间隔 M_cf。每个训练小批次同时减小成对残差不匹配并提高平均间隔，并保留所选的全局和局部基表示及家族 ID。 【作者需决定：选择残差基是样本、批次中心、可学习原型还是子空间，并明确其估计、归一化、存储和供探针使用的接口。】"
+    },
+    {
+      "step_id": "S6",
+      "what_changes": "Mean-pool the projected patch tokens, apply LayerNorm and a linear four-logit history head a_h for h ∈ {C,R,G,L}, and apply a separate LayerNorm-plus-linear sigmoid head to each token for π_j. Train with four-history cross-entropy, patch binary cross-entropy, the S5 residual terms, and the stated orthogonality term while updating only φ and these heads. Derive global-event and local-event marginals by summing q_θ over {R,G} and {G,L}, respectively; tile π_j over its patch footprint and bilinearly resize it to form the camera-descent map. 【author decision: set all loss coefficients, including λ_cf, and define x_G camera-source targets from the renderer provenance record, especially for unmasked pixels that the renderer changes.】",
+      "what_to_do_en": "Average the projected patch tokens, apply Layer Normalization followed by one linear layer to produce four history logits for C, R, G, and L, and use a separate Layer Normalization plus linear sigmoid layer on each patch to produce π_j. Update only φ and these heads using four-history cross-entropy, patch binary cross-entropy, the residual terms from S5, and the stated orthogonality term. Add q_θ(R|x) and q_θ(G|x) for the global-event probability, add q_θ(G|x) and q_θ(L|x) for the local-event probability, and expand π_j back to image resolution for the camera-descent map. 【author decision: set all loss coefficients, including λ_cf, and define x_G camera-source targets from the renderer provenance record, especially for unmasked pixels that the renderer changes.】",
+      "what_to_do_zh": "对投影后的图块 token 求平均，经过层归一化(Layer Normalization)和一个线性层得到 C、R、G、L 四个历史 logit；再对每个图块通过独立的层归一化和线性 sigmoid 层得到 π_j。只更新 φ 和这些预测头，损失包括四历史交叉熵、图块二元交叉熵、S5 的残差项以及已说明的正交项。将 q_θ(R|x) 与 q_θ(G|x) 相加得到全局事件概率，将 q_θ(G|x) 与 q_θ(L|x) 相加得到局部事件概率，并把 π_j 扩展回图像分辨率形成相机来源图。 【作者需决定：设定所有损失系数，包括 λ_cf，并根据渲染来源记录定义 x_G 的相机来源标签，尤其是渲染器改动的未掩码像素。】"
+    },
+    {
+      "step_id": "S7",
+      "what_changes": "On validation families, fit a positive class-specific temperature vector by minimizing four-history negative log likelihood on the held-out validation logits, then apply it before forming q_θ. For each calibration source family and true history h, take the maximum nonconformity 1 − q_θ(h|x) over that family's members in the relevant perturbation stratum; this yields one exchangeable family score per source and history. Use the linked class-conditional quantile at α=0.1 to obtain τ_h, and return Γ_0.1(x) as every history whose nonconformity is no greater than its τ_h; retain an empty set as explicit abstention rather than replacing it with argmax.",
+      "what_to_do_en": "Using held-out validation families, learn one positive temperature for each history class by minimizing four-history negative log likelihood on the validation logits, then use those temperatures when forming q_θ. In the calibration split, for each source family and true history, use the largest value of 1 minus that history's posterior across the relevant transformed copies; this makes one family-level score. At α=0.1, use the linked class-specific quantile to obtain τ_h and return Γ_0.1(x), the set of all histories whose score passes its own threshold. If no history passes, return the empty set as an abstention instead of forcing the largest-probability label.",
+      "what_to_do_zh": "在留出的验证家族上，为每个历史类别学习一个正温度参数：以验证 logit 的四历史负对数似然为目标，然后用这些温度形成 q_θ。在校准分区中，对每个来源家族及其真实历史，取相关处理副本中 1 减去该历史后验的最大值，得到一个家族级分数。在 α=0.1 下，使用链接的类别条件分位数得到 τ_h，并返回 Γ_0.1(x)：所有通过各自阈值的历史组成的集合。若没有历史通过阈值，就返回空集作为拒判，而不是强制选择概率最大的标签。"
+    },
+    {
+      "step_id": "S8",
+      "what_changes": "Evaluate each perturbation stratum on source-disjoint test families. Use argmax q_θ for exact-history macro accuracy; define a wrong singleton as |Γ_0.1| = 1 with the true history absent; calculate class-conditional coverage as the true history's membership in Γ_0.1; and calculate mean set size as |Γ_0.1|. For the binary task, label C as camera and {R,G,L} as non-camera, use 1 − q_θ(C|x) as the proposed-method score, and report AUC. Build the camera-source ground-truth map from the construction oracle, threshold the predicted map at 0.5, and report intersection over union. Aggregate each metric within source family before forming stratum estimates; use 10,000 source-family bootstrap resamples and percentile 95% intervals for each method and paired difference from every declared baseline. 【author decision: name the fixed detector baselines, versions, preprocessing, and score-orientation rule used on these identical test records.】",
+      "what_to_do_en": "Evaluate every postprocessing group using only source-disjoint test families. Use the largest q_θ value for exact-history macro accuracy; call a prediction a wrong singleton when Γ_0.1 contains exactly one history and not the true one; measure coverage by whether the true history is in Γ_0.1; and average the number of histories in Γ_0.1. For binary detection, treat C as camera and R, G, and L as non-camera, use 1 minus q_θ(C|x) as this method's score, and report area under the receiver operating characteristic curve (AUC). Make the camera-source reference map from the construction record, threshold the predicted map at 0.5, and report intersection over union (IoU). First average transformed records within each source family, then use 10,000 resampled source families for percentile 95% intervals and paired differences. 【author decision: name the fixed detector baselines, versions, preprocessing, and score-orientation rule used on these identical test records.】",
+      "what_to_do_zh": "只使用来源互不重叠的测试家族，分别评估每个后处理分层。用最大的 q_θ 值计算精确历史宏平均准确率；若 Γ_0.1 只含一个历史且不是真实历史，则记为错误单例；用真实历史是否属于 Γ_0.1 衡量覆盖率；并统计 Γ_0.1 中历史数量的平均值。二元检测中，把 C 视为相机来源，把 R、G、L 视为非相机来源，使用 1 减 q_θ(C|x) 作为本方法得分，并报告受试者工作特征曲线下面积(Area Under the Receiver Operating Characteristic Curve, AUC)。由构造记录生成相机来源参考图，将预测图在 0.5 处阈值化后报告交并比(Intersection over Union, IoU)。先在每个来源家族内平均处理副本，再对 10,000 个重采样来源家族形成百分位 95% 区间和配对差异。 【作者需决定：明确在这些相同测试记录上使用的固定检测器基线、版本、预处理和得分方向规则。】"
+    },
+    {
+      "step_id": "S9",
+      "what_changes": "Run three controls with the S1 split fixed: break source matching by applying a seeded within-split permutation to the derived-member records before forming residual contrasts; retrain with λ_cf set to zero and every other selected setting unchanged; and train a multinomial linear probe on the frozen, normalized residual-basis features selected in S5, with its scaler fitted only on training families. For transfer, freeze φ and both heads, run the unchanged inference and calibration procedure on the second provenance-logged reconstruction and inpainting corpus, and report the S8 metrics by its source families. 【author decision: specify the permutation unit and seed, and nominate the independent renderer, prompt rule, provenance-log schema, and independence criteria for the second pipeline.】",
+      "what_to_do_en": "Keep the S1 data split fixed for three checks. First, use a fixed random seed to shuffle the derived family-member records within each split before making residual comparisons, which breaks the original source matching. Second, retrain with λ_cf equal to zero while leaving every other selected setting unchanged. Third, normalize the residual-basis features chosen in S5 using training families only, then fit a multinomial linear probe and test it on held-out families. Finally, freeze φ and both prediction heads, apply the same inference and calibration procedure to a second provenance-logged reconstruction and inpainting corpus, and report the S8 measurements by its source families. 【author decision: specify the permutation unit and seed, and nominate the independent renderer, prompt rule, provenance-log schema, and independence criteria for the second pipeline.】",
+      "what_to_do_zh": "对三项检查始终固定使用 S1 的数据划分。第一项，在每个分区内用固定随机种子打乱衍生家族成员记录，再进行残差比较，从而破坏原本的来源匹配。第二项，令 λ_cf 等于零重新训练，同时保持其余已选设置不变。第三项，只用训练家族拟合残差基特征的归一化参数，再训练多项线性探针，并在留出家族上测试。最后，冻结 φ 和两个预测头，将同一套推理与校准过程应用于第二个带来源日志的重建和图像修复语料，并按其来源家族报告 S8 的指标。 【作者需决定：明确置换单元和随机种子，并指定第二条流程的独立渲染器、提示词规则、来源日志模式以及与原 SDXL 流程相互独立的判定标准。】"
+    }
+  ]
+}

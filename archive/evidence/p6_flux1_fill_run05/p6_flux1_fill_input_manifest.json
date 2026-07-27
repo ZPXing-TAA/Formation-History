@@ -1,0 +1,466 @@
+{
+  "cases": [
+    {
+      "M_causal_asset": {
+        "asset_id": "p6-attribute-rose-M-causal",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-attribute-rose/M_causal_1024.png",
+        "sha256": "sha256:90eb9e9630b75cabac23b2921a241ef46d49e0483fdd2c28a38659b8927f828f",
+        "width": 1024
+      },
+      "M_causal_metrics": {
+        "area_fraction": 0.31569480895996094,
+        "bbox_xyxy": [
+          115,
+          227,
+          872,
+          894
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.0,
+        "largest_component_pixels": 331030,
+        "pixel_count": 331030
+      },
+      "M_overlay_ref": "assets/p6_inputs/p6-attribute-rose/M_causal_overlay.png",
+      "case_id": "p6-attribute-rose",
+      "causal_dilation_radius_1024": 18,
+      "detections": [
+        {
+          "box_xyxy": [
+            126.43896484375,
+            237.32827758789062,
+            858.5745849609375,
+            881.2576904296875
+          ],
+          "label": "a rose",
+          "score": 0.7501734495162964
+        }
+      ],
+      "formal_admission": false,
+      "grounding_text": "a rose.",
+      "human_mask_review": "pending",
+      "mask_machine_gate": "pass",
+      "mask_recipe": {
+        "box_threshold": 0.28,
+        "causal_dilation_radius_1024": 18,
+        "grounding_dino_path": "/data0/xzp/.cache/huggingface/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_dino_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_text": "a rose.",
+        "intent_envelope_xyxy_1024": null,
+        "proposal_selector": {
+          "kind": "rank",
+          "value": 1
+        },
+        "sam2_checkpoint": "/data0/xzp/.cache/sam2/sam2.1_hiera_tiny.pt",
+        "sam2_checkpoint_sha256": "sha256:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+        "sam2_config": "configs/sam2.1/sam2.1_hiera_t.yaml",
+        "semantic_instance_retained_separately": true,
+        "text_threshold": 0.22,
+        "workflow": "grounding_dino_tiny_ranked_box_to_sam2_instance_then_operation_dilation_v1"
+      },
+      "operation_family": "attribute_modify",
+      "original_source_sha256": "sha256:b347296d49dc3d08dc2644d89fc2887dc629bea45c05dcc71fd0ebf83242ad4e",
+      "prompt": "Change only the petals of the foreground rose from pink to deep blue. Preserve the flower shape, stem, leaves, background, lighting, focus, and camera geometry. Make one localized photorealistic edit inside the supplied mask.",
+      "proposal_selector": {
+        "kind": "rank",
+        "value": 1
+      },
+      "quota_credit": 0,
+      "root_id": "fivek:a2146",
+      "sam2_predicted_iou": 0.9796199202537537,
+      "sam2_proposal_ious": [
+        0.9763889908790588,
+        0.9313578605651855,
+        0.9796199202537537
+      ],
+      "selected_detection": {
+        "box_xyxy": [
+          126.43896484375,
+          237.32827758789062,
+          858.5745849609375,
+          881.2576904296875
+        ],
+        "label": "a rose",
+        "score": 0.7501734495162964
+      },
+      "semantic_instance_asset": {
+        "asset_id": "p6-attribute-rose-semantic-instance",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-attribute-rose/semantic_instance_preedit.png",
+        "sha256": "sha256:d51b71d7ddb2ae5b680bf3e5e54a328de7a98d0f3101442cccde14b29b7ec0f9",
+        "width": 1024
+      },
+      "semantic_instance_metrics": {
+        "area_fraction": 0.2619667053222656,
+        "bbox_xyxy": [
+          133,
+          245,
+          854,
+          876
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.0,
+        "largest_component_pixels": 274692,
+        "pixel_count": 274692
+      },
+      "semantic_overlay_ref": "assets/p6_inputs/p6-attribute-rose/semantic_instance_overlay.png",
+      "source_asset": {
+        "asset_id": "p6-attribute-rose-source",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-attribute-rose/source_1024.png",
+        "sha256": "sha256:d5bffef18e01caa08a7fac474de4fbe6d2c0da9636d5ebc4a8d4f845307322cd",
+        "width": 1024
+      },
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/fivek/images/1c6c20b0ce789151872ccac6a2fbaab6.jpg",
+      "split": "train",
+      "target_description": "the single foreground rose"
+    },
+    {
+      "M_causal_asset": {
+        "asset_id": "p6-remove-dog-M-causal",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-remove-dog/M_causal_1024.png",
+        "sha256": "sha256:51bd80ff8ebd0b6b2b8b0247eceb827522451beebe14de4e4a242ec460abc1e8",
+        "width": 1024
+      },
+      "M_causal_metrics": {
+        "area_fraction": 0.3733205795288086,
+        "bbox_xyxy": [
+          0,
+          255,
+          776,
+          1024
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.21337890625,
+        "largest_component_pixels": 391455,
+        "pixel_count": 391455
+      },
+      "M_overlay_ref": "assets/p6_inputs/p6-remove-dog/M_causal_overlay.png",
+      "case_id": "p6-remove-dog",
+      "causal_dilation_radius_1024": 20,
+      "detections": [
+        {
+          "box_xyxy": [
+            0.134765625,
+            263.9966125488281,
+            762.2989501953125,
+            1023.8284912109375
+          ],
+          "label": "a dog",
+          "score": 0.690424382686615
+        }
+      ],
+      "formal_admission": false,
+      "grounding_text": "a dog.",
+      "human_mask_review": "pending",
+      "mask_machine_gate": "pass",
+      "mask_recipe": {
+        "box_threshold": 0.28,
+        "causal_dilation_radius_1024": 20,
+        "grounding_dino_path": "/data0/xzp/.cache/huggingface/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_dino_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_text": "a dog.",
+        "intent_envelope_xyxy_1024": null,
+        "proposal_selector": {
+          "kind": "rank",
+          "value": 1
+        },
+        "sam2_checkpoint": "/data0/xzp/.cache/sam2/sam2.1_hiera_tiny.pt",
+        "sam2_checkpoint_sha256": "sha256:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+        "sam2_config": "configs/sam2.1/sam2.1_hiera_t.yaml",
+        "semantic_instance_retained_separately": true,
+        "text_threshold": 0.22,
+        "workflow": "grounding_dino_tiny_ranked_box_to_sam2_instance_then_operation_dilation_v1"
+      },
+      "operation_family": "entity_remove",
+      "original_source_sha256": "sha256:ea5380765a3f9c93d3cae4acdaf772baae9cf8d66fd6d31dc1f8b50a19573b85",
+      "prompt": "Remove the dog completely from the supplied mask and reconstruct the sidewalk and street naturally. Do not add another animal or object. Preserve everything outside the mask, including the leash where it remains visible, lighting, focus, and camera geometry.",
+      "proposal_selector": {
+        "kind": "rank",
+        "value": 1
+      },
+      "quota_credit": 0,
+      "root_id": "fivek:a4142",
+      "sam2_predicted_iou": 0.9843990802764893,
+      "sam2_proposal_ious": [
+        0.983797013759613,
+        0.9606053233146667,
+        0.9843990802764893
+      ],
+      "selected_detection": {
+        "box_xyxy": [
+          0.134765625,
+          263.9966125488281,
+          762.2989501953125,
+          1023.8284912109375
+        ],
+        "label": "a dog",
+        "score": 0.690424382686615
+      },
+      "semantic_instance_asset": {
+        "asset_id": "p6-remove-dog-semantic-instance",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-remove-dog/semantic_instance_preedit.png",
+        "sha256": "sha256:6512d1b785ba65ecec3d2a4e4b9da8a9fd708578010f9a750f0fb85d39f2b318",
+        "width": 1024
+      },
+      "semantic_instance_metrics": {
+        "area_fraction": 0.3394041061401367,
+        "bbox_xyxy": [
+          0,
+          275,
+          756,
+          1024
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.1923828125,
+        "largest_component_pixels": 355891,
+        "pixel_count": 355891
+      },
+      "semantic_overlay_ref": "assets/p6_inputs/p6-remove-dog/semantic_instance_overlay.png",
+      "source_asset": {
+        "asset_id": "p6-remove-dog-source",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-remove-dog/source_1024.png",
+        "sha256": "sha256:7069f85aff516cac44e5c14bc4bd9435a8ff66799f2c90b439e432eca88b60b0",
+        "width": 1024
+      },
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/fivek/images/f26b15005c64b577f5b31c06586b6352.jpg",
+      "split": "train",
+      "target_description": "the foreground dog"
+    },
+    {
+      "M_causal_asset": {
+        "asset_id": "p6-replace-car-M-causal",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-replace-car/M_causal_1024.png",
+        "sha256": "sha256:1963ef8e438a2545573d4f28a2b1a379d4ec31669119bf785d301267cda5bffb",
+        "width": 1024
+      },
+      "M_causal_metrics": {
+        "area_fraction": 0.36603546142578125,
+        "bbox_xyxy": [
+          0,
+          226,
+          782,
+          849
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.10791015625,
+        "largest_component_pixels": 383816,
+        "pixel_count": 383816
+      },
+      "M_overlay_ref": "assets/p6_inputs/p6-replace-car/M_causal_overlay.png",
+      "case_id": "p6-replace-car",
+      "causal_dilation_radius_1024": 16,
+      "detections": [
+        {
+          "box_xyxy": [
+            -0.305023193359375,
+            232.10354614257812,
+            904.8355712890625,
+            836.5379638671875
+          ],
+          "label": "the large foreground car",
+          "score": 0.60593581199646
+        }
+      ],
+      "formal_admission": false,
+      "grounding_text": "the large foreground car.",
+      "human_mask_review": "pending",
+      "mask_machine_gate": "pass",
+      "mask_recipe": {
+        "box_threshold": 0.28,
+        "causal_dilation_radius_1024": 16,
+        "grounding_dino_path": "/data0/xzp/.cache/huggingface/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_dino_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_text": "the large foreground car.",
+        "intent_envelope_xyxy_1024": null,
+        "proposal_selector": {
+          "kind": "rank",
+          "value": 1
+        },
+        "sam2_checkpoint": "/data0/xzp/.cache/sam2/sam2.1_hiera_tiny.pt",
+        "sam2_checkpoint_sha256": "sha256:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+        "sam2_config": "configs/sam2.1/sam2.1_hiera_t.yaml",
+        "semantic_instance_retained_separately": true,
+        "text_threshold": 0.22,
+        "workflow": "grounding_dino_tiny_ranked_box_to_sam2_instance_then_operation_dilation_v1"
+      },
+      "operation_family": "entity_replace",
+      "original_source_sha256": "sha256:0f27559fdadba48bb9dd65aa11cee8dea65b489bef4e7af769ba59d69ee6dc98",
+      "prompt": "Replace the large foreground vintage black car with one modern red compact sedan in the same position, scale, perspective, and contact with the road. Preserve the other vehicles, buildings, people, signs, sky, lighting, and camera geometry.",
+      "proposal_selector": {
+        "kind": "rank",
+        "value": 1
+      },
+      "quota_credit": 0,
+      "root_id": "fivek:a0988",
+      "sam2_predicted_iou": 0.956112265586853,
+      "sam2_proposal_ious": [
+        0.9434694647789001,
+        0.9036306738853455,
+        0.956112265586853
+      ],
+      "selected_detection": {
+        "box_xyxy": [
+          -0.305023193359375,
+          232.10354614257812,
+          904.8355712890625,
+          836.5379638671875
+        ],
+        "label": "the large foreground car",
+        "score": 0.60593581199646
+      },
+      "semantic_instance_asset": {
+        "asset_id": "p6-replace-car-semantic-instance",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-replace-car/semantic_instance_preedit.png",
+        "sha256": "sha256:ee8bb775bb96adb0d8ccad45f32c455fccadf7f04007d74a7354ac34e805e072",
+        "width": 1024
+      },
+      "semantic_instance_metrics": {
+        "area_fraction": 0.3299598693847656,
+        "bbox_xyxy": [
+          0,
+          242,
+          766,
+          833
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.091064453125,
+        "largest_component_pixels": 345988,
+        "pixel_count": 345988
+      },
+      "semantic_overlay_ref": "assets/p6_inputs/p6-replace-car/semantic_instance_overlay.png",
+      "source_asset": {
+        "asset_id": "p6-replace-car-source",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-replace-car/source_1024.png",
+        "sha256": "sha256:9de4caa24f90ea64d30f2101239629c78eddf06145c5e1b4c2246322a41250d0",
+        "width": 1024
+      },
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/fivek/images/42bf169e06c51384a3e60f2dcff032fe.jpg",
+      "split": "train",
+      "target_description": "the large foreground vintage car"
+    },
+    {
+      "M_causal_asset": {
+        "asset_id": "p6-add-rowboat-M-causal",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-add-rowboat/M_causal_1024.png",
+        "sha256": "sha256:9cd3a327ba5b72e975b2ebef4b0635e22d97bd221e575c8ca5bd48699b0e32b5",
+        "width": 1024
+      },
+      "M_causal_metrics": {
+        "area_fraction": 0.04611492156982422,
+        "bbox_xyxy": [
+          380,
+          580,
+          651,
+          761
+        ],
+        "connected_components": 1,
+        "edge_touch_fraction": 0.0,
+        "largest_component_pixels": 48355,
+        "pixel_count": 48355
+      },
+      "M_overlay_ref": "assets/p6_inputs/p6-add-rowboat/M_causal_overlay.png",
+      "case_id": "p6-add-rowboat",
+      "detections": [],
+      "formal_admission": false,
+      "grounding_text": null,
+      "human_mask_review": "pending",
+      "intent_envelope_xyxy_1024": [
+        380,
+        580,
+        650,
+        760
+      ],
+      "mask_machine_gate": "pass",
+      "mask_recipe": {
+        "box_threshold": 0.28,
+        "causal_dilation_radius_1024": null,
+        "grounding_dino_path": "/data0/xzp/.cache/huggingface/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_dino_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+        "grounding_text": null,
+        "intent_envelope_xyxy_1024": [
+          380,
+          580,
+          650,
+          760
+        ],
+        "proposal_selector": null,
+        "sam2_checkpoint": "/data0/xzp/.cache/sam2/sam2.1_hiera_tiny.pt",
+        "sam2_checkpoint_sha256": "sha256:7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69",
+        "sam2_config": "configs/sam2.1/sam2.1_hiera_t.yaml",
+        "semantic_instance_retained_separately": true,
+        "text_threshold": 0.22,
+        "workflow": "versioned_empty_water_intent_envelope_v1"
+      },
+      "operation_family": "entity_add",
+      "original_source_sha256": "sha256:bdda0814484997627a96b74409c7f7465569f71bf15a2c7544af9aa60eb2b2a4",
+      "prompt": "Add exactly one small red wooden rowboat floating naturally on the open water inside the supplied mask. Match the water perspective, daylight, reflections, and wave contact. Preserve the skyline, existing distant boats, water outside the mask, and camera geometry.",
+      "proposal_selector": null,
+      "quota_credit": 0,
+      "root_id": "raise:r49b4b512t",
+      "sam2_predicted_iou": null,
+      "sam2_proposal_ious": [],
+      "selected_detection": null,
+      "semantic_instance_asset": {
+        "asset_id": "p6-add-rowboat-semantic-instance",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-add-rowboat/semantic_instance_preedit.png",
+        "sha256": "sha256:118c1bdcc4bdc41fb7b803d339d8aa2d2d9801420d0cac797ef6f5d8cf3c6a9d",
+        "width": 1024
+      },
+      "semantic_instance_metrics": {
+        "area_fraction": 0.0,
+        "bbox_xyxy": null,
+        "connected_components": 0,
+        "edge_touch_fraction": 0.0,
+        "largest_component_pixels": 0,
+        "pixel_count": 0
+      },
+      "semantic_overlay_ref": "assets/p6_inputs/p6-add-rowboat/semantic_instance_overlay.png",
+      "source_asset": {
+        "asset_id": "p6-add-rowboat-source",
+        "height": 1024,
+        "media_type": "image/png",
+        "path": "assets/p6_inputs/p6-add-rowboat/source_1024.png",
+        "sha256": "sha256:b0a50d6d7afeafad7825ed9e36e349db9aa0cee818d985414a6ddcc38d74a830",
+        "width": 1024
+      },
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/raise/images/2e1c06084d81f556496f646d88516875.jpg",
+      "split": "train",
+      "target_description": "one small red rowboat on open water"
+    }
+  ],
+  "created_at": "2026-07-27T13:22:46Z",
+  "formal_admission": false,
+  "input_config_sha256": "sha256:eb0c62a8004dfbd84edccce15e8bcdb816049de8ac68e8ff55d85837c020323f",
+  "pilot_outputs_promoted": false,
+  "quota_credit": 0,
+  "run_id": "fhv2-p6-flux1-fill-smoke-v1-20260727-run05",
+  "runtime": {
+    "device": "cuda:0",
+    "host": "ss420h.cs.cityu.edu.hk",
+    "model_load_seconds": 5.278136348351836,
+    "opencv": "4.13.0",
+    "python": "3.10.20",
+    "torch": "2.5.1+cu121"
+  },
+  "schema_version": "fhv2_p6_flux1_fill_input_manifest_v1"
+}

@@ -1,0 +1,630 @@
+{
+  "schema_version": "formation_history_dense_label_contract_v2",
+  "policy_id": "fa_qwen_dense_v2",
+  "supersedes": "fa_qwen_dense_v1",
+  "date": "2026-07-26",
+  "status": "proposed_for_freeze",
+  "container_schema": "formation_sample_v2",
+  "canvas": {
+    "annotation_and_derivation": "1024x1024 production",
+    "label_and_model_target": "896x896 canonical",
+    "transform_ref": "fh_geometry_encoding_v1"
+  },
+  "why_a_new_policy_version": {
+    "required_by": "fa_qwen_dense_v1 section 'Policy Change Triggers'",
+    "triggers_hit": [
+      "boundary radius or coordinate space: B construction is unified and the full-transition-band clause is removed",
+      "the C label for weak/global regeneration: C becomes tile-observation-masked rather than an unconditional global constant",
+      "alpha-boundary handling: the boundary and the uncertainty band are separated into distinct assets"
+    ],
+    "internal_inconsistency_being_fixed": {
+      "location": "archive/contracts/fa_qwen_dense_v1/formation_history_dense_label_policy_v1.md",
+      "line_106": "B still includes the full transition band",
+      "line_140": "B = Dilate(M, 3) - Erode(M, 3)",
+      "problem": "These two clauses disagree. Under line 106 the width of B tracks the feather radius, which varies by class: Part 2/7/8/9 composites carry alpha feather bands of arbitrary width while Part 5/6 generative classes carry exactly 3px. B is both a supervised dense output and a class cue, so a per-class B width is a label-definition leak in the sense of FA spec section 23.3.",
+      "resolution": "line 140 wins unconditionally; the real transition width moves to a separate transition_band asset"
+    }
+  },
+  "rule_b_unified": {
+    "id": "single_boundary_construction_rule_all_classes",
+    "formula": "B = Dilate(M_hard, r) - Erode(M_hard, r)",
+    "radius_r": 1,
+    "resulting_width_px": 3,
+    "coordinate_space": "canonical_896",
+    "applied_after": "the geometry transform, per fa_qwen_dense_v1 boundary policy",
+    "M_hard_definition_by_class_group": {
+      "local_edit_classes": "the accepted causal edit support (Part 6) or the accepted semantic support S (Part 5)",
+      "composition_classes": "the union of boundaries between unequal nonzero source_region_id values after z-order resolution and alpha thresholding at 0.5"
+    },
+    "removed_clause": "B still includes the full transition band",
+    "replacement": {
+      "asset": "transition_band",
+      "storage": "provenance_maps, alongside uncertain_region",
+      "definition": "the actual soft-alpha or feather support, whatever its width",
+      "training_use": "never a target for the B head; contributes to the B and C/G observation masks",
+      "reason": "keeps the physically real mixed region available for analysis and loss masking without letting its class-dependent width become the supervised boundary"
+    },
+    "balancing_requirement": {
+      "statement": "Feather-radius strata must be balanced across Part 2, 7, 8 and 9. Even with B unified, an unbalanced feather distribution leaves a residual cue in transition_band and in the RGB itself.",
+      "binding": "Part 2 P2-C2 largest-remainder blend-strata freeze must produce a feather distribution comparable to Part 7/8/9 rather than being frozen independently per part."
+    },
+    "design_note": {
+      "observation": "B carries no information not already derivable from S or the source partition. Its value as a separate supervised head is boundary sharpening.",
+      "implication": "Because its benefit is small, a class-dependent construction rule costs more in leakage than the head earns. This is the argument for unification rather than for per-class fidelity.",
+      "recommendation": "Record in the decision log that B is retained as an auxiliary head with a low loss weight (lambda_B = 0.25 per FA spec section 15.3) and that any future per-class B refinement requires re-auditing label leakage."
+    }
+  },
+  "truth_table": {
+    "notation": {
+      "value": "the constant or region-wise value of the map",
+      "status": "observed | undefined | unknown | not_applicable, per formation_sample_v1 mapEntry",
+      "u": "undefined, loss-masked, never materialized as an all-zero target",
+      "policy": "process-policy derived rather than causally measured; see c_label_mode"
+    },
+    "classes": [
+      {
+        "part": 1,
+        "history_label": "real",
+        "S": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed",
+          "basis": "no tracked source-relative intervention exists and none was performed",
+          "s_evidence_mode": "verified_none",
+          "s_evidence_mode_basis": "No tracked source-relative intervention exists and none was performed; the zero is a verified fact about the recipe, not an assumption."
+        },
+        "G": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed"
+        },
+        "C": {
+          "value": 1,
+          "scope": "full_image",
+          "status": "observed",
+          "c_label_mode": "causal"
+        },
+        "B": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed"
+        },
+        "notes": "The only class where all four maps are unambiguous causal constants.",
+        "transition_band": {
+          "allowed_status": [
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "No local edit and no source partition exists, so there is no transition to describe."
+        }
+      },
+      {
+        "part": 2,
+        "history_label": "real_splice",
+        "S": {
+          "value": 1,
+          "scope": "donor_semantic_support",
+          "status": "observed",
+          "basis": "semantics at the donor support changed relative to the tracked receiver source",
+          "resolves_open_question": "P2 S was previously unstated in the pre-production plan dense-pattern column",
+          "s_evidence_mode": "deterministic_construction",
+          "s_evidence_mode_basis": "S support is the donor instance partition, produced by the compositing recipe rather than annotated."
+        },
+        "G": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed"
+        },
+        "C": {
+          "value": 1,
+          "scope": "all_source_owned_pixels",
+          "status": "observed",
+          "c_label_mode": "causal",
+          "observation_mask": "0 on transition_band"
+        },
+        "B": {
+          "value": 1,
+          "scope": "3px_band_from_source_instance_partition",
+          "status": "observed"
+        },
+        "notes": "C alone cannot separate Part 1 from Part 2; both are C=1 everywhere. In the FA-Qwen-LR MVP, which does not predict A or R, the separation must come from S and B. This is the single most important consequence of deferring A/R to model v2.",
+        "transition_band": {
+          "allowed_status": [
+            "observed",
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "observed when the splice used feathering or alpha blending, not_applicable when the recipe specifies a hard-edge paste. The recipe is known at construction time, so unknown is a recording failure."
+        }
+      },
+      {
+        "part": 3,
+        "history_label": "text_to_image",
+        "S": {
+          "value": "u",
+          "scope": "full_image",
+          "status": "undefined",
+          "reason": "no tracked source image exists, so source-relative semantic intervention is undefined",
+          "m_S": 0,
+          "spec_ref": "FA spec section 14.4 and 23.7",
+          "s_evidence_mode": "undefined",
+          "s_evidence_mode_basis": "No tracked source image exists, so source-relative semantic intervention is undefined. Must accompany S.status=undefined and m_S=0."
+        },
+        "G": {
+          "value": 1,
+          "scope": "full_image",
+          "status": "observed"
+        },
+        "C": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed",
+          "c_label_mode": "causal"
+        },
+        "B": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed"
+        },
+        "notes": "The one class where an all-zero S target would be an outright labeling error.",
+        "transition_band": {
+          "allowed_status": [
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "Source-free generation has no composited boundary."
+        }
+      },
+      {
+        "part": 4,
+        "history_label": "i2i_global",
+        "S": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed",
+          "s_evidence_mode": "verified_none",
+          "basis": "assigned only after 100 percent paired-source content-preservation QA",
+          "value_note": "This is the project's most valuable dense S negative: a genuinely verified zero rather than an assumed zero. FA spec section 21.3 permits undefined here; recording it as verified_none is strictly stronger and should be preserved.",
+          "s_evidence_mode_basis": "Assigned only after 100 percent paired-source content-preservation QA. This is a verified zero, not an assumed zero, and analysis must be able to tell the difference."
+        },
+        "G": {
+          "value": 1,
+          "scope": "full_image",
+          "status": "observed",
+          "gate": "g_resampling_gate_v1",
+          "observation_mask": "0 on tiles that fail the resampling evidence threshold"
+        },
+        "C": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed",
+          "c_label_mode": "process_policy",
+          "observation_mask": "0 on tiles where camera noise structure survives per g_resampling_gate_v1"
+        },
+        "B": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed"
+        },
+        "notes": "C=0 here is a policy label, not a measurement. FA spec section 23.5 names this as a known risk. The tile gate converts it from a global assumption into a per-tile observation state.",
+        "transition_band": {
+          "allowed_status": [
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "Global regeneration has no local boundary; B is zero everywhere."
+        }
+      },
+      {
+        "part": 5,
+        "history_label": "i2i_global_local_semantic",
+        "S": {
+          "value": 1,
+          "scope": "human_verified_semantic_support",
+          "status": "observed",
+          "s_evidence_mode": "human_annotated_adjudicated",
+          "basis": "Part 5 annotation v2 workflow: 1024-canvas operation gate, primary annotation, 100 percent second review, borderline plus random 10 percent blind mask, adjudication",
+          "not": "RGB difference support",
+          "s_evidence_mode_basis": "Semantic support is human-drawn and adjudicated; it cannot be derived from the process graph."
+        },
+        "G": {
+          "value": 1,
+          "scope": "full_image",
+          "status": "observed",
+          "gate": "g_resampling_gate_v1",
+          "observation_mask": "same tile rule as Part 4"
+        },
+        "C": {
+          "value": 0,
+          "scope": "full_image",
+          "status": "observed",
+          "c_label_mode": "process_policy",
+          "observation_mask": "same tile rule as Part 4"
+        },
+        "B": {
+          "value": 1,
+          "scope": "3px_band_from_accepted_S",
+          "status": "observed",
+          "authoring": "automatic only; annotators must not draw B"
+        },
+        "notes": "Carries the central S-versus-G disentanglement claim together with Part 6.",
+        "transition_band": {
+          "allowed_status": [
+            "observed",
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "observed when the editor emits a soft alpha for the semantic ROI, not_applicable when the ROI is a hard binary region."
+        }
+      },
+      {
+        "part": 6,
+        "history_label": "inpaint_pixel_local",
+        "S": {
+          "value": {
+            "mask_interior": 1,
+            "mask_exterior": 0
+          },
+          "status": "observed",
+          "s_evidence_mode": "human_annotated_adjudicated",
+          "basis": "interior verified by the same Part 5 annotation workflow; exterior is 0 by pixel-identity construction",
+          "resolves_open_question": "exterior S was unstated in the pre-production plan dense-pattern column",
+          "s_evidence_mode_basis": "The causal edit mask is authored and reviewed before the edit is run."
+        },
+        "G": {
+          "value": {
+            "mask_interior": 1,
+            "mask_exterior": 0
+          },
+          "status": "observed",
+          "propagation_ref": "fa_qwen_dense_v1 local AI edit rule: G_out = M OR (G_in AND NOT M)"
+        },
+        "C": {
+          "value": {
+            "mask_interior": 0,
+            "mask_exterior": 1
+          },
+          "status": "observed",
+          "c_label_mode": "causal",
+          "resolves_open_question": "interior C was unstated in the pre-production plan dense-pattern column; 0 is consistent with the Part 4/5 policy and with C_out = C_in AND NOT M"
+        },
+        "B": {
+          "value": 1,
+          "scope": "3px_band_from_causal_mask",
+          "status": "observed"
+        },
+        "notes": "The only class carrying a hard exterior pixel-identity gate: outside_mask_pixel_identity_pre_postprocess, checked on the production canvas before any transform.",
+        "transition_band": {
+          "allowed_status": [
+            "observed",
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "observed when the inpainting family feathers the mask edge, not_applicable for a hard-masked family. Which of the two applies is a property of the admitted family and must be recorded per family."
+        }
+      },
+      {
+        "part": 7,
+        "history_label": "real_background_ai_insert",
+        "S": {
+          "value": 1,
+          "scope": "inserted_semantic_support",
+          "status": "observed",
+          "s_evidence_mode": "deterministic_construction",
+          "s_evidence_mode_basis": "S support is the inserted foreground partition, known exactly from the compositing recipe."
+        },
+        "G": {
+          "value": {
+            "foreground": 1,
+            "background": 0
+          },
+          "status": "observed",
+          "propagation_note": "G propagates through deterministic compositing; the composite operation itself does not set the background to 1"
+        },
+        "C": {
+          "value": {
+            "background": 1,
+            "foreground": 0
+          },
+          "status": "observed",
+          "c_label_mode": "causal",
+          "observation_mask": "0 on transition_band"
+        },
+        "B": {
+          "value": 1,
+          "scope": "3px_band_at_fg_bg_partition",
+          "status": "observed"
+        },
+        "notes": null,
+        "transition_band": {
+          "allowed_status": [
+            "observed",
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "observed when the insert was alpha-composited, not_applicable for a hard-edge paste."
+        }
+      },
+      {
+        "part": 8,
+        "history_label": "ai_background_real_insert",
+        "S": {
+          "value": 1,
+          "scope": "inserted_semantic_support",
+          "status": "observed",
+          "s_evidence_mode": "deterministic_construction",
+          "s_evidence_mode_basis": "S support is the inserted real foreground partition, known exactly from the compositing recipe."
+        },
+        "G": {
+          "value": {
+            "background": 1,
+            "foreground": 0
+          },
+          "status": "observed"
+        },
+        "C": {
+          "value": {
+            "foreground": 1,
+            "background": 0
+          },
+          "status": "observed",
+          "c_label_mode": "causal",
+          "observation_mask": "0 on transition_band",
+          "caveat": "FA spec section 3.3 notes compositing and postprocess can degrade camera evidence in the inserted real region; if the foreground undergoes strong geometric resampling during composition, set the foreground C observation mask to 0 rather than asserting 1"
+        },
+        "B": {
+          "value": 1,
+          "scope": "3px_band_at_fg_bg_partition",
+          "status": "observed"
+        },
+        "notes": null,
+        "transition_band": {
+          "allowed_status": [
+            "observed",
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "observed when the insert was alpha-composited, not_applicable for a hard-edge paste."
+        }
+      },
+      {
+        "part": 9,
+        "history_label": "multi_source_composite",
+        "S": {
+          "value": 1,
+          "scope": "inserted_or_replaced_semantic_supports",
+          "status": "observed",
+          "s_evidence_mode": "deterministic_construction",
+          "s_evidence_mode_basis": "S support is the union of inserted or replaced source partitions, known exactly from the compositing recipe."
+        },
+        "G": {
+          "value": "per_visible_source_type",
+          "status": "observed",
+          "basis": "derived from the visible source type after z-order resolution, never guessed from whether an ancestor was ever a camera"
+        },
+        "C": {
+          "value": "per_visible_source_type",
+          "status": "observed",
+          "c_label_mode": "causal",
+          "observation_mask": "0 on all mixed and uncertain boundaries"
+        },
+        "B": {
+          "value": 1,
+          "scope": "3px_band_between_adjacent_unequal_source_instance_ids",
+          "status": "observed"
+        },
+        "notes": "Also the only class producing rich A and R labels. Those are forward-compatibility assets for model v2; the FA-Qwen-LR MVP consumes none of them.",
+        "transition_band": {
+          "allowed_status": [
+            "observed",
+            "not_applicable"
+          ],
+          "forbidden_status": [
+            "unknown"
+          ],
+          "note": "observed when any adjacent source pair was blended, not_applicable when all partitions meet at hard edges."
+        }
+      }
+    ]
+  },
+  "new_required_fields": [
+    {
+      "field": "c_label_mode",
+      "location": "dense_labels.model_targets.C",
+      "type": "enum",
+      "values": [
+        "causal",
+        "process_policy"
+      ],
+      "purpose": "FA spec section 14.2 requires C results to be reported separately from masks with a more direct causal meaning. Without this field that separation cannot be computed at evaluation time.",
+      "assignment": {
+        "causal": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9
+        ],
+        "process_policy": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "field": "s_evidence_mode",
+      "location": "dense_labels.model_targets.S",
+      "type": "enum",
+      "values": [
+        "verified_none",
+        "human_annotated_adjudicated",
+        "deterministic_construction",
+        "undefined"
+      ],
+      "purpose": "Distinguishes a QA-verified S=0 (Part 4) from a constructed S=0 and from a human-annotated positive support. Needed to avoid treating Part 4's verified negative as an assumed negative during analysis."
+    },
+    {
+      "field": "transition_band",
+      "location": "dense_labels.provenance_maps",
+      "type": "mapEntry",
+      "purpose": "Holds the real soft-alpha or feather support after B is unified to a fixed 3px morphological band."
+    },
+    {
+      "field": "tile_resampling_stats_asset_id",
+      "location": "dense_labels.mask_assets reference from qa.structural_checks",
+      "purpose": "Per-tile output of g_resampling_gate_v1, used as the observation basis for G and C on Part 4 and Part 5."
+    }
+  ],
+  "g_resampling_gate_v1": {
+    "id": "g_resampling_gate_v1",
+    "problem": "Part 4 currently evidences G=1 everywhere with runner traces, source-conditioning path, latent execution and an independent output hash. None of those falsify the case where 99 percent of pixels are copied back: an independent hash holds even then. FLUX Kontext and Qwen-Image-Edit are explicitly optimized to preserve unedited regions, so latent blending or local copy-back is a live possibility. If it occurs, G=1 is simply a wrong label, and it corrupts the S-versus-G disentanglement evaluation that carries the paper's central claim.",
+    "applies_to": [
+      "part4",
+      "part5",
+      "any editor claiming full-canvas resampling",
+      "the holdout-only editor before its outputs are used as evaluation data"
+    ],
+    "evaluation_surface": {
+      "canvas": "1024x1024 production, pre-encoding",
+      "tile_grid": "32x32 tiles",
+      "tile_size_px": 32,
+      "alignment_note": "32x32 on the 1024 canvas maps to the 28x28 pixel footprint of one merged Qwen visual token on the 896 canvas, so tile decisions align with the model's token grid"
+    },
+    "per_tile_measurements": [
+      {
+        "id": "bit_exact",
+        "definition": "tile is byte-identical to the geometrically corresponding source tile",
+        "hard_rule": "any bit-exact tile is an immediate reject as copy-back"
+      },
+      {
+        "id": "srm_residual_distance",
+        "definition": "distance between SRM-filtered residual statistics of the output tile and the source tile",
+        "rule": "tiles below the calibrated noise floor indicate no resampling occurred"
+      },
+      {
+        "id": "tile_psnr",
+        "definition": "PSNR between output tile and corresponding source tile",
+        "provisional_upper_bound_db": 42,
+        "rule": "above the bound the tile is treated as not resampled"
+      }
+    ],
+    "global_measurements": [
+      {
+        "id": "ssim_window",
+        "provisional_range": [
+          0.55,
+          0.985
+        ],
+        "rule": "above the upper bound suggests passthrough; below the lower bound suggests content preservation failed, which is a separate Part 4 rejection reason"
+      }
+    ],
+    "calibration": {
+      "principle": "Do not invent thresholds. Derive them from controls that pass through the identical pipeline.",
+      "negative_control": {
+        "data": "the same real image re-encoded through the full canonical pipeline with no model call",
+        "expectation": "100 percent of tiles classified not-resampled"
+      },
+      "positive_control_primary": {
+        "data": "Part 6 accepted samples, using mask-interior tiles as known G=1 and mask-exterior tiles as known G=0 within one image",
+        "expectation": "clean separation",
+        "why_strongest": "both classes come from the same image, same camera, same pipeline, same encode, so the only difference is whether a generator touched the tile"
+      },
+      "positive_control_secondary": {
+        "data": "Part 3 text_to_image",
+        "expectation": "100 percent of tiles classified resampled"
+      },
+      "working_point_selection": "the 48 Part 4 qualification cells on the 16 quota-zero anchors",
+      "status": "thresholds above are provisional and must be replaced by calibrated values before any quota-bearing batch"
+    },
+    "acceptance_rules": [
+      {
+        "condition": "any bit_exact tile",
+        "action": "reject as copy-back"
+      },
+      {
+        "condition": "fraction of not-resampled tiles is 0",
+        "action": "accept G=1 everywhere with a fully observed G mask"
+      },
+      {
+        "condition": "fraction of not-resampled tiles is greater than 0 and at most 1 percent",
+        "action": "accept, set the G observation mask to 0 on those tiles, and set the C observation mask to 0 on the same tiles"
+      },
+      {
+        "condition": "fraction exceeds 1 percent and the not-resampled tiles are spatially contiguous",
+        "action": "reject from i2i_global; the sample is semantically closer to a local edit and must be reclassified under taxonomy precedence or discarded, never left in i2i_global"
+      },
+      {
+        "condition": "fraction exceeds 1 percent and the not-resampled tiles are dispersed",
+        "action": "reject and open an editor admission finding; a dispersed pattern suggests latent blending, which invalidates the editor's full-canvas resampling claim"
+      }
+    ],
+    "side_benefit": "The same per-tile statistic answers the FA spec section 23.5 concern about C. Instead of asserting C=0 across the full canvas for Part 4 and Part 5 as an unfalsifiable process policy, tiles retaining camera noise structure receive C observation mask 0. C becomes an evidence-backed per-pixel observation state rather than a global stipulation."
+  },
+  "validation_requirements": [
+    {
+      "id": "truth_table_assertion",
+      "where": "dataset loader startup and validate_formation_sample.py",
+      "rule": "For every record, assert the four map statuses and region-wise values match this contract's entry for its history_label. A mismatch is a hard error, not a warning."
+    },
+    {
+      "id": "regeneration_diff",
+      "where": "a new validator pass",
+      "rule": "Regenerate all four maps from the recorded process graph and diff against the stored mask assets. Any nonzero diff is a hard error. This is what makes the contract executable rather than documentary."
+    },
+    {
+      "id": "no_undefined_as_negative",
+      "rule": "Assert that no map with status undefined, unknown or not_applicable has a materialized all-zero target reachable by the loss path. Specifically assert m_S = 0 for every text_to_image record."
+    },
+    {
+      "id": "b_derivability",
+      "rule": "Assert B equals Dilate(M_hard, 1) - Erode(M_hard, 1) recomputed from the stored partition, for all nine classes, with no per-class exception."
+    },
+    {
+      "id": "c_mode_reporting",
+      "rule": "Assert every C entry carries c_label_mode, and that evaluation reports C metrics split by that field."
+    },
+    {
+      "id": "transition_band_status",
+      "where": "validate_formation_sample.py",
+      "rule": "Assert transition_band.status is in the per-class allowed_status set for every detector-ready record. status=unknown is a hard error there: B no longer carries the real transition support, so an unrecorded band means the information is lost rather than deferred."
+    },
+    {
+      "id": "s_evidence_mode_assertion",
+      "where": "validate_formation_sample.py",
+      "rule": "Assert s_evidence_mode equals this table's value for the record's history_label, for all nine classes. Checking only Part 4 leaves the annotated classes free to claim a deterministic construction they did not perform."
+    }
+  ],
+  "model_side_consumption": {
+    "targets_used_by_fa_qwen_lr_mvp": [
+      "H",
+      "S",
+      "G",
+      "C",
+      "B"
+    ],
+    "targets_produced_but_deferred_to_model_v2": [
+      "A_i source instance assignment",
+      "T_k source instance type",
+      "R_ij pairwise source consistency"
+    ],
+    "known_tension": "The computational method argues R_ij is necessary precisely because C and G cannot separate real from real_splice. The FA-Qwen-LR MVP predicts neither A nor R, so that separation rests entirely on S and B in v1. This is a documented scope limitation, not a defect: Part 2 and Part 9 still produce A and R labels for forward compatibility. It does mean the real-versus-real_splice confusion cell deserves specific attention in the v1 confusion matrix."
+  }
+}

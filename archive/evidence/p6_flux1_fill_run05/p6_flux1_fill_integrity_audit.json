@@ -1,0 +1,183 @@
+{
+  "audited_at": "2026-07-27T13:51:03Z",
+  "errors": [],
+  "formal_admission": false,
+  "json_files_parsed": 34,
+  "ledger_rows": 8,
+  "model_attempt_rows": 4,
+  "operations": [
+    "attribute_modify",
+    "entity_add",
+    "entity_remove",
+    "entity_replace"
+  ],
+  "production_admission_granted": false,
+  "quota_credit": 0,
+  "records": [
+    {
+      "errors": [],
+      "record_ref": "records/p6-attribute-rose-flux1-fill-a1.json"
+    },
+    {
+      "errors": [],
+      "record_ref": "records/p6-remove-dog-flux1-fill-a1.json"
+    },
+    {
+      "errors": [],
+      "record_ref": "records/p6-replace-car-flux1-fill-a1.json"
+    },
+    {
+      "errors": [],
+      "record_ref": "records/p6-add-rowboat-flux1-fill-a1.json"
+    }
+  ],
+  "run_id": "fhv2-p6-flux1-fill-smoke-v1-20260727-run05",
+  "schema_version": "fhv2_p6_flux1_fill_integrity_audit_v1",
+  "snapshot_files": [
+    {
+      "path": "CONTROL/QUALIFICATION_ONLY_DO_NOT_PROMOTE.json",
+      "sha256": "sha256:5b4a522cba2ba1a485ee2a17482a45c7e7b834510c0b00a045a392592285f4bb"
+    },
+    {
+      "path": "CONTROL/contracts/fhv2_matched_semantic_plan_smoke_v1.json",
+      "sha256": "sha256:2b7e6ec552df066bc2d7281c9b093cd01eedb50ed6bd2e8ac3467264124d5c7e"
+    },
+    {
+      "path": "CONTROL/contracts/formation_qualification_v1.schema.json",
+      "sha256": "sha256:61692dc8bfcc85f85cad5cf811de37858062acb2948a7103f6f4f1a3e33a370a"
+    },
+    {
+      "path": "CONTROL/contracts/p6_flux1_fill_smoke_inputs_v1.json",
+      "sha256": "sha256:eb0c62a8004dfbd84edccce15e8bcdb816049de8ac68e8ff55d85837c020323f"
+    },
+    {
+      "path": "CONTROL/overlay/README_zh.md",
+      "sha256": "sha256:922306725451b6ab41fd8dc2f6d9f021844b9f309ea9d2d2ce6ea89234c522b7"
+    },
+    {
+      "path": "CONTROL/overlay/decision_register_v1.json",
+      "sha256": "sha256:6f3a858bf678bf6553ffe27452c84b1fcc0e3d31ca98900a4029b5a9249d5063"
+    },
+    {
+      "path": "CONTROL/overlay/execution_plan_zh.md",
+      "sha256": "sha256:bfdd11d28804d6dc57146c9fd944ac4547f2172e6f4d17b392dab4bcaf17e9b0"
+    },
+    {
+      "path": "CONTROL/overlay/part_overlays_p2_p9_zh.md",
+      "sha256": "sha256:86266ef8dc0a66ecdc910dce8fac6e16670231f0014406be2aa96aa5ff2794fa"
+    },
+    {
+      "path": "CONTROL/overlay/post_pilot_freeze_contract_v1.json",
+      "sha256": "sha256:b863a5ccc32feb4a67db3a98a0f4b60a06f5d25aebac2c8cbfa28da551eb7fd3"
+    },
+    {
+      "path": "CONTROL/overlay/validate_freeze_package.py",
+      "sha256": "sha256:abcde37b3853bc4b6016dae17d6e4a48f71b9ca66969aadbce5b79a111d234b9"
+    },
+    {
+      "path": "tools/README.md",
+      "sha256": "sha256:d511f3ce0151af7a1a25f254b591a083bac5933504632fea6da17a581f3b317d"
+    },
+    {
+      "path": "tools/audit_p6_flux_fill_smoke.py",
+      "sha256": "sha256:129f90290c29a57324fab851b9a62f810b7b6bd2dad662d160a7f224d0ab7b7c"
+    },
+    {
+      "path": "tools/audit_run.py",
+      "sha256": "sha256:6be6c18673d1f2ad818177e23eaabb39da026c4afc0f913ed82dba6eec37fa11"
+    },
+    {
+      "path": "tools/build_phase_ab_smoke.py",
+      "sha256": "sha256:baa196814022f45f7522aaa3e3a16d2e7959e303fdc88e12e634e1b911eb6fa9"
+    },
+    {
+      "path": "tools/init_run.py",
+      "sha256": "sha256:ed120b42392b3b37e4f15b57b6fa9f7ca7471d76d2bdb29c29c0616eef934c37"
+    },
+    {
+      "path": "tools/prepare_p6_flux_fill_inputs.py",
+      "sha256": "sha256:139b0af19f599d504ac6f60c5f118a7a6962daa1d818baa8e36588313a912fb2"
+    },
+    {
+      "path": "tools/run_flux_fill_preflight.py",
+      "sha256": "sha256:0d1b1d5622b2a00d99c9f7dcc0d5345d333d705a8eed623e7047e7b6e712f25e"
+    },
+    {
+      "path": "tools/run_p6_flux_fill_smoke.py",
+      "sha256": "sha256:af84d33c92d12f496a3e90a26a2a8473383146b77b0847b354eb4749a7473bc8"
+    },
+    {
+      "path": "tools/semantic_alignment/__init__.py",
+      "sha256": "sha256:772a002ba75870267279df72aa9c0602b36480d6b8dea02a6c1702e0213a39fd"
+    },
+    {
+      "path": "tools/semantic_alignment/__main__.py",
+      "sha256": "sha256:a5bd9bbfb2f0eaaf81594b9ef2fe98196f0e5d0119f55fdc4a60bd1bbd05b631"
+    },
+    {
+      "path": "tools/semantic_alignment/alignment.py",
+      "sha256": "sha256:4aeb5cbf09bf51c4489345cf6f06732dfb2491a658bdd66f62a36e73c279270e"
+    },
+    {
+      "path": "tools/semantic_alignment/captioning.py",
+      "sha256": "sha256:4e059f714c1cdcdbfc283d562bcd248ffbfae46680e59feb50ccccef796494ec"
+    },
+    {
+      "path": "tools/semantic_alignment/cli.py",
+      "sha256": "sha256:968239ed163170b791ab10ce311eb3591c4b6bd252de4b7ae8931955d1d24c87"
+    },
+    {
+      "path": "tools/semantic_alignment/detector_ready.py",
+      "sha256": "sha256:476eb23bc6823f83b8d1357e2e59719559705e543b8b4cc4006f2e68da50f6aa"
+    },
+    {
+      "path": "tools/semantic_alignment/embeddings.py",
+      "sha256": "sha256:a3781b8bd55188f1bc4ef4d772a1cc4ad0340491638835ff356a2b0c0919beca"
+    },
+    {
+      "path": "tools/semantic_alignment/generation_readiness.py",
+      "sha256": "sha256:d646d037346edbf7be5ffe3cf24f4e069e6cbaa4c33ca93b4b7f1d105de9f399"
+    },
+    {
+      "path": "tools/semantic_alignment/group_prototypes.py",
+      "sha256": "sha256:002db15f6f7807de2cb39f4a561ad5275168f45e2bb765060d8bcec446d3b696"
+    },
+    {
+      "path": "tools/semantic_alignment/io.py",
+      "sha256": "sha256:17cb0be281c466667c81985d59129944eafd0af630937701b8cb78b23386d57a"
+    },
+    {
+      "path": "tools/semantic_alignment/manifests.py",
+      "sha256": "sha256:aecfdfea7fe83474e2eb3a15c92d24c73f06bffbf1f37c47a1aade7fa3071be5"
+    },
+    {
+      "path": "tools/semantic_alignment/multisource_lineage.py",
+      "sha256": "sha256:32a94e3f732f7bd13336bdfa2342adba7358208403103b627a032e2a7c8f82fb"
+    },
+    {
+      "path": "tools/semantic_alignment/prompt_quotas.py",
+      "sha256": "sha256:06d6c978bc82b86dfe1535186bcf99ddb2c39b11948fd63ac2ed708f2aad31c3"
+    },
+    {
+      "path": "tools/semantic_alignment/qualification.py",
+      "sha256": "sha256:93032b529bb6f2c5d07296f84611ed83d34d8a7950b787f3e95dbd25fbc25649"
+    },
+    {
+      "path": "tools/semantic_alignment/regeneration.py",
+      "sha256": "sha256:c18105280a6bfcfc619eee7ec221b6f6678b7e50c0a43583d6b3fa158af23e25"
+    },
+    {
+      "path": "tools/semantic_alignment/semantic_plan.py",
+      "sha256": "sha256:72092b898f3229d14f9e78035ec1d9563cae5bfce1ba560d525e8a3a641ce585"
+    },
+    {
+      "path": "tools/semantic_alignment/semantic_review.py",
+      "sha256": "sha256:b938e0a3e8a3545fc178381cb702f796b19518e3910a60fe8e09eaa00454aa06"
+    },
+    {
+      "path": "tools/semantic_alignment/visual_quality_gate.py",
+      "sha256": "sha256:3cf2bacd43b04200ca32668322037d7d60296bba2b3b71842cb370ee50f145eb"
+    }
+  ],
+  "status": "pass"
+}

@@ -1,0 +1,209 @@
+{
+  "user_ref:title:INP-X: Less Artifacts, More Evidence -- A Large-scale Dataset for Localized AI-Generated Image Detection": {
+    "file": "fulltext/user_ref_title_INP-X__Less_Artifacts__More_Evidence_--_A_Large-scale_Dataset_for_Localized_AI-Generated_Image_Detection.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "failed",
+    "intro_chars": 0,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "user_ref:title:https://openaccess.thecvf.com/content/CVPR2023/html/Zheng_EXIF_As_Language_Learning_Cross-Modal_Associations_Between_Images_and_Camera_Metadata_CVPR_2023_paper.html": {
+    "file": "fulltext/user_ref_title_https___openaccess.thecvf.com_content_CVPR2023_html_Zheng_EXIF_As_Language_Learning_Cross-Modal_Associations_Between_Images_and_Camera_Metadata_CVPR_2023_paper.html.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "failed",
+    "intro_chars": 0,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "user_ref:title:DiffusionPrint: Learning Generative Fingerprints for Diffusion-Based Inpainting Localization": {
+    "file": "fulltext/user_ref_title_DiffusionPrint__Learning_Generative_Fingerprints_for_Diffusion-Based_Inpainting_Localization.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "failed",
+    "intro_chars": 0,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "user_ref:title:https://openaccess.thecvf.com/content/CVPR2026W/AIMS/papers/Giakoumoglou_DiffusionPrint_Learning_Generative_Fingerprints_for_Diffusion-Based_Inpainting_Localization_CVPRW_2026_paper.pdf": {
+    "file": "fulltext/user_ref_title_https___openaccess.thecvf.com_content_CVPR2026W_AIMS_papers_Giakoumoglou_DiffusionPrint_Learning_Generative_Fingerprints_for_Diffusion-Based_Inpainting_Localization_CVPRW_2026_paper.pdf.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "failed",
+    "intro_chars": 0,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "user_ref:title:EXIF As Language: Learning Cross-Modal Associations Between Images and Camera Metadata": {
+    "file": "fulltext/user_ref_title_EXIF_As_Language__Learning_Cross-Modal_Associations_Between_Images_and_Camera_Metadata.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "failed",
+    "intro_chars": 0,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "user_ref:title:LocateEdit-Bench: Evaluating Localized AI Image Editing Detection and Localization": {
+    "file": "fulltext/user_ref_title_LocateEdit-Bench__Evaluating_Localized_AI_Image_Editing_Detection_and_Localization.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "failed",
+    "intro_chars": 0,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "user_ref:arxiv_id:2602.05577": {
+    "file": "fulltext/user_ref_arxiv_id_2602.05577.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "html_arxiv",
+    "intro_chars": 4460,
+    "method_chars": 7812,
+    "warning": null
+  },
+  "arxiv:2603.21939v1": {
+    "file": "fulltext/arxiv_2603.21939v1.md",
+    "title": "FeatDistill: A Feature Distillation Enhanced Multi-Expert Ensemble Framework for Robust AI-generated Image Detection",
+    "tier": "T3",
+    "source_used": "html_arxiv",
+    "intro_chars": 5784,
+    "method_chars": 4983,
+    "warning": null
+  },
+  "arxiv:2604.03555v1": {
+    "file": "fulltext/arxiv_2604.03555v1.md",
+    "title": "HEDGE: Heterogeneous Ensemble for Detection of AI-GEnerated Images in the Wild",
+    "tier": "T3",
+    "source_used": "html_arxiv",
+    "intro_chars": 3891,
+    "method_chars": 11642,
+    "warning": null
+  },
+  "arxiv:2604.11487v1": {
+    "file": "fulltext/arxiv_2604.11487v1.md",
+    "title": "NTIRE 2026 Challenge on Robust AI-Generated Image Detection in the Wild",
+    "tier": "T3",
+    "source_used": "html_arxiv",
+    "intro_chars": 4636,
+    "method_chars": 5668,
+    "warning": null
+  },
+  "user_ref:arxiv_id:2602.00192": {
+    "file": "fulltext/user_ref_arxiv_id_2602.00192.md",
+    "title": "",
+    "tier": "U",
+    "source_used": "html_arxiv",
+    "intro_chars": 3223,
+    "method_chars": 10738,
+    "warning": null
+  },
+  "arxiv:2605.11061v1": {
+    "file": "fulltext/arxiv_2605.11061v1.md",
+    "title": "HiDream-O1-Image: A Natively Unified Image Generative Foundation Model with Pixel-level Unified Transformer",
+    "tier": "T3",
+    "source_used": "html_arxiv",
+    "intro_chars": 7294,
+    "method_chars": 6847,
+    "warning": null
+  },
+  "arxiv:2603.25384v1": {
+    "file": "fulltext/arxiv_2603.25384v1.md",
+    "title": "Underdetermined Blind Source Separation via Weighted Simplex Shrinkage Regularization and Quantum Deep Image Prior",
+    "tier": "T3",
+    "source_used": "html_arxiv",
+    "intro_chars": 11273,
+    "method_chars": 50994,
+    "warning": null
+  },
+  "openalex:W4413145917": {
+    "file": "fulltext/openalex_W4413145917.md",
+    "title": "A Bias-Free Training Paradigm for More General AI-generated Image Detection",
+    "tier": "T2",
+    "source_used": "html_arxiv",
+    "intro_chars": 6898,
+    "method_chars": 11316,
+    "warning": null
+  },
+  "openalex:W4405021796": {
+    "file": "fulltext/openalex_W4405021796.md",
+    "title": "FAMSeC: A Few-Shot-Sample-Based General AI-Generated Image Detection Method",
+    "tier": "T2",
+    "source_used": "html_arxiv",
+    "intro_chars": 4377,
+    "method_chars": 14452,
+    "warning": null
+  },
+  "openalex:W4413144629": {
+    "file": "fulltext/openalex_W4413144629.md",
+    "title": "Any-Resolution AI-Generated Image Detection by Spectral Learning",
+    "tier": "T2",
+    "source_used": "html_arxiv",
+    "intro_chars": 5500,
+    "method_chars": 26787,
+    "warning": null
+  },
+  "openalex:W4410228077": {
+    "file": "fulltext/openalex_W4410228077.md",
+    "title": "Enhanced CNN Architecture with Residual Blocks and Regularization for AI-Generated Image Detection",
+    "tier": "T2",
+    "source_used": "failed",
+    "intro_chars": 1342,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "openalex:W4407467920": {
+    "file": "fulltext/openalex_W4407467920.md",
+    "title": "Enhancing AI-Generated Image Detection with a Novel Approach and Comparative Analysis",
+    "tier": "T2",
+    "source_used": "failed",
+    "intro_chars": 1573,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "openalex:W4409368310": {
+    "file": "fulltext/openalex_W4409368310.md",
+    "title": "WildFake: A Large-Scale and Hierarchical Dataset for AI-Generated Images Detection",
+    "tier": "T2",
+    "source_used": "pdf_paper_url_pymupdf",
+    "intro_chars": 729,
+    "method_chars": 19722,
+    "warning": null
+  },
+  "openalex:W4402952411": {
+    "file": "fulltext/openalex_W4402952411.md",
+    "title": "Zero-Shot Detection of AI-Generated Images",
+    "tier": "T2",
+    "source_used": "pdf_arxiv_pymupdf",
+    "intro_chars": 4867,
+    "method_chars": 4496,
+    "warning": null
+  },
+  "openalex:W4405778887": {
+    "file": "fulltext/openalex_W4405778887.md",
+    "title": "Advanced Detection of AI-Generated Images Through Vision Transformers",
+    "tier": "T2",
+    "source_used": "failed",
+    "intro_chars": 2521,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "openalex:W4402240806": {
+    "file": "fulltext/openalex_W4402240806.md",
+    "title": "Detection of AI-Generated Synthetic Images with a Lightweight CNN",
+    "tier": "T2",
+    "source_used": "failed",
+    "intro_chars": 1481,
+    "method_chars": 0,
+    "warning": "fetch failed across all paths; intro filled with abstract; method empty"
+  },
+  "openalex:W4409032835": {
+    "file": "fulltext/openalex_W4409032835.md",
+    "title": "Vision Transformer-Based Framework for AI-Generated Image Detection in Interior Design",
+    "tier": "T2",
+    "source_used": "pdf_paper_url_pymupdf",
+    "intro_chars": 2088,
+    "method_chars": 1673,
+    "warning": null
+  }
+}

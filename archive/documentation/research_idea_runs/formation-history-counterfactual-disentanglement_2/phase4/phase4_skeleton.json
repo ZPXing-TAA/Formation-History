@@ -1,0 +1,1652 @@
+{
+  "title": "History Sets: Counterfactual Calibration for Abstaining Image Provenance",
+  "title_zh": "<TODO[title_zh]: Chinese translation; keep proper nouns and method acronyms in English>",
+  "method_name": "<TODO[method_name]: short handle for the proposed method, e.g. 'Persistent Baseline GRPO (PB-GRPO)'>",
+  "hook": "With only final RGB pixels, a detector can retain strong binary AI-image discrimination while becoming unable to distinguish a global VAE pass from a local inpaint. The signal of success is therefore not a harder label but a compatible-history set whose size grows when those histories become observationally confusable.",
+  "abstract_draft": "<TODO[abstract_draft]: 150-250 words. Order: problem → bottleneck (cite ≥ 1 Phase 0 paper) → contribution (one sentence) → falsification prediction → expected outcome.>",
+  "motivation": {
+    "problem_framing": "<TODO[motivation.problem_framing]: 2-3 paragraphs framing the user's problem. Reference the bottleneck_statement from Phase 1 and the closest_adjacent papers. NOT a category label.>",
+    "why_now": "<TODO[motivation.why_now]: one paragraph on what makes this gap timely. Cite the most recent Phase 0 papers (within last 4-12 months) that get close but stop short.>",
+    "why_prior_stopped": [
+      {
+        "paper_id": "openalex:W4413145917",
+        "venue_year": "arXiv 2025-06",
+        "what_they_did": "<TODO[motivation.why_prior_stopped[0].what_they_did]: one sentence>",
+        "what_they_did_not_do": "<TODO[motivation.why_prior_stopped[0].what_they_did_not_do]: one sentence — the specific limit being lifted by the candidate>",
+        "structural_reason_they_stopped": "<TODO[motivation.why_prior_stopped[0].structural_reason_they_stopped]: one sentence — missing tool / missing assumption-relaxation / missing mechanism / missing measurement>"
+      },
+      {
+        "paper_id": "openalex:W4413144629",
+        "venue_year": "arXiv 2025-06",
+        "what_they_did": "<TODO[motivation.why_prior_stopped[1].what_they_did]: one sentence>",
+        "what_they_did_not_do": "<TODO[motivation.why_prior_stopped[1].what_they_did_not_do]: one sentence — the specific limit being lifted by the candidate>",
+        "structural_reason_they_stopped": "<TODO[motivation.why_prior_stopped[1].structural_reason_they_stopped]: one sentence — missing tool / missing assumption-relaxation / missing mechanism / missing measurement>"
+      },
+      {
+        "paper_id": "openalex:W4402952411",
+        "venue_year": "Lecture notes in computer science 2024",
+        "what_they_did": "<TODO[motivation.why_prior_stopped[2].what_they_did]: one sentence>",
+        "what_they_did_not_do": "<TODO[motivation.why_prior_stopped[2].what_they_did_not_do]: one sentence — the specific limit being lifted by the candidate>",
+        "structural_reason_they_stopped": "<TODO[motivation.why_prior_stopped[2].structural_reason_they_stopped]: one sentence — missing tool / missing assumption-relaxation / missing mechanism / missing measurement>"
+      }
+    ],
+    "what_changes_when_gap_closes": "<TODO[motivation.what_changes_when_gap_closes]: 2-3 sentences naming downstream consequences. NOT \"better numbers\" — name the specific capability or theoretical statement that becomes available>"
+  },
+  "core_claim": "<TODO[core_claim]: one sentence; should mirror the candidate's hook stripped to its load-bearing assertion>",
+  "sub_claims": "<TODO[sub_claims]: list of {id, statement, supports_which_aspect}; 2-4 entries>",
+  "key_equations": "<TODO[key_equations]: optional 3-6 equations; each {id, linked_step_id, latex, description, description_zh}. Emit [] (literal empty list) for a pure-prose candidate.>",
+  "method_flow": {
+    "high_level_pipeline": "<TODO[method_flow.high_level_pipeline]: 3-5 sentences narrating the method end-to-end as a story: input → key transformation → output>",
+    "steps": "<TODO[method_flow.steps]: derive from candidate.core_mechanism_steps; emit a list where each entry is {step_id, title, what_changes, why_this_step, linked_component, linked_falsification, input, output}. Each step_id MUST be S1, S2, ... in reading order. linked_component ∈ {theory, engineering, both}; linked_falsification ∈ {metric_specification, mechanism_distinguisher, both}.>",
+    "design_reasoning_echo": "<TODO[method_flow.design_reasoning_echo]: one paragraph echoing or condensing candidate.core_mechanism_reasoning>"
+  },
+  "plain_motivation_en": "<TODO[plain_motivation_en]: plain-language English rendering of motivation for a reader outside this subfield. Simplify LANGUAGE only — never drop the load-bearing mechanism. Spell out every abbreviation on first use.>",
+  "plain_motivation_zh": "<TODO[plain_motivation_zh]: Chinese 普通版 counterpart. Same content; keep identifiers/symbols/acronyms in English.>",
+  "plain_method_steps_en": "<TODO[plain_method_steps_en]: list of {step_id, what_to_do, why_this_makes_sense}; SAME step_ids and SAME order as method_flow.steps.>",
+  "plain_method_steps_zh": "<TODO[plain_method_steps_zh]: Chinese 普通版 counterpart; English for identifiers/symbols/acronyms.>",
+  "plain_method_modules_en": "<TODO[plain_method_modules_en]: group the CONTRIBUTION steps into named modules; list of {module_id, purpose_oneline, step_ids}.>",
+  "plain_method_modules_zh": "<TODO[plain_method_modules_zh]: Chinese 普通版 counterpart.>",
+  "falsification_prediction": "The minimal experiment uses 2,000 MS-COCO 2017 source images, their COCO instance masks, SDXL base/inpainting checkpoints, and frozen DINOv2 ViT-B/14 to build and source-split four-member families, then measures the five history-set metrics before and after JPEG-75 and 0.5x resizing. If the method works, 90%-target class-conditional coverage remains near its target, wrong-singleton rate decreases versus a vector-scaled four-way head, and mean compatible-set size increases specifically when global and local histories lose separability even if binary AUC changes little. The named load-bearing variable is the source-block counterfactual residual margin M_cf=[cos(delta_R,delta_B)+cos(delta_G,delta_L)]/2-[cos(delta_R,delta_L)+cos(delta_B,delta_G)]/2. As a negative control, permuting source-family membership before residual construction should reduce exact-history macro accuracy and increase wrong-singleton rate; as a positive control, a linear classifier restricted to the two learned residual bases should recover most of the unperturbed method's exact-history gain, otherwise M_cf is not carrying the mechanism. As a strengthen-only transfer control, the frozen model is evaluated without retraining on a provenance-logged second reconstruction/inpainting pipeline matched on source image, prompt, and ROI; exact-history gain and the postprocessing-induced increase in mean compatible-set size must retain the same direction, or the claimed global-versus-local formation signal is judged specific to the COCO/SDXL construction regime.",
+  "compute_budget": "Approximately 34 A100-80GB GPU-days total (6 for SDXL family rendering, 20 for three seeds and lambda_cf sweeps, 8 for perturbation/control evaluation) plus $0 paid API cost for the full campaign; comfortable within the stated 150-GPU-day, eight-GPU, five-month envelope.",
+  "almost_prior_paper_id": "openalex:W4413145917",
+  "almost_prior_venue_year": "arXiv 2025-06",
+  "what_step_was_missed": "B-Free would have needed to retain each source, prompt, seed, operation, and ROI as one labeled counterfactual block, factor its default-versus-restored residual into global and local formation effects, and calibrate a set over histories instead of collapsing every generated variant into one fake label.",
+  "feasibility_validation": {
+    "compute": {
+      "verdict": "feasible",
+      "rationale": "GPU line ≈ 34 vs 150 GPU-day (23%) → feasible; API line ≈ $0 vs $10000 (0%) → feasible. Overall (worse line) → feasible."
+    },
+    "data": {
+      "verdict": "<TODO[feasibility_validation.data.verdict]: feasible | tight | infeasible>",
+      "rationale": "<TODO[feasibility_validation.data.rationale]: one sentence: required data sources accessible; if any closed/private, name a public substitute>"
+    },
+    "theoretical": {
+      "verdict": "<TODO[feasibility_validation.theoretical.verdict]: feasible | tight | infeasible | n/a (only when the candidate has no theoretical contribution)>",
+      "rationale": "<TODO[feasibility_validation.theoretical.rationale]: one sentence; if tight, name the missing prerequisite>"
+    },
+    "engineering": {
+      "verdict": "<TODO[feasibility_validation.engineering.verdict]: feasible | tight | infeasible | n/a (only when the candidate has no engineering contribution)>",
+      "rationale": "<TODO[feasibility_validation.engineering.rationale]: one sentence; if tight, name the binding implementation cost>"
+    },
+    "falsification": {
+      "verdict": "<TODO[feasibility_validation.falsification.verdict]: feasible | tight | infeasible>",
+      "rationale": "<TODO[feasibility_validation.falsification.rationale]: one sentence: the falsification_prediction experiment is concrete enough to run with available tooling>"
+    },
+    "overall": "<TODO[feasibility_validation.overall]: feasible | tight | infeasible>"
+  },
+  "differentiation_from_lit": [
+    {
+      "paper_id": "openalex:W4413145917",
+      "venue_year": "arXiv 2025-06",
+      "delta": "B-Free pools self-conditioned, default-inpaint, and restored-background images into a binary fake target, whereas this method constructs a four-history posterior and a source-family-calibrated compatible set from those formation contrasts."
+    },
+    {
+      "paper_id": "openalex:W4413144629",
+      "venue_year": "arXiv 2025-06",
+      "delta": "SPAI aggregates masked spectral reconstruction similarity into one generated-image OOD score, whereas this method measures separate global-resampling and within-ROI synthesis residuals and returns event marginals plus abstention."
+    },
+    {
+      "paper_id": "openalex:W4402952411",
+      "venue_year": "Lecture notes in computer science 2024",
+      "delta": "ZED measures excess multiresolution coding surprise under a real-image model, whereas this method estimates which of four declared formation paths remain compatible with the same final RGB observation."
+    }
+  ],
+  "reviewer_concerns_and_responses": [
+    {
+      "attack": "Paper-pointed threat: openalex:W4413145917 (lit_table). B-Free is the closest pointed prior because its bias-free training construction already includes semantically matched default-inpaint and restored-pristine-background images, so the candidate's claim would collapse if that work had already retained those variants as distinct histories and calibrated uncertainty over them. The supplied record instead characterizes B-Free as pooling them into a binary fake target; it therefore supplies a key construction antecedent but does not subsume the candidate's four-history posterior, global/local residual factorization, event marginals, or conformal compatible-history abstention set, and no signature- or alias-channel collision hit reports that combined mechanism.",
+      "severity": "non_blocking",
+      "response": "<TODO[reviewer_concerns_and_responses[0].response]: 2-3 sentences: explain where in the candidate (which field) the defense is anchored; reference the Phase 3.2 verdict_rationale when relevant>",
+      "fields_changed_to_address": [
+        "core_mechanism",
+        "falsification_prediction"
+      ]
+    },
+    {
+      "attack": "Gap-closure reject-check borderline on gap 2 (C02 (Design a Confound-Isolating Diagnostic)): Validating a synthetic-ground-truth instrument only on synthetic data, without demonstrating that the controlled finding transfers to real-world instances, leaves ecological validity unestablished and",
+      "severity": "non_blocking",
+      "response": "<TODO[reviewer_concerns_and_responses[1].response]: 2-3 sentences: anchor the defense in a specific candidate field>",
+      "fields_changed_to_address": [
+        "core_mechanism",
+        "falsification_prediction"
+      ]
+    }
+  ],
+  "domain_landscape": {
+    "n_papers": 21,
+    "pattern_distribution": [
+      {
+        "pattern_id": "assumption_audit_and_pivot",
+        "count": 3,
+        "share": 0.14,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "architectural_operator_substitution",
+        "count": 6,
+        "share": 0.29,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "generative_process_redesign",
+        "count": 0,
+        "share": 0.0,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "controlled_diagnostic_design",
+        "count": 5,
+        "share": 0.24,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "unify_into_shared_representation",
+        "count": 4,
+        "share": 0.19,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "reframe_as_solvable_object",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "self_supervised_signal_engineering",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "structural_prior_encoding",
+        "count": 4,
+        "share": 0.19,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "algebraic_equivalence_unification",
+        "count": 0,
+        "share": 0.0,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "heterogeneous_decomposition",
+        "count": 6,
+        "share": 0.29,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "decompose_and_delegate",
+        "count": 2,
+        "share": 0.1,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "relax_discrete_search_to_continuous",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "adapt_via_conditioning",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "characterize_limit_then_surpass",
+        "count": 0,
+        "share": 0.0,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "targeted_self_supervised_objective",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      }
+    ],
+    "candidate_uses": [
+      {
+        "pattern_id": "reframe_as_solvable_object",
+        "role": "closes Gap 1",
+        "sub_pattern_id": "C00 (Reframe as a Solvable Object)",
+        "saturation_in_domain": "untested"
+      },
+      {
+        "pattern_id": "controlled_diagnostic_design",
+        "role": "closes Gap 2",
+        "sub_pattern_id": "C02 (Design a Confound-Isolating Diagnostic)",
+        "saturation_in_domain": "mid_frequency"
+      }
+    ],
+    "position_note": "<TODO[domain_landscape.position_note]: one sentence describing how the candidate's chosen patterns sit relative to the area's pattern usage; descriptive, not prescriptive>"
+  },
+  "literature_breakdown": {
+    "summary": {
+      "n_phase0_total": 37,
+      "n_phase0_on_topic": 35,
+      "n_phase0_outside_taxonomy": 2,
+      "n_phase3_collision": 224
+    },
+    "phase0_by_pattern": [
+      {
+        "pattern_id": "adapt_via_conditioning",
+        "pattern_name": "Adapt by Conditioning, Not Retraining",
+        "papers": [
+          {
+            "paper_id": "openalex:W4402952411",
+            "title": "Zero-Shot Detection of AI-Generated Images",
+            "venue_year": "Lecture notes in computer science 2024",
+            "bottleneck_targeted": "Detectors need to recognize synthetic images without task-specific examples or retraining for each generator."
+          }
+        ]
+      },
+      {
+        "pattern_id": "architectural_operator_substitution",
+        "pattern_name": "Substitute the Operator or Representation",
+        "papers": [
+          {
+            "paper_id": "openalex:W4409032835",
+            "title": "Vision Transformer-Based Framework for AI-Generated Image Detection in Interior Design",
+            "venue_year": "Informatica 2025",
+            "bottleneck_targeted": "CNNs inadequately capture long-range and global inconsistencies in interior-design imagery."
+          },
+          {
+            "paper_id": "openalex:W4405778887",
+            "title": "Advanced Detection of AI-Generated Images Through Vision Transformers",
+            "venue_year": "IEEE Access 2024",
+            "bottleneck_targeted": "Conventional CNN detectors miss long-range dependencies and complex global patterns."
+          },
+          {
+            "paper_id": "openalex:W4410228077",
+            "title": "Enhanced CNN Architecture with Residual Blocks and Regularization for AI-Generated Image Detection",
+            "venue_year": "arXiv 2025-03",
+            "bottleneck_targeted": "Conventional detectors underfit increasingly convincing GAN, deepfake, and diffusion imagery."
+          },
+          {
+            "paper_id": "openalex:W4407467920",
+            "title": "Enhancing AI-Generated Image Detection with a Novel Approach and Comparative Analysis",
+            "venue_year": "arXiv 2024-12",
+            "bottleneck_targeted": "Standalone CNNs or ViTs incompletely capture both local artifacts and global dependencies."
+          },
+          {
+            "paper_id": "openalex:W4402240806",
+            "title": "Detection of AI-Generated Synthetic Images with a Lightweight CNN",
+            "venue_year": "AI 2024",
+            "bottleneck_targeted": "Hand-crafted detectors and heavier networks are poorly suited to efficient synthetic-image detection."
+          },
+          {
+            "paper_id": "openalex:W4409262782",
+            "title": "Negative-Prompt Inversion: Fast Image Inversion for Editing with Text-Guided Diffusion Models",
+            "venue_year": "arXiv 2025-02",
+            "bottleneck_targeted": "Optimization-based diffusion inversion is too slow while editing must preserve reconstruction fidelity."
+          }
+        ]
+      },
+      {
+        "pattern_id": "assumption_audit_and_pivot",
+        "pattern_name": "Audit and Pivot an Assumption",
+        "papers": [
+          {
+            "paper_id": "openalex:W4405021796",
+            "title": "FAMSeC: A Few-Shot-Sample-Based General AI-Generated Image Detection Method",
+            "venue_year": "IEEE Signal Processing Letters 2024",
+            "bottleneck_targeted": "General detectors normally require many fake samples, which are unavailable for closed-source generators."
+          },
+          {
+            "paper_id": "openalex:W4405306095",
+            "title": "Entire Space Counterfactual Learning for Reliable Content Recommendations",
+            "venue_year": "IEEE Transactions on Information Forensics and Security 2024",
+            "bottleneck_targeted": "Entire-space CVR models retain intrinsic estimation bias and a false click-conversion independence prior."
+          },
+          {
+            "paper_id": "arxiv:2604.03555v1",
+            "title": "HEDGE: Heterogeneous Ensemble for Detection of AI-GEnerated Images in the Wild",
+            "venue_year": "arXiv 2026-04",
+            "bottleneck_targeted": "A single backbone, resolution, or training regime is insufficient across generators and distortions."
+          }
+        ]
+      },
+      {
+        "pattern_id": "controlled_diagnostic_design",
+        "pattern_name": "Design a Confound-Isolating Diagnostic",
+        "papers": [
+          {
+            "paper_id": "openalex:W4405845641",
+            "title": "Exploring the Adversarial Robustness of CLIP for AI-generated Image Detection",
+            "venue_year": "arXiv 2024-12",
+            "bottleneck_targeted": "The adversarial robustness and cross-architecture transfer behavior of CLIP-based forensic detectors are poorly understood."
+          },
+          {
+            "paper_id": "openalex:W4413145917",
+            "title": "A Bias-Free Training Paradigm for More General AI-generated Image Detection",
+            "venue_year": "arXiv 2025-06",
+            "bottleneck_targeted": "Spurious content, format, and resolution correlations inflate supervised detection benchmarks."
+          },
+          {
+            "paper_id": "openalex:W4402915800",
+            "title": "Reinforcing Pre-Trained Models Using Counterfactual Images",
+            "venue_year": "arXiv 2024-09",
+            "bottleneck_targeted": "Classifiers learn spurious background correlations that ordinary training data do not expose."
+          },
+          {
+            "paper_id": "openalex:W4411120129",
+            "title": "Uncovering Bias in Large Vision-Language Models at Scale with Counterfactuals",
+            "venue_year": "arXiv 2025-01",
+            "bottleneck_targeted": "Vision-language model bias is hard to isolate systematically from correlated visual and linguistic content."
+          },
+          {
+            "paper_id": "openalex:W4413171114",
+            "title": "Counterfactual contrastive learning for robust text classification based on word group search",
+            "venue_year": "Information Sciences 2025",
+            "bottleneck_targeted": "Text classifiers over-rely on spurious word groups and lack informative contrastive counterfactuals."
+          },
+          {
+            "paper_id": "arxiv:2604.11487v1",
+            "title": "NTIRE 2026 Challenge on Robust AI-Generated Image Detection in the Wild",
+            "venue_year": "arXiv 2026-04",
+            "bottleneck_targeted": "Detection benchmarks underrepresent realistic transformations and diverse open- and closed-source generators."
+          },
+          {
+            "paper_id": "arxiv:2603.28944v2",
+            "title": "Faith in AI can narrow the futures individuals consider",
+            "venue_year": "arXiv 2026-03",
+            "bottleneck_targeted": "The causal effect of perceived AI predictive authority on human reasoning is poorly characterized."
+          },
+          {
+            "paper_id": "arxiv:2605.16953v2",
+            "title": "How do Humans Process AI-generated Hallucination Contents: a Neuroimaging Study",
+            "venue_year": "arXiv 2026-05",
+            "bottleneck_targeted": "Neural processes distinguishing recognized from misjudged multimodal hallucinations are unknown."
+          }
+        ]
+      },
+      {
+        "pattern_id": "decompose_and_delegate",
+        "pattern_name": "Decompose and Delegate to Solvers",
+        "papers": [
+          {
+            "paper_id": "openalex:W4415482198",
+            "title": "Single Image Reflection Removal Guided by Controllable Diffusion Repair",
+            "venue_year": "IEEE Signal Processing Letters 2025",
+            "bottleneck_targeted": "Separation networks cannot recover strong-reflection regions when semantic content is obscured."
+          },
+          {
+            "paper_id": "openalex:W4417026637",
+            "title": "PixPerfect: Seamless Latent Diffusion Local Editing with Discriminative Pixel-Space Refinement",
+            "venue_year": "arXiv (Cornell University) 2025",
+            "bottleneck_targeted": "Latent compression introduces color, texture, and seam artifacts that latent-space remedies miss."
+          },
+          {
+            "paper_id": "arxiv:2605.21825v1",
+            "title": "Toward AI VIS Co-Scientists: A General and End-to-End Agent Harness for Solving Complex Data Visualization Tasks",
+            "venue_year": "arXiv 2026-05",
+            "bottleneck_targeted": "End-to-end visualization work requires coordinating heterogeneous analysis, design, implementation, and validation expertise."
+          }
+        ]
+      },
+      {
+        "pattern_id": "heterogeneous_decomposition",
+        "pattern_name": "Decompose for Differentiated Treatment",
+        "papers": [
+          {
+            "paper_id": "openalex:W4409368310",
+            "title": "WildFake: A Large-Scale and Hierarchical Dataset for AI-Generated Images Detection",
+            "venue_year": "Proceedings of the AAAI Conference on Artificial Intelligence 2025",
+            "bottleneck_targeted": "Existing benchmarks lack generator, category, application, class, and style diversity for robust evaluation."
+          },
+          {
+            "paper_id": "arxiv:2603.21939v1",
+            "title": "FeatDistill: A Feature Distillation Enhanced Multi-Expert Ensemble Framework for Robust AI-generated Image Detection",
+            "venue_year": "arXiv 2026-03",
+            "bottleneck_targeted": "Real-world detection suffers from degradation interference, weak representations, and limited cross-generator generalization."
+          }
+        ]
+      },
+      {
+        "pattern_id": "reframe_as_solvable_object",
+        "pattern_name": "Reframe as a Solvable Object",
+        "papers": [
+          {
+            "paper_id": "openalex:W4411960917",
+            "title": "RADAR: Reasoning AI-Generated Image Detection for Semantic Fakes",
+            "venue_year": "Technologies 2025",
+            "bottleneck_targeted": "Low-level forensic cues miss generator-agnostic semantic violations of world knowledge and common sense."
+          },
+          {
+            "paper_id": "openalex:W4405260584",
+            "title": "Model-agnostic counterfactual explanation: A feature weights-based comprehensive causal multi-objective counterfactual framework",
+            "venue_year": "Expert Systems with Applications 2024",
+            "bottleneck_targeted": "Counterfactual explanations must balance causal validity, actionability, proximity, and model independence."
+          },
+          {
+            "paper_id": "arxiv:2603.25384v1",
+            "title": "Underdetermined Blind Source Separation via Weighted Simplex Shrinkage Regularization and Quantum Deep Image Prior",
+            "venue_year": "arXiv 2026-03",
+            "bottleneck_targeted": "Multispectral unmixing is an underdetermined blind-source-separation problem with ill-posed solutions."
+          }
+        ]
+      },
+      {
+        "pattern_id": "relax_discrete_search_to_continuous",
+        "pattern_name": "Relax Discrete Search to Continuous",
+        "papers": [
+          {
+            "paper_id": "openalex:W4409685410",
+            "title": "NAST: neural architecture search and transformer for image manipulation localization",
+            "venue_year": "Journal of Electronic Imaging 2025",
+            "bottleneck_targeted": "Expert-designed architectures poorly explore operator combinations for manipulation localization."
+          }
+        ]
+      },
+      {
+        "pattern_id": "self_supervised_signal_engineering",
+        "pattern_name": "Manufacture the Supervisory Signal",
+        "papers": [
+          {
+            "paper_id": "openalex:W4405055153",
+            "title": "Generating counterfactual negative samples for image-text matching",
+            "venue_year": "Information Processing & Management 2024",
+            "bottleneck_targeted": "Image-text matching lacks hard negatives that isolate fine-grained semantic correspondence."
+          }
+        ]
+      },
+      {
+        "pattern_id": "structural_prior_encoding",
+        "pattern_name": "Encode Structure by Construction",
+        "papers": [
+          {
+            "paper_id": "openalex:W4415539541",
+            "title": "Edge-aware Affinity Enhancement for Image Manipulation Localization",
+            "venue_year": "arXiv 2025-10",
+            "bottleneck_targeted": "Self-attention does not reliably preserve inter-patch correlations around ambiguous manipulation boundaries."
+          }
+        ]
+      },
+      {
+        "pattern_id": "targeted_self_supervised_objective",
+        "pattern_name": "Design a Property-Targeting Pretext Objective",
+        "papers": [
+          {
+            "paper_id": "openalex:W4413144629",
+            "title": "Any-Resolution AI-Generated Image Detection by Spectral Learning",
+            "venue_year": "arXiv 2025-06",
+            "bottleneck_targeted": "Generator-specific spectral artifacts make supervised detectors fail on unseen generators and resolutions."
+          }
+        ]
+      },
+      {
+        "pattern_id": "unify_into_shared_representation",
+        "pattern_name": "Unify Heterogeneous Inputs into One Space",
+        "papers": [
+          {
+            "paper_id": "openalex:W4402696932",
+            "title": "Image manipulation localization via dynamic cross-modality fusion and progressive integration",
+            "venue_year": "Neurocomputing 2024",
+            "bottleneck_targeted": "Manipulation localization must combine complementary forensic modalities without losing local evidence."
+          },
+          {
+            "paper_id": "openalex:W7118162000",
+            "title": "UGD-IML: A Unified Generative Diffusion-based Framework for Constrained and Unconstrained Image Manipulation Localization",
+            "venue_year": "SSRN Electronic Journal 2026",
+            "bottleneck_targeted": "Constrained and unconstrained manipulation-localization settings are handled by fragmented frameworks."
+          },
+          {
+            "paper_id": "openalex:W7125499613",
+            "title": "Unified global–local feature modeling via reverse patch scaling for image manipulation localization",
+            "venue_year": "Journal of Visual Communication and Image Representation 2026",
+            "bottleneck_targeted": "Manipulation localization requires jointly modeling global context and fine local traces."
+          },
+          {
+            "paper_id": "openalex:W4412556897",
+            "title": "Image Manipulation Localization via Enhanced Cross-Modal Fusion with Edge Supervision",
+            "venue_year": "Lecture notes in computer science 2025",
+            "bottleneck_targeted": "Complementary modalities and boundary evidence are not adequately integrated for precise localization."
+          },
+          {
+            "paper_id": "arxiv:2605.11061v1",
+            "title": "HiDream-O1-Image: A Natively Unified Image Generative Foundation Model with Pixel-level Unified Transformer",
+            "venue_year": "arXiv 2026-05",
+            "bottleneck_targeted": "Fragmented visual generators depend on disjoint text encoders, VAEs, and task-specific interfaces."
+          }
+        ]
+      }
+    ],
+    "phase0_outside_taxonomy": [
+      {
+        "paper_id": "arxiv:2604.25370v2",
+        "title": "GPT-Image-2 in the Wild: A Twitter Dataset of Self-Reported AI-Generated Images from the First Week of Deployment",
+        "venue_year": "arXiv 2026-04",
+        "bottleneck_targeted": "No public in-the-wild dataset captures the first deployment week of GPT-Image-2, and platform processing removes provenance metadata."
+      },
+      {
+        "paper_id": "arxiv:2607.04282v1",
+        "title": "The New Shape of Search: How Conversational AI Recomposes Information Seeking",
+        "venue_year": "arXiv 2026-07",
+        "bottleneck_targeted": "Query-level models miss how conversational assistants alter complete information-seeking episodes."
+      }
+    ],
+    "phase3_collision": [
+      {
+        "paper_id": "openalex:W7164447282",
+        "title": "Proof of Source of Funds: Efficient On-chain Provenance of Cryptoassets",
+        "venue_year": "arXiv (Cornell University) 2026"
+      },
+      {
+        "paper_id": "openalex:W4415922559",
+        "title": "Cloud radiative effects significantly increase wintertime atmospheric blocking in the Euro-Atlantic sector",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W7165863077",
+        "title": "Inquiry Without a Global Editor: Challenge, Protocol Refinement, Candidate-Family Revision, and Epistemic Corrigibility for Embedded Observers",
+        "venue_year": "Zenodo (CERN European Organization for Nuclear Research) 2026"
+      },
+      {
+        "paper_id": "openalex:W7166882521",
+        "title": "Emergent Spacetime Without a Global Reconstructor: Record-Relational Reconstruction of Geometry, Compatible-Set-Valued Bulks, and the Absence of Strictly Local Gauge-Invariant Observables",
+        "venue_year": "Zenodo (CERN European Organization for Nuclear Research) 2026"
+      },
+      {
+        "paper_id": "openalex:W4416985526",
+        "title": "XAI-enabled probabilistic pipeline for predicting delay and cost overrun risk in construction",
+        "venue_year": "Engineering Construction & Architectural Management 2025"
+      },
+      {
+        "paper_id": "openalex:W4414629366",
+        "title": "DNet: a depression recognition network combining residual network and vision transformer",
+        "venue_year": "BMC Psychiatry 2025"
+      },
+      {
+        "paper_id": "openalex:W4415259443",
+        "title": "Provenance and Uranium Sources in the Lower Cretaceous Huanhe Formation of Northern Ordos Basin: Constraints from Detrital Zircon U–Pb Geochronology and Hf Isotopes",
+        "venue_year": "Minerals 2025"
+      },
+      {
+        "paper_id": "openalex:W7165365053",
+        "title": "The Arrow of Records: Structured Boundary Conditions, Receptive Capacity, and Why History Accumulates Toward the Future",
+        "venue_year": "PhilPapers (PhilPapers Foundation) 2026"
+      },
+      {
+        "paper_id": "openalex:W4415092550",
+        "title": "Global age-sex-specific all-cause mortality and life expectancy estimates for 204 countries and territories and 660 subnational locations, 1950–2023: a demographic analysis for the Global Burden of Disease Study 2023",
+        "venue_year": "The Lancet 2025"
+      },
+      {
+        "paper_id": "openalex:W4417515038",
+        "title": "Predicting and classifying type 2 diabetes using a transparent ensemble model combining random forest, k-nearest neighbor, and neural networks",
+        "venue_year": "Scientific Reports 2025"
+      },
+      {
+        "paper_id": "openalex:W7155046577",
+        "title": "Sensor Array and Camera Fusion Via Unbalanced Optimal Transport for 3D Source Localization",
+        "venue_year": "2026"
+      },
+      {
+        "paper_id": "arxiv:2510.19126v1",
+        "title": "An Efficient Calibration Framework for Volatility Derivatives under Rough Volatility with Jumps",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2603.05318v2",
+        "title": "GALACTIC: Global and Local Agnostic Counterfactuals for Time-series Clustering",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2512.16092v1",
+        "title": "Collimator-assisted high-precision calibration method for event cameras",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "openalex:W7160166767",
+        "title": "Hydrocarbon enrichment patterns and exploration targets in the Paleogene Liushagang Formation, Wushi Sag, Beibuwan Basin, China",
+        "venue_year": "Petroleum Exploration and Development 2026"
+      },
+      {
+        "paper_id": "openalex:W4415970797",
+        "title": "Crustal Modification Processes of the South China Block by Paleo‐Pacific Plate Subduction: Constraints From High‐Resolution Crustal Structure",
+        "venue_year": "Journal of Geophysical Research Solid Earth 2025"
+      },
+      {
+        "paper_id": "openalex:W4414650649",
+        "title": "Self-Sovereign Identities and Content Provenance: VeriTrust—A Blockchain-Based Framework for Fake News Detection",
+        "venue_year": "Future Internet 2025"
+      },
+      {
+        "paper_id": "openalex:W7134049434",
+        "title": "Provenance of beach and deep-sea sediments in the Gulf of Mexico, Mexico",
+        "venue_year": "Journal of Sedimentary Environments 2026"
+      },
+      {
+        "paper_id": "openalex:W7118896417",
+        "title": "Biological signatures of history: Examination of composite biomes and Y chromosome analysis from da Vinci-associated cultural artifacts",
+        "venue_year": "bioRxiv (Cold Spring Harbor Laboratory) 2026"
+      },
+      {
+        "paper_id": "openalex:W7140308454",
+        "title": "Financial Document Authentication and Verification Using Hierarchical Tokenization on Permissioned Blockchains",
+        "venue_year": "Journal of risk and financial management 2026"
+      },
+      {
+        "paper_id": "openalex:W7161637841",
+        "title": "Counterfactual, Longitudinal, and Multimodal Explainable AI for MRI-Based Alzheimer’s Diagnosis: A Structured Review",
+        "venue_year": "Journal of dementia and Alzheimer's disease 2026"
+      },
+      {
+        "paper_id": "openalex:W4416298315",
+        "title": "Improving model calibrations in a changing world: controlling for nonstationarity after mega disturbance reduces hydrological uncertainty",
+        "venue_year": "Hydrology and earth system sciences 2025"
+      },
+      {
+        "paper_id": "openalex:W4415359211",
+        "title": "A Stackelberg Model of China’s Rare Earths Strategic Lead",
+        "venue_year": "Journal of Chinese Political Science 2025"
+      },
+      {
+        "paper_id": "openalex:W7161815879",
+        "title": "Global approaches to infectious disease surveillance and modeling",
+        "venue_year": "Nature Medicine 2026"
+      },
+      {
+        "paper_id": "openalex:W4414928835",
+        "title": "EXPLAINABLE AI FOR SUPPLIER CREDIT APPROVAL IN DATA-SPARSE ENVIRONMENTS",
+        "venue_year": "International Journal of Apllied Mathematics 2025"
+      },
+      {
+        "paper_id": "openalex:W4415989578",
+        "title": "Discriminating single-molecule binding events from diffraction-limited fluorescence",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W7114931751",
+        "title": "FedRegNAS: Regime-Aware Federated Neural Architecture Search for Privacy-Preserving Stock Price Forecasting",
+        "venue_year": "Electronics 2025"
+      },
+      {
+        "paper_id": "openalex:W4415054887",
+        "title": "Sustainable cattle management by communities supports African wildlife",
+        "venue_year": "bioRxiv (Cold Spring Harbor Laboratory) 2025"
+      },
+      {
+        "paper_id": "arxiv:2604.04522v1",
+        "title": "HDP: A Lightweight Cryptographic Protocol for Human Delegation Provenance in Agentic AI Systems",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2602.06219v2",
+        "title": "Coupled Local and Global World Models for Efficient First Order RL",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2605.30653v1",
+        "title": "Counterfactual Graph for Multi-Agent LLM Calibration",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2604.09529v1",
+        "title": "VL-Calibration: Decoupled Confidence Calibration for Large Vision-Language Models Reasoning",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2509.25295v1",
+        "title": "Calibrated Counterfactual Conformal Fairness ($C^3F$): Post-hoc, Shift-Aware Coverage Parity via Conformal Prediction and Counterfactual Regularization",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "openalex:W4415649809",
+        "title": "Review of Formation Mechanisms, Localization Methods, and Enhanced Oil Recovery Technologies for Residual Oil in Terrigenous Reservoirs",
+        "venue_year": "Energies 2025"
+      },
+      {
+        "paper_id": "openalex:W7115890710",
+        "title": "All-in-one mural restoration with prompt-guided residual diffusion",
+        "venue_year": "npj Heritage Science 2025"
+      },
+      {
+        "paper_id": "openalex:W4415357882",
+        "title": "Flavor formation through lactic acid bacteria metabolism in traditional Chinese fermented vegetable products",
+        "venue_year": "Journal of Ethnic Foods 2025"
+      },
+      {
+        "paper_id": "openalex:W4414748503",
+        "title": "Phosphogypsum as the Secondary Source of Rare Earth Elements",
+        "venue_year": "Sustainability 2025"
+      },
+      {
+        "paper_id": "openalex:W4416956580",
+        "title": "β-Blockers in the Environment: Challenges in Understanding Their Persistence and Ecological Impact",
+        "venue_year": "Molecules 2025"
+      },
+      {
+        "paper_id": "openalex:W4417077259",
+        "title": "A mechanistic study of CO2 gas hydrate formation in a mesoporous zeolite",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W7117297296",
+        "title": "Energy-energy correlator at hadron colliders: celestial blocks and singularities",
+        "venue_year": "Journal of High Energy Physics 2025"
+      },
+      {
+        "paper_id": "openalex:W7125600867",
+        "title": "From Insurance Records to Epidemiology: Provenance and Processing of Japanese Claims Data",
+        "venue_year": "Annals of Clinical Epidemiology 2026"
+      },
+      {
+        "paper_id": "openalex:W7140199166",
+        "title": "AI Supply Chain Security: MBOM-PQC Provenance, PQC Attestation, and a Maturity Model for Quantum-Resistant Assurance",
+        "venue_year": "Preprints.org 2026"
+      },
+      {
+        "paper_id": "openalex:W4414855079",
+        "title": "Integrating Material Analysis, Radiocarbon Dating, and Technical Examination in the Dating and Provenance Study of a Copy of Raphael’s “The Great Holy Family of Francis I”",
+        "venue_year": "Heritage 2025"
+      },
+      {
+        "paper_id": "openalex:W7135232731",
+        "title": "Life histories of straight-tusked elephants from the Last Interglacial Neanderthal site of Neumark-Nord (~125 ka)",
+        "venue_year": "Science Advances 2026"
+      },
+      {
+        "paper_id": "openalex:W4416237190",
+        "title": "The Dark Energy Survey supernova program: a reanalysis of cosmology results and evidence for evolving dark energy with an updated Type Ia supernova calibration",
+        "venue_year": "Monthly Notices of the Royal Astronomical Society 2026"
+      },
+      {
+        "paper_id": "openalex:W7124718871",
+        "title": "Artificial Intelligence in Local Energy Systems: A Perspective on Emerging Trends and Sustainable Innovation",
+        "venue_year": "Energies 2026"
+      },
+      {
+        "paper_id": "openalex:W4416538470",
+        "title": "Simulation models for sustainable, resilient, and optimized global electric vehicles supply chain",
+        "venue_year": "Scientific Reports 2025"
+      },
+      {
+        "paper_id": "openalex:W4416538333",
+        "title": "Climate variation and serotype competition drive dengue outbreak dynamics in Singapore",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W4415023148",
+        "title": "Probing the Surgical Competence of LLMs: A global health study leveraging AfriMedQA benchmarks",
+        "venue_year": "medRxiv 2025"
+      },
+      {
+        "paper_id": "openalex:W4415156694",
+        "title": "The Explanation Scope Does not Fit all: Local, Model-Centric and the Role of Cognitive Traits",
+        "venue_year": "2025"
+      },
+      {
+        "paper_id": "openalex:W7116802834",
+        "title": "A differentiable and uncertainty-aware mutual information regularizer for bias mitigation",
+        "venue_year": "Neurocomputing 2025"
+      },
+      {
+        "paper_id": "openalex:W4416199303",
+        "title": "Unravelling the hydrologic impact of climate change in the Great Ruaha River Basin, Tanzania",
+        "venue_year": "Environmental Research Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W4414915327",
+        "title": "Hardware, Algorithms, and Applications of the Neuromorphic Vision Sensor: A Review",
+        "venue_year": "Sensors 2025"
+      },
+      {
+        "paper_id": "openalex:W7124718412",
+        "title": "Deep Learning-Based Event Classification of Mass Photometry Data for Optimal Mass Measurement at the Single-Molecule Level",
+        "venue_year": "ACS Nano 2026"
+      },
+      {
+        "paper_id": "openalex:W7127622627",
+        "title": "Eye Movement Classification Using Neuromorphic Vision Sensors",
+        "venue_year": "Journal of Eye Movement Research 2026"
+      },
+      {
+        "paper_id": "openalex:W4414917905",
+        "title": "“Doing the Real Work”: Latina Women, Resistance, and State Surveillance in a Border County",
+        "venue_year": "The Journal of Race Ethnicity and Politics 2025"
+      },
+      {
+        "paper_id": "openalex:W4416311623",
+        "title": "YOLOv11-Safe: An Explainable AI Framework for Data-Driven Building Safety Evaluation and Design Optimization in University Campuses",
+        "venue_year": "Buildings 2025"
+      },
+      {
+        "paper_id": "arxiv:2606.31859v1",
+        "title": "Review Residuals: Update-Conditioned Residual Gating for Transformers",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2606.20743v1",
+        "title": "Massive Activations Are Architecturally Robust: A Controlled Scratch/Commitment Residual Stream Test",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2601.08952v1",
+        "title": "Formation and evolution of planetary systems",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2603.02378v2",
+        "title": "Authenticated Contradictions from Desynchronized Provenance and Watermarking",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2606.25837v1",
+        "title": "Towards an Interactive Evidence-RAG Peer-Review Workspace for the Journal of Digital History",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2602.04736v1",
+        "title": "Conditional Counterfactual Mean Embeddings: Doubly Robust Estimation and Learning Rates",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2512.18641v3",
+        "title": "The Choice of Line Lengths in Multiline Thru-Reflect-Line Calibration",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "openalex:W4416398654",
+        "title": "Physicochemical controls on Mo mineralisation of the Caosiyao porphyry deposit, northern North China Block",
+        "venue_year": "Journal of Geochemical Exploration 2025"
+      },
+      {
+        "paper_id": "openalex:W4417154493",
+        "title": "Inhibiting the formation of neutrophil extracellular traps to prevent the recurrence of post-operative glioblastoma",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W4416416816",
+        "title": "Fluorescent protein and peptide tags alter condensate formation and dynamics in vivo and in vitro",
+        "venue_year": "EMBO Reports 2025"
+      },
+      {
+        "paper_id": "openalex:W4416093647",
+        "title": "Effects of Laser Process Parameters on Melt Pool Thermodynamics, Surface Morphology and Residual Stress of Laser Powder Bed-Fused TiAl-Based Composites",
+        "venue_year": "Metals 2025"
+      },
+      {
+        "paper_id": "openalex:W4417221577",
+        "title": "Dynamic electronic modulation of single-atom Fe sites with p-block metal coordination enables highly selective generation of FeIV = O in Fenton-like reactions",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W4414562637",
+        "title": "Interpreting Europium Anomalies in Zircon: The Importance of Source Redox",
+        "venue_year": "Geochemistry Geophysics Geosystems 2025"
+      },
+      {
+        "paper_id": "openalex:W4414691113",
+        "title": "Unlocking the production, bioactivity properties, and potential applications of hydrolyzed collagen from different sources: a review",
+        "venue_year": "Quality Assurance and Safety of Crops & Foods 2025"
+      },
+      {
+        "paper_id": "openalex:W7117232764",
+        "title": "Calcium channel blockers increase the risk of aortic aneurysm and dissection",
+        "venue_year": "Nature Communications 2025"
+      },
+      {
+        "paper_id": "openalex:W4414652102",
+        "title": "Nd-doped CuO/ZnO and ZnO/CuO heterojunctions for simultaneous UV blocking and malachite green detoxification",
+        "venue_year": "Scientific Reports 2025"
+      },
+      {
+        "paper_id": "openalex:W4416149951",
+        "title": "Rapid formation of a very massive star (&gt;50000 M <sub>⊙</sub> ), and subsequently, of an IMBH, from runaway collisions",
+        "venue_year": "Astronomy and Astrophysics 2025"
+      },
+      {
+        "paper_id": "openalex:W4416936243",
+        "title": "Valorisation of fish scales and bones: a sustainable source of bioactive proteins and collagen for nutraceuticals",
+        "venue_year": "Bioresources and Bioprocessing 2025"
+      },
+      {
+        "paper_id": "openalex:W4415076727",
+        "title": "The Application of Exosomes From Different Sources Loaded with Natural Small-Molecule Compounds in Disease",
+        "venue_year": "International Journal of Nanomedicine 2025"
+      },
+      {
+        "paper_id": "openalex:W7126251279",
+        "title": "Gene–environment interactions govern early regeneration in fir and beech: evidence from participatory provenance trials across Europe",
+        "venue_year": "bioRxiv (Cold Spring Harbor Laboratory) 2026"
+      },
+      {
+        "paper_id": "openalex:W7134893899",
+        "title": "Neoproterozoic-Early Ordovician sedimentation on the eastern margin of Laurentia: A detrital zircon provenance perspective on the Dalradian Supergroup, Scotland and Ireland",
+        "venue_year": "Earth-Science Reviews 2026"
+      },
+      {
+        "paper_id": "openalex:W7117535447",
+        "title": "The Plural Iterative Conception of Set",
+        "venue_year": "Journal for the Philosophy of Mathematics. 2025"
+      },
+      {
+        "paper_id": "openalex:W4415699200",
+        "title": "Determining the intrinsic structure of public software development history: an exploratory study",
+        "venue_year": "Empirical Software Engineering 2025"
+      },
+      {
+        "paper_id": "openalex:W7125588365",
+        "title": "An Operational Ethical Framework for GeoAI: A PRISMA-Based Systematic Review of International Policy and Scholarly Literature",
+        "venue_year": "ISPRS International Journal of Geo-Information 2026"
+      },
+      {
+        "paper_id": "openalex:W4414707496",
+        "title": "The GOLEM Ontology for Narrative and Fiction",
+        "venue_year": "Humanities 2025"
+      },
+      {
+        "paper_id": "openalex:W7149940992",
+        "title": "A Review of Tools and Technologies to Combat Deepfakes",
+        "venue_year": "Information 2026"
+      },
+      {
+        "paper_id": "openalex:W7117253394",
+        "title": "Applying Artificial Intelligence to Automate Resume Screening in The Technology Sector",
+        "venue_year": "The American Journal of Applied Sciences 2025"
+      },
+      {
+        "paper_id": "openalex:W7117472153",
+        "title": "An entropy-regularized counterfactual framework for robust and generalizable ABSA",
+        "venue_year": "Complex & Intelligent Systems 2025"
+      },
+      {
+        "paper_id": "openalex:W7131350907",
+        "title": "Rising Air-Conditioning Use Intensifies Global Warming",
+        "venue_year": "Nature Communications 2026"
+      },
+      {
+        "paper_id": "openalex:W7160912064",
+        "title": "Toward Individual Fairness Without Centralized Data: Selective Counterfactual Consistency for Vertical Federated Learning",
+        "venue_year": "2026"
+      },
+      {
+        "paper_id": "openalex:W4415707530",
+        "title": "Global methane action pays for itself at least six times over",
+        "venue_year": "Science 2025"
+      },
+      {
+        "paper_id": "openalex:W7130578318",
+        "title": "Modelling global trade with optimal transport",
+        "venue_year": "Nature Communications 2026"
+      },
+      {
+        "paper_id": "openalex:W4414701928",
+        "title": "From Trust in Automation to Trust in AI in Healthcare: A 30-Year Longitudinal Review and an Interdisciplinary Framework",
+        "venue_year": "Bioengineering 2025"
+      },
+      {
+        "paper_id": "openalex:W7116921310",
+        "title": "Volatile Rates, Fragile Growth: Global Financial Risk and Productivity Dynamics",
+        "venue_year": "National Bureau of Economic Research 2025"
+      },
+      {
+        "paper_id": "openalex:W7163649711",
+        "title": "Agentic AI in global health equity for high altitude populations",
+        "venue_year": "npj Digital Medicine 2026"
+      },
+      {
+        "paper_id": "openalex:W4415722552",
+        "title": "eXplainable Artificial Intelligence (XAI): A Systematic Review for Unveiling the Black Box Models and Their Relevance to Biomedical Imaging and Sensing",
+        "venue_year": "Sensors 2025"
+      },
+      {
+        "paper_id": "openalex:W4416404419",
+        "title": "Subtype and gender-differentiated burden of stroke in China (1990–2021): attributable risk factors and future projections based on the Global Burden of Disease Study 2021",
+        "venue_year": "Frontiers in Nutrition 2025"
+      },
+      {
+        "paper_id": "openalex:W7131086388",
+        "title": "Assessing the Probability of Extreme Event Risks During Aircraft Operation in the Context of Urban Air Mobility Development",
+        "venue_year": "Aerospace 2026"
+      },
+      {
+        "paper_id": "openalex:W4416945911",
+        "title": "AN ATTEMPT AT A NATURAL SCIENCE EXPLANATION OF THE UFO/UAP PHENOMENON IN THE CONTEXT OF THE ACTA UNIVERSI 2025 HYPOTHESIS",
+        "venue_year": "2025"
+      },
+      {
+        "paper_id": "openalex:W7118212631",
+        "title": "Mast-bound and Too Curious: Overcoming Drift in Wind-Tower Radar for Blade Monitoring Using Pre-training, Augmentation and Weight Consolidation Due to Correlated Conditions",
+        "venue_year": "e-Journal of Nondestructive Testing 2026"
+      },
+      {
+        "paper_id": "openalex:W4415373242",
+        "title": "Real-time detection of macroplastic pollution in inland waters: development of a lightweight image recognition system",
+        "venue_year": "Frontiers in Environmental Science 2025"
+      },
+      {
+        "paper_id": "openalex:W4416297282",
+        "title": "Federated Learning with Homomorphic Encryption: A Privacy-Preserving Solution for Smart Cities",
+        "venue_year": "International Journal of Computational Intelligence Systems 2025"
+      },
+      {
+        "paper_id": "openalex:W7151015068",
+        "title": "Persistent male survival advantage in a protogynous hermaphrodite fish",
+        "venue_year": "bioRxiv (Cold Spring Harbor Laboratory) 2026"
+      },
+      {
+        "paper_id": "openalex:W7123737599",
+        "title": "Acoustic behaviour of endangered Hawaiian false killer whales",
+        "venue_year": "Royal Society Open Science 2026"
+      },
+      {
+        "paper_id": "openalex:W4415297427",
+        "title": "Mosques and the Second Generation: Pathways of Demarginalization in Bologna, Italy",
+        "venue_year": "Religions 2025"
+      },
+      {
+        "paper_id": "openalex:W4416088419",
+        "title": "A Novel Shallow Neural Network-Augmented Pose Estimator Based on Magneto-Inertial Sensors for Reference-Denied Environments",
+        "venue_year": "Sensors 2025"
+      },
+      {
+        "paper_id": "openalex:W7159755366",
+        "title": "“Equally Meaningful, and Equally Senseless”: Anticipating Hollywood’s Descent into Semiocapitalism in Joan Didion’s Play It As It Lays",
+        "venue_year": "CU Scholar (University of Colorado Boulder) 2026"
+      },
+      {
+        "paper_id": "arxiv:2601.21955v3",
+        "title": "From Generative Modeling to Clinical Classification: A GPT-Based Architecture for EHR Notes",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2311.12252v3",
+        "title": "Partial identification and unmeasured confounding with multiple treatments and multiple outcomes",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2311.08958v1",
+        "title": "Locally Asymptotically Minimax Statistical Treatment Rules Under Partial Identification",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "openalex:W4389793820",
+        "title": "Identification of 5-HT2A receptor signaling pathways associated with psychedelic potential",
+        "venue_year": "Nature Communications 2023"
+      },
+      {
+        "paper_id": "arxiv:2509.11168v1",
+        "title": "An Entropy-Guided Curriculum Learning Strategy for Data-Efficient Acoustic Scene Classification under Domain Shift",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2606.19204v1",
+        "title": "ROSA-TFormer: A Radar-Optical Sensor-Aware Temporal Transformer for Pinus sylvestris Plantation Classification in Northern Shaanxi Using GEE-Derived Sentinel-1/2 Time Series",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2510.18843v2",
+        "title": "Inference on Variable Importance for Treatment Effect Heterogeneity: Shapley Values and Beyond",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2210.08139v1",
+        "title": "Partial Identification of Treatment Effects with Implicit Generative Models",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2308.07319v2",
+        "title": "Partial identification for discrete data with nonignorable missing outcomes",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "openalex:W4387010854",
+        "title": "Region Generation and Assessment Network for Occluded Person Re-Identification",
+        "venue_year": "IEEE Transactions on Information Forensics and Security 2023"
+      },
+      {
+        "paper_id": "openalex:W4319986884",
+        "title": "Part-Based Representation Enhancement for Occluded Person Re-Identification",
+        "venue_year": "IEEE Transactions on Circuits and Systems for Video Technology 2023"
+      },
+      {
+        "paper_id": "openalex:W4409671386",
+        "title": "Conformal Graph-level Out-of-distribution Detection with Adaptive Data Augmentation",
+        "venue_year": "2025"
+      },
+      {
+        "paper_id": "arxiv:2510.04926v1",
+        "title": "Set to Be Fair: Demographic Parity Constraints for Set-Valued Classification",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2405.11533v2",
+        "title": "Hierarchical Selective Classification",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2208.12084v2",
+        "title": "Calibrated Selective Classification",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2312.10570v1",
+        "title": "Adversarially Balanced Representation for Continuous Treatment Effect Estimation",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2603.16035v1",
+        "title": "Identification Verification for Structural Vector Autoregressions with Sparse Heterogeneous Markov Switching Heteroskedasticity",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2405.15673v3",
+        "title": "Consistency of Neural Causal Partial Identification",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2506.11694v2",
+        "title": "Structural Representations and Identification of Marginal Policy Effects",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2605.20726v2",
+        "title": "Everywhere Valid Bounds on False Discovery Proportions in Conformal Inference",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "openalex:W4389326242",
+        "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+        "venue_year": "arXiv (Cornell University) 2023"
+      },
+      {
+        "paper_id": "openalex:W4401944167",
+        "title": "Enumeration and Representation Theory of Spin Space Groups",
+        "venue_year": "Physical Review X 2024"
+      },
+      {
+        "paper_id": "openalex:W4372347372",
+        "title": "Efficient Multi-Scale Attention Module with Cross-Spatial Learning",
+        "venue_year": "2023"
+      },
+      {
+        "paper_id": "openalex:W3196836501",
+        "title": "Revisiting Event-Study Designs: Robust and Efficient Estimation",
+        "venue_year": "The Review of Economic Studies 2024"
+      },
+      {
+        "paper_id": "openalex:W4388689134",
+        "title": "Effect of oxygen plasma-treatment on surface functional groups, wettability, and nanotopography features of medically relevant polymers with various crystallinities",
+        "venue_year": "Applied Surface Science Advances 2023"
+      },
+      {
+        "paper_id": "openalex:W4361195665",
+        "title": "Endovascular treatment versus no endovascular treatment after 6–24 h in patients with ischaemic stroke and collateral flow on CT angiography (MR CLEAN-LATE) in the Netherlands: a multicentre, open-label, blinded-endpoint, randomised, controlled, phase 3 trial",
+        "venue_year": "The Lancet 2023"
+      },
+      {
+        "paper_id": "openalex:W4402832873",
+        "title": "On image transformation for partial discharge source identification in vehicle cable terminals of high‐speed trains",
+        "venue_year": "High Voltage 2024"
+      },
+      {
+        "paper_id": "openalex:W4402088739",
+        "title": "Partial‐Model‐Based Damage Identification of Long‐Span Steel Truss Bridge Based on Stiffness Separation Method",
+        "venue_year": "Structural Control and Health Monitoring 2024"
+      },
+      {
+        "paper_id": "openalex:W4401630446",
+        "title": "Evidence of artemisinin partial resistance in northwestern Tanzania: clinical and molecular markers of resistance",
+        "venue_year": "The Lancet Infectious Diseases 2024"
+      },
+      {
+        "paper_id": "openalex:W4382400564",
+        "title": "Nicotine receptor partial agonists for smoking cessation",
+        "venue_year": "Cochrane Database of Systematic Reviews 2023"
+      },
+      {
+        "paper_id": "openalex:W4384937547",
+        "title": "Solar irradiance estimation and optimum power region localization in PV energy systems under partial shaded condition",
+        "venue_year": "Heliyon 2023"
+      },
+      {
+        "paper_id": "openalex:W4391997998",
+        "title": "A dynamic fuzzy rule-based inference system using fuzzy inference with semantic reasoning",
+        "venue_year": "Scientific Reports 2024"
+      },
+      {
+        "paper_id": "openalex:W4401306886",
+        "title": "Enriching Location Representation with Detailed Semantic Information",
+        "venue_year": "arXiv (Cornell University) 2024"
+      },
+      {
+        "paper_id": "openalex:W4387623850",
+        "title": "SpatioTemporal Inference Network for Precipitation Nowcasting With Multimodal Fusion",
+        "venue_year": "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing 2023"
+      },
+      {
+        "paper_id": "openalex:W4411413877",
+        "title": "From pixels to planning: scale-free active inference",
+        "venue_year": "Frontiers in Network Physiology 2025"
+      },
+      {
+        "paper_id": "arxiv:2501.06079v1",
+        "title": "Set-valued evenly convex functions: characterizations and c-conjugacy",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2306.08751v1",
+        "title": "Improving Selective Visual Question Answering by Learning from Your Peers",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2309.00410v2",
+        "title": "Selective Scene Text Removal",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2210.10703v2",
+        "title": "AUC-based Selective Classification",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2308.01974v2",
+        "title": "Gelfand-Kirillov dimension for mod $p$ representations of $p$-adic unitary groups of rank 2",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2405.18207v2",
+        "title": "Space-Filling Input Design for Nonlinear State-Space Identification",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2212.02084v1",
+        "title": "End-to-end Recording Device Identification Based on Deep Representation Learning",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2311.05883v4",
+        "title": "Time-Varying Identification of Monetary Policy Shocks",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2307.14850v6",
+        "title": "Turkish Native Language Identification V2",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2404.14650v2",
+        "title": "On the homology of partial group representations",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2407.01741v3",
+        "title": "One-point thermal conformal blocks from four-point conformal integrals",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2603.10627v3",
+        "title": "Efficient Conformal Block Evaluation with GoBlocks",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2311.01457v1",
+        "title": "Conformal Policy Learning for Sensorimotor Control Under Distribution Shifts",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2212.02295v3",
+        "title": "Block Selection Method for Using Feature Norm in Out-of-distribution Detection",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2405.06627v3",
+        "title": "Conformal Validity Guarantees Exist for Any Data Distribution (and How to Find Them)",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "openalex:W4385691013",
+        "title": "Diverse values of nature for sustainability",
+        "venue_year": "Nature 2023"
+      },
+      {
+        "paper_id": "openalex:W4377021101",
+        "title": "A classification system for teachers’ motivational behaviors recommended in self-determination theory interventions.",
+        "venue_year": "Journal of Educational Psychology 2023"
+      },
+      {
+        "paper_id": "openalex:W4319303005",
+        "title": "Brain Tumor Detection and Classification Using Intelligence Techniques: An Overview",
+        "venue_year": "IEEE Access 2023"
+      },
+      {
+        "paper_id": "openalex:W4376132878",
+        "title": "Substance use disorders: a comprehensive update of classification, epidemiology, neurobiology, clinical aspects, treatment and prevention",
+        "venue_year": "World Psychiatry 2023"
+      },
+      {
+        "paper_id": "openalex:W4384930580",
+        "title": "Classification of Barriers to Digital Transformation in Higher Education Institutions: Systematic Literature Review",
+        "venue_year": "Education Sciences 2023"
+      },
+      {
+        "paper_id": "openalex:W4386836424",
+        "title": "Deep learning for ECG Arrhythmia detection and classification: an overview of progress for period 2017–2023",
+        "venue_year": "Frontiers in Physiology 2023"
+      },
+      {
+        "paper_id": "openalex:W4387541211",
+        "title": "Ultra-fast deep-learned CNS tumour classification during surgery",
+        "venue_year": "Nature 2023"
+      },
+      {
+        "paper_id": "openalex:W4319866170",
+        "title": "Selective Imputation for Multivariate Time Series Datasets With Missing Values",
+        "venue_year": "IEEE Transactions on Knowledge and Data Engineering 2023"
+      },
+      {
+        "paper_id": "openalex:W4406330070",
+        "title": "Vision Transformers for Image Classification: A Comparative Survey",
+        "venue_year": "Technologies 2025"
+      },
+      {
+        "paper_id": "openalex:W4307565770",
+        "title": "Feature-based volumetric defect classification in metal additive manufacturing",
+        "venue_year": "Nature Communications 2022"
+      },
+      {
+        "paper_id": "openalex:W4367189201",
+        "title": "YOLO-Based Deep Learning Model for Pressure Ulcer Detection and Classification",
+        "venue_year": "Healthcare 2023"
+      },
+      {
+        "paper_id": "openalex:W4307112113",
+        "title": "Sarcopenia definition, diagnosis and treatment: consensus is growing",
+        "venue_year": "Age and Ageing 2022"
+      },
+      {
+        "paper_id": "openalex:W4387452756",
+        "title": "Progressing nanotechnology to improve targeted cancer treatment: overcoming hurdles in its clinical implementation",
+        "venue_year": "Molecular Cancer 2023"
+      },
+      {
+        "paper_id": "openalex:W4309008621",
+        "title": "Alzheimer’s Disease: Treatment Strategies and Their Limitations",
+        "venue_year": "International Journal of Molecular Sciences 2022"
+      },
+      {
+        "paper_id": "openalex:W4295292861",
+        "title": "Enhancing the therapeutic efficacy of nanoparticles for cancer treatment using versatile targeted strategies",
+        "venue_year": "Journal of Hematology & Oncology 2022"
+      },
+      {
+        "paper_id": "openalex:W4381989081",
+        "title": "Machine Learning and AI in Cancer Prognosis, Prediction, and Treatment Selection: A Critical Approach",
+        "venue_year": "Journal of Multidisciplinary Healthcare 2023"
+      },
+      {
+        "paper_id": "openalex:W4404882803",
+        "title": "Identification of climate change hotspots in the Mediterranean",
+        "venue_year": "Scientific Reports 2024"
+      },
+      {
+        "paper_id": "openalex:W4399437507",
+        "title": "Systematic assessment of long-read RNA-seq methods for transcript identification and quantification",
+        "venue_year": "Nature Methods 2024"
+      },
+      {
+        "paper_id": "openalex:W4391249076",
+        "title": "Direct observation and identification of nanoplastics in ocean water",
+        "venue_year": "Science Advances 2024"
+      },
+      {
+        "paper_id": "openalex:W4382931577",
+        "title": "Automatic Identification of Individual Nanoplastics by Raman Spectroscopy Based on Machine Learning",
+        "venue_year": "Environmental Science & Technology 2023"
+      },
+      {
+        "paper_id": "openalex:W4387242624",
+        "title": "A disordered region controls cBAF activity via condensation and partner recruitment",
+        "venue_year": "Cell 2023"
+      },
+      {
+        "paper_id": "openalex:W4386741975",
+        "title": "Fusarium Fungi Pathogens, Identification, Adverse Effects, Disease Management, and Global Food Security: A Review of the Latest Research",
+        "venue_year": "Agriculture 2023"
+      },
+      {
+        "paper_id": "openalex:W4311046768",
+        "title": "Weed25: A deep learning dataset for weed identification",
+        "venue_year": "Frontiers in Plant Science 2022"
+      },
+      {
+        "paper_id": "openalex:W4313500302",
+        "title": "Natural oxidase-mimicking copper-organic frameworks for targeted identification of ascorbate in sensitive sweat sensing",
+        "venue_year": "Nature Communications 2023"
+      },
+      {
+        "paper_id": "openalex:W3115320590",
+        "title": "Partial Identification in Matching Models for the Marriage Market",
+        "venue_year": "Journal of Political Economy 2022"
+      },
+      {
+        "paper_id": "openalex:W4367321376",
+        "title": "A novel smart framework for optimal design of green roofs in buildings conforming with energy conservation and thermal comfort",
+        "venue_year": "Energy and Buildings 2023"
+      },
+      {
+        "paper_id": "openalex:W4391305741",
+        "title": "Federated Inference With Reliable Uncertainty Quantification Over Wireless Channels via Conformal Prediction",
+        "venue_year": "IEEE Transactions on Signal Processing 2024"
+      },
+      {
+        "paper_id": "openalex:W4404571268",
+        "title": "Theoretical Foundations of Conformal Prediction",
+        "venue_year": "Open MIND 2024"
+      },
+      {
+        "paper_id": "openalex:W4402926492",
+        "title": "Methods in causal inference. Part 1: causal diagrams and confounding",
+        "venue_year": "Evolutionary Human Sciences 2024"
+      },
+      {
+        "paper_id": "openalex:W4384564633",
+        "title": "Conformal prediction bands for two-dimensional functional time series",
+        "venue_year": "Computational Statistics & Data Analysis 2023"
+      },
+      {
+        "paper_id": "arxiv:2407.20473v4",
+        "title": "Extremality of families of sets and set-valued optimization",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2606.13295v2",
+        "title": "Simultaneous Latent Budget Trees for Stratified Classification",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2512.23584v1",
+        "title": "Set Valued Riemann-Liouville integral and some Regular Selections",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2408.03097v1",
+        "title": "Prototype Learning for Micro-gesture Classification",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2501.01222v2",
+        "title": "Classification of Operational Records in Aviation Using Deep Learning Approaches",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2212.10781v4",
+        "title": "On $J$-folded alcove paths and combinatorial representations of affine Hecke algebras",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2407.18694v2",
+        "title": "Deep level Deligne--Lusztig representations of Coxeter type",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2405.14298v1",
+        "title": "Khovanov-Seidel braid representation",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2212.13633v2",
+        "title": "Groupoid actions and Koopman representations",
+        "venue_year": "arXiv 2022"
+      },
+      {
+        "paper_id": "arxiv:2502.19659v1",
+        "title": "Time-Varying Identification of Structural Vector Autoregressions",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2512.03371v2",
+        "title": "Local categories: a new framework for partiality",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2606.25907v1",
+        "title": "In-context Region-based Drag: Drag Any Region to Any Shape",
+        "venue_year": "arXiv 2026"
+      },
+      {
+        "paper_id": "arxiv:2403.02325v1",
+        "title": "Contrastive Region Guidance: Improving Grounding in Vision-Language Models without Training",
+        "venue_year": "arXiv 2024"
+      },
+      {
+        "paper_id": "arxiv:2305.01083v3",
+        "title": "Computationally Relaxed Locally Decodable Codes, Revisited",
+        "venue_year": "arXiv 2023"
+      },
+      {
+        "paper_id": "arxiv:2508.04435v2",
+        "title": "Cognitive Effort in the Two-Step Task: An Active Inference Drift-Diffusion Model Approach",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "arxiv:2503.04710v1",
+        "title": "Self-Supervised Models for Phoneme Recognition: Applications in Children's Speech for Reading Learning",
+        "venue_year": "arXiv 2025"
+      },
+      {
+        "paper_id": "openalex:W2222702172",
+        "title": "World Reference Base for Soil Resources. International soil classification system for naming soils and creating legends for soil maps",
+        "venue_year": "LCC MAKS Press eBooks 2024"
+      },
+      {
+        "paper_id": "openalex:W4392199044",
+        "title": "Deep Learning for Time Series Classification and Extrinsic Regression: A Current Survey",
+        "venue_year": "ACM Computing Surveys 2024"
+      },
+      {
+        "paper_id": "openalex:W4309924734",
+        "title": "International Consensus Classification of acute lymphoblastic leukemia/lymphoma",
+        "venue_year": "Archiv für Pathologische Anatomie und Physiologie und für Klinische Medicin 2022"
+      },
+      {
+        "paper_id": "openalex:W4396780652",
+        "title": "Neurotransmitter classification from electron microscopy images at synaptic sites in Drosophila melanogaster",
+        "venue_year": "Cell 2024"
+      },
+      {
+        "paper_id": "openalex:W4318595446",
+        "title": "A review of semi-supervised learning for text classification",
+        "venue_year": "Artificial Intelligence Review 2023"
+      },
+      {
+        "paper_id": "openalex:W4410958240",
+        "title": "Nanoparticle Therapeutics in Clinical Perspective: Classification, Marketed Products, and Regulatory Landscape",
+        "venue_year": "Small 2025"
+      },
+      {
+        "paper_id": "openalex:W4365509481",
+        "title": "Deep Learning-Based ECG Arrhythmia Classification: A Systematic Review",
+        "venue_year": "Applied Sciences 2023"
+      },
+      {
+        "paper_id": "openalex:W4378191150",
+        "title": "Deep learning-based 3D point cloud classification: A systematic survey and outlook",
+        "venue_year": "Displays 2023"
+      },
+      {
+        "paper_id": "openalex:W4388634755",
+        "title": "Explainable Artificial Intelligence in Alzheimer’s Disease Classification: A Systematic Review",
+        "venue_year": "Cognitive Computation 2023"
+      },
+      {
+        "paper_id": "openalex:W4402037270",
+        "title": "CTNet: a convolutional transformer network for EEG-based motor imagery classification",
+        "venue_year": "Scientific Reports 2024"
+      },
+      {
+        "paper_id": "openalex:W4311744984",
+        "title": "Aging and aging-related diseases: from molecular mechanisms to interventions and treatments",
+        "venue_year": "Signal Transduction and Targeted Therapy 2022"
+      },
+      {
+        "paper_id": "openalex:W4399907994",
+        "title": "Tirzepatide for the Treatment of Obstructive Sleep Apnea and Obesity",
+        "venue_year": "New England Journal of Medicine 2024"
+      },
+      {
+        "paper_id": "openalex:W4378382629",
+        "title": "A Review on Photocatalysis Used For Wastewater Treatment: Dye Degradation",
+        "venue_year": "Water Air & Soil Pollution 2023"
+      },
+      {
+        "paper_id": "openalex:W4311642023",
+        "title": "Helping Cancer Patients to Choose the Best Treatment: Towards Automated Data-Driven and Personalized Information Presentation of Cancer Treatment Options",
+        "venue_year": "HAL (Le Centre pour la Communication Scientifique Directe) 2024"
+      },
+      {
+        "paper_id": "openalex:W4362664359",
+        "title": "Dietary tryptophan metabolite released by intratumoral Lactobacillus reuteri facilitates immune checkpoint inhibitor treatment",
+        "venue_year": "Cell 2023"
+      },
+      {
+        "paper_id": "openalex:W4367182912",
+        "title": "Effect of Size, Shape and Surface Functionalization on the Antibacterial Activity of Silver Nanoparticles",
+        "venue_year": "Journal of Functional Biomaterials 2023"
+      },
+      {
+        "paper_id": "openalex:W4323865263",
+        "title": "From patterns to patients: Advances in clinical machine learning for cancer diagnosis, prognosis, and treatment",
+        "venue_year": "Cell 2023"
+      },
+      {
+        "paper_id": "openalex:W4382050932",
+        "title": "Tirzepatide once weekly for the treatment of obesity in people with type 2 diabetes (SURMOUNT-2): a double-blind, randomised, multicentre, placebo-controlled, phase 3 trial",
+        "venue_year": "The Lancet 2023"
+      },
+      {
+        "paper_id": "openalex:W4394964969",
+        "title": "Causal machine learning for predicting treatment outcomes",
+        "venue_year": "Nature Medicine 2024"
+      },
+      {
+        "paper_id": "openalex:W4315700889",
+        "title": "Advancements in nanoparticle-based treatment approaches for skin cancer therapy",
+        "venue_year": "Molecular Cancer 2023"
+      },
+      {
+        "paper_id": "openalex:W4312000342",
+        "title": "Economics of Artificial Intelligence in Healthcare: Diagnosis vs. Treatment",
+        "venue_year": "Healthcare 2022"
+      },
+      {
+        "paper_id": "openalex:W4390617246",
+        "title": "Recent Advances in the Remediation of Textile-Dye-Containing Wastewater: Prioritizing Human Health and Sustainable Wastewater Treatment",
+        "venue_year": "Sustainability 2024"
+      },
+      {
+        "paper_id": "openalex:W4403331150",
+        "title": "EULAR recommendations for the treatment of systemic sclerosis: 2023 update",
+        "venue_year": "Annals of the Rheumatic Diseases 2024"
+      },
+      {
+        "paper_id": "openalex:W4323666971",
+        "title": "Tuberculosis: Pathogenesis, Current Treatment Regimens and New Drug Targets",
+        "venue_year": "International Journal of Molecular Sciences 2023"
+      }
+    ]
+  }
+}

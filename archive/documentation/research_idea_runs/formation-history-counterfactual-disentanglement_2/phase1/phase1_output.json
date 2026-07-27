@@ -1,0 +1,247 @@
+{
+  "intake": {
+    "domain": "image forensics and AI-generated-image provenance inference",
+    "venue": "top computer-vision / image-forensics venue",
+    "time": "approximately 5 months",
+    "data": [
+      "final RGB images",
+      "matched counterfactual families from the same source image, exact semantic operation, and ROI, rendered by global image-to-image resampling or local inpainting"
+    ],
+    "compute": "80GB-class GPUs (A100/H100), up to 8 concurrent (one node), ≈150 GPU-days over 5 months, plus ~$10k inference/API budget for the full falsification campaign",
+    "expertise": "computer vision, generative-image forensics, and probabilistic modeling",
+    "preference": "both",
+    "baseline": "binary real-versus-AI image detection and edit-localization systems trained on forensic artifacts",
+    "limitation": "from only a final RGB image, current systems confound camera-origin traces, global generator resampling, local generator synthesis, and semantic intervention, and therefore cannot return calibrated uncertainty or abstain on compatible histories",
+    "contribution_type": "method",
+    "_inferred_fields": [
+      "domain",
+      "venue",
+      "time",
+      "compute",
+      "expertise",
+      "preference",
+      "baseline"
+    ]
+  },
+  "bottleneck_statement": "The structural failure is that a final RGB image is a many-to-one observation of its formation history: camera-descended pixels, a whole-image generator/VAE pass, a local synthesized region, and the semantic change itself can all alter the same low-level evidence, while ordinary post-processing can erase or imitate that evidence. Current detectors therefore optimize a single real-versus-generated or global out-of-distribution decision rather than a calibrated posterior over competing histories: B-Free carefully aligns semantic content and even includes locally inpainted/background-restored variants, but its training target remains a binary generation label [openalex:W4413145917]; SPAI likewise turns deviation from a learned real spectral distribution into a global generated-image score [openalex:W4413144629]. Neither establishes whether evidence can distinguish a globally resampled image from a locally inpainted image with the same source, operation, and ROI, nor when those histories are observationally compatible and the correct forensic action is abstention.",
+  "closest_adjacent": [
+    {
+      "paper_id": "openalex:W4413145917",
+      "is_anchor": true,
+      "summary_and_residue": "B-Free constructs semantically aligned real/self-conditioned synthetic pairs, augments with inpainted examples including restored-pristine backgrounds, and trains a ViT to reduce content, format, and resizing shortcuts. Its provenance target remains binary and its local/global variants are not matched counterfactual renderings of the same semantic operation and ROI, so it cannot identify which pixels descend from camera capture versus a global or local generator pass, quantify that ambiguity, or abstain."
+    },
+    {
+      "paper_id": "openalex:W4413144629",
+      "is_anchor": false,
+      "summary_and_residue": "SPAI models the spectral distribution of real images by masked frequency reconstruction and uses spectral reconstruction similarity to score a test image as globally out of distribution. A global spectral deviation is not an attribution of formation history: the method does not separate a camera trace, benign resampling, whole-image regeneration, and a spatially localized semantic intervention, so the same score can support incompatible explanations."
+    },
+    {
+      "paper_id": "openalex:W4402952411",
+      "is_anchor": false,
+      "summary_and_residue": "Zero-Shot Detection of AI-Generated Images models real-image conditional pixel distributions through lossless coding and treats excess coding surprise as evidence of synthesis without fake training data. Its image-level surprise statistic does not resolve whether an anomalous region is a local edit, a globally resampled camera image, or a generator-wide reconstruction, and supplies no compatible-history abstention criterion."
+    }
+  ],
+  "what_phase_0_did_not_address": [
+    "No retrieved frontier leaf establishes whether a final-RGB observation supports a calibrated posterior over camera descent, global generator resampling, local generator synthesis, and semantic intervention when two or more histories induce indistinguishable evidence; this is a structural identifiability failure whose primary instance is modern edited imagery — stakes: investigators can issue confident but wrong provenance claims, while the field lacks a principled boundary between inference and abstention.",
+    "No retrieved frontier leaf tests the shared binary-authenticity assumption that one global real-versus-generated target is an adequate surrogate for a compositional image-formation history — stakes: a detector can appear robust yet silently attribute the wrong causal process, and published robustness conclusions need not transfer to partially edited or globally re-rendered photographs.",
+    "No retrieved frontier leaf demonstrates that evidence attributed to generation remains discriminative between global image-to-image resampling and local inpainting after source image, semantic operation, and ROI are held fixed — stakes: deployment pipelines can confuse a benign or global processing trace with a localized intervention, blocking reliable localization and defensible media review."
+  ],
+  "method_lineage": {
+    "line": "forensic inference from image-processing traces, progressing from binary artifact detection to generator-agnostic real-image modeling",
+    "nodes": [
+      {
+        "node_id": "n0",
+        "method": "classical camera and image-manipulation forensics",
+        "move": "Established sensor, compression, and processing traces as evidence about image origin rather than semantic plausibility.",
+        "parent": null,
+        "provenance": "parametric",
+        "age_band": ">16y",
+        "confidence": "high",
+        "residual_problem": "A trace can be modified or destroyed by later processing and does not by itself identify a complete sequence of image-formation events.",
+        "is_frontier_leaf": false
+      },
+      {
+        "node_id": "n1",
+        "method": "supervised GAN/diffusion artifact classifiers",
+        "move": "Replaced hand-designed forensic tests with learned real-versus-synthetic discrimination from labeled image collections.",
+        "parent": "n0",
+        "provenance": "parametric",
+        "age_band": "4-8y",
+        "confidence": "high",
+        "residual_problem": "Generator shift and data-set shortcuts make a flat binary label unreliable evidence of the causal process that produced a pixel.",
+        "is_frontier_leaf": false
+      },
+      {
+        "node_id": "n2",
+        "method": "real-image likelihood / coding-surprise zero-shot detection",
+        "move": "Modeled only authentic-image statistics to avoid dependence on known generator examples.",
+        "parent": "n1",
+        "provenance": "retrieved:openalex:W4402952411",
+        "age_band": "0-2y",
+        "confidence": "high",
+        "residual_problem": "An image-level likelihood mismatch says that evidence is surprising under a real-image model, not which formation event generated it or whether competing events are distinguishable.",
+        "is_frontier_leaf": true
+      },
+      {
+        "node_id": "n3",
+        "method": "SPAI masked spectral real-image modeling",
+        "move": "Localized real-image modeling in the frequency domain and aggregated spectral reconstruction similarity at native resolution.",
+        "parent": "n2",
+        "provenance": "retrieved:openalex:W4413144629",
+        "age_band": "0-2y",
+        "confidence": "high",
+        "residual_problem": "A spectral out-of-distribution score conflates camera/process variation, global resampling, and localized synthesis and has no posterior or abstention semantics for compatible histories.",
+        "is_frontier_leaf": true
+      },
+      {
+        "node_id": "n4",
+        "method": "B-Free semantically aligned binary forensic training",
+        "move": "Matched real and diffusion-generated content, avoided resizing bias, and added inpainted and background-restored augmentations to reduce shortcut learning.",
+        "parent": "n1",
+        "provenance": "retrieved:openalex:W4413145917",
+        "age_band": "0-2y",
+        "confidence": "high",
+        "residual_problem": "Binary supervision leaves untested whether the same forensic evidence can separate global regeneration from a local edit under matched semantic content and whether the residual uncertainty is irreducible.",
+        "is_frontier_leaf": true
+      },
+      {
+        "node_id": "n5",
+        "method": "INP-X counterfactual local-inpainting diagnosis",
+        "move": "Restored source pixels outside an edited region to expose detectors that rely on global VAE reconstruction artifacts instead of generated local content.",
+        "parent": "n4",
+        "provenance": "retrieved:user_ref:arxiv_id:2602.00192",
+        "age_band": "0-2y",
+        "confidence": "high",
+        "residual_problem": "Showing a global shortcut does not yield a calibrated factorization of camera descent, global resampling, local synthesis, and semantic intervention from one final image, or define when that factorization is impossible.",
+        "is_frontier_leaf": true
+      },
+      {
+        "node_id": "c0",
+        "method": "camera identification from sensor-pattern noise",
+        "move": "Used device-specific sensor residuals as source evidence through a mechanism distinct from generator-artifact classification.",
+        "parent": null,
+        "provenance": "parametric",
+        "age_band": "8-16y",
+        "confidence": "high",
+        "residual_problem": "Sensor evidence can be attenuated, spoofed, or removed by resampling and recompression.",
+        "is_frontier_leaf": false,
+        "is_collateral": true
+      },
+      {
+        "node_id": "c1",
+        "method": "pixel-level image-manipulation localization",
+        "move": "Inferred a tampered support rather than only an image-level authenticity label through local inconsistency evidence.",
+        "parent": null,
+        "provenance": "parametric",
+        "age_band": "8-16y",
+        "confidence": "high",
+        "residual_problem": "Local inconsistency need not reveal whether a detected region originated from generative synthesis, conventional editing, or a later benign process.",
+        "is_frontier_leaf": false,
+        "is_collateral": true
+      }
+    ],
+    "notes": "Retrieved nodes are grounded and citable; parametric nodes are awareness-only, used to prevent regression rather than make hard novelty claims. The shared ancestry exposes the inherited binary-authenticity assumption: all frontier leaves convert evidence into a real-versus-generated or real-distribution-deviation decision rather than test whether that decision is sufficient for compositional formation history. The collateral camera-PRNU and manipulation-localization families attacked related source/localization residuals through different mechanisms and are neither gap sites nor shared ancestors. A cure is an existing-node regression only if it names a concrete prior method and move; otherwise the lineage remains deliberately non-suppressive."
+  },
+  "domain_pattern_distribution": {
+    "n_total": 37,
+    "n_on_topic": 21,
+    "patterns": [
+      {
+        "pattern_id": "assumption_audit_and_pivot",
+        "count": 3,
+        "share": 0.14,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "architectural_operator_substitution",
+        "count": 6,
+        "share": 0.29,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "generative_process_redesign",
+        "count": 0,
+        "share": 0.0,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "controlled_diagnostic_design",
+        "count": 5,
+        "share": 0.24,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "unify_into_shared_representation",
+        "count": 4,
+        "share": 0.19,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "reframe_as_solvable_object",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "self_supervised_signal_engineering",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "structural_prior_encoding",
+        "count": 4,
+        "share": 0.19,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "algebraic_equivalence_unification",
+        "count": 0,
+        "share": 0.0,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "heterogeneous_decomposition",
+        "count": 6,
+        "share": 0.29,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "decompose_and_delegate",
+        "count": 2,
+        "share": 0.1,
+        "saturation_band": "mid_frequency"
+      },
+      {
+        "pattern_id": "relax_discrete_search_to_continuous",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "adapt_via_conditioning",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "characterize_limit_then_surpass",
+        "count": 0,
+        "share": 0.0,
+        "saturation_band": "untested"
+      },
+      {
+        "pattern_id": "targeted_self_supervised_objective",
+        "count": 1,
+        "share": 0.05,
+        "saturation_band": "untested"
+      }
+    ],
+    "saturation_threshold_saturated": 0.5,
+    "saturation_threshold_untested_count": 1,
+    "notes": "Architectural operator substitution and heterogeneous decomposition are the most-used patterns (6/21 each); their closest papers usually improve feature capture or coverage while retaining a flat authenticity decision that does not resolve formation-history ambiguity."
+  },
+  "state": "proceed",
+  "ood_reasons": [],
+  "remedial_steps": []
+}

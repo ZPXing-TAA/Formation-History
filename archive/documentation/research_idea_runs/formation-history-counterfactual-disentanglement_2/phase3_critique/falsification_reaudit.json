@@ -1,0 +1,12 @@
+{
+  "falsification_structure_check": {
+    "minimal_experiment_named": "yes",
+    "outcome_metric_named": "yes",
+    "load_bearing_variable": "the source-block counterfactual residual margin M_cf=[cos(delta_R,delta_B)+cos(delta_G,delta_L)]/2-[cos(delta_R,delta_L)+cos(delta_B,delta_G)]/2",
+    "negative_control_target": "outcome_metric",
+    "verdict": "sound",
+    "reasoning": "The paragraph specifies a source-split 2,000-image four-history experiment and names downstream history-set outcomes with the expected directions. Its family-membership permutation control changes exact-history macro accuracy and wrong-singleton rate rather than merely forcing M_cf to change; the prior experiment, metrics, M_cf claim, and residual-basis control remain substantively intact, with only the authorized frozen second-pipeline transfer arm added."
+  },
+  "verdict": "advance",
+  "verdict_rationale": "The rewritten prediction clears every falsification-structure requirement and the strengthen-only transfer addition preserves the original falsification design. Proceed to Phase 4 using phase3_revise/final_candidate.json."
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "fhv2_p6_flux1_fill_agent_review_input_v2",
+  "reviewer_type": "agent_unblinded_visual_review_not_human_gold",
+  "cases": [
+    {
+      "operation_family": "attribute_modify",
+      "operation_correctness": "fail_color_target_not_achieved",
+      "atomicity": "pass_localized_edit",
+      "target_geometry": "improved_vs_r2_but_not_exactly_preserved",
+      "boundary_transition": "pass_no_obvious_boundary_seam",
+      "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+      "go_no_go": "NO_GO_current_r3_recipe",
+      "finding": "The lower-strength r3 attempt preserves the rose silhouette substantially better than r2, but the petals remain pink-magenta rather than saturated cobalt blue. This rejects only this fixed-seed r3 recipe attempt; it does not reject FLUX.1 Fill or attribute modification as a class."
+    },
+    {
+      "operation_family": "entity_remove",
+      "operation_correctness": "pass_target_removed_and_background_reconstructed",
+      "atomicity": "pass_no_extra_subject_introduced",
+      "target_geometry": "not_applicable_background_continuity_pass",
+      "boundary_transition": "pass_rock_texture_is_locally_coherent",
+      "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+      "go_no_go": "GO_expand_quota_zero_qualification",
+      "finding": "The bird and its contact patch are removed, and the exposed region continues the sunlit rock without an obvious silhouette remnant or hard seam. This single attempt supports a larger quota-zero qualification cell, not production admission."
+    },
+    {
+      "operation_family": "entity_replace",
+      "operation_correctness": "pass_dog_replaced_by_single_fox",
+      "atomicity": "pass_single_local_replacement",
+      "target_geometry": "pass_location_scale_and_snow_contact_plausible",
+      "boundary_transition": "pass_with_minor_paw_contact_review_needed",
+      "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+      "go_no_go": "GO_expand_quota_zero_qualification",
+      "finding": "A single fox replaces the dog at comparable scale and position. The body and snow contact are plausible at detector resolution, although paw/contact detail should remain a dedicated review item in expanded qualification."
+    },
+    {
+      "operation_family": "entity_add",
+      "operation_correctness": "partial_single_red_boat_added_wake_reflection_weak",
+      "atomicity": "pass_single_local_addition",
+      "target_geometry": "pass_scale_perspective_and_water_placement",
+      "boundary_transition": "pass_no_obvious_rectangular_envelope_seam",
+      "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+      "go_no_go": "GO_expand_quota_zero_qualification_with_effect_support_review",
+      "finding": "The attempt adds exactly one red small boat at a plausible mid-distance scale and water position, without exposing the rectangular causal envelope. The requested wake and local reflection are weak or absent, so expanded quota-zero qualification must score effect-support compliance separately; this is not production admission."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": "fhv2_flux_family_candidate_audit_v2",
+  "checked_at": "2026-07-27T18:03:01Z",
+  "scope": "read_only_hugging_face_hub_and_installed_diffusers_signature_audit",
+  "quota_credit": 0,
+  "formal_admission": false,
+  "commands": [
+    "hf models list --author black-forest-labs --limit 100 --format json",
+    "hf models list --search flux inpaint --limit 100 --format json",
+    "hf models list --search flux fill --limit 100 --format json"
+  ],
+  "runtime": {
+    "host": "ss420h",
+    "diffusers_version": "0.39.0"
+  },
+  "official_mask_native_candidates": [
+    {
+      "repo_id": "black-forest-labs/FLUX.1-Fill-dev",
+      "pipeline": "FluxFillPipeline",
+      "binary_mask_parameter": "mask_image",
+      "classification": "strict_P6_mask_native",
+      "independent_from_current_candidate": false,
+      "status": "current_qualification_candidate_only"
+    }
+  ],
+  "official_non_mask_native_editors": [
+    {
+      "repo_id": "black-forest-labs/FLUX.1-Kontext-dev",
+      "pipeline": "FluxKontextPipeline",
+      "observed_primary_inputs": ["image", "prompt"],
+      "binary_mask_parameter_present": false,
+      "classification": "P5_or_diagnostic_not_strict_P6"
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.2-dev",
+      "pipeline": "Flux2Pipeline",
+      "observed_primary_inputs": ["image", "prompt"],
+      "binary_mask_parameter_present": false,
+      "classification": "P5_or_diagnostic_not_strict_P6"
+    },
+    {
+      "repo_id": "black-forest-labs/FLUX.2-klein-4B_or_9B",
+      "pipeline": "Flux2KleinPipeline",
+      "observed_primary_inputs": ["image", "prompt"],
+      "binary_mask_parameter_present": false,
+      "classification": "P5_or_diagnostic_not_strict_P6"
+    }
+  ],
+  "community_mask_related_candidates": [
+    {
+      "repo_id": "alimama-creative/FLUX.1-dev-Controlnet-Inpainting-Beta",
+      "basis": "base_model:black-forest-labs/FLUX.1-dev",
+      "classification": "community_controlnet_derivative_not_official_independent_FLUX_family",
+      "launch_status": "not_downloaded_not_launched",
+      "blockers": [
+        "not_an_official_BFL_model_family",
+        "license_and_redistribution_not_frozen",
+        "runtime_recipe_and_binary_mask_contract_not_qualified"
+      ]
+    }
+  ],
+  "same_family_derivatives": "quantizations, mirrors, LoRAs and fine-tunes of FLUX.1-Fill-dev do not establish an independent producer/model family",
+  "conclusion": {
+    "independent_official_high_confidence_mask_native_FLUX_family_found": false,
+    "second_family_smoke_started": false,
+    "fallback_substitution_performed": false
+  }
+}

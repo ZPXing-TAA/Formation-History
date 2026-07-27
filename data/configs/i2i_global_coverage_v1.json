@@ -1,0 +1,292 @@
+{
+  "schema_version": "formation_history_part4_i2i_global_coverage_v1",
+  "plan_id": "formation_history_part4_i2i_global_v1_20260725",
+  "history_label": "i2i_global",
+  "plan_status": "coverage_initial_tranche_sampling_and_label_policy_frozen_final_count_and_recipes_pending",
+  "execution_status": "dry_run_planner_implemented_qualification_not_executed",
+  "split_status": "deferred_pending_split",
+  "counts": {
+    "initial_primary_shared_anchor_count": 300,
+    "initial_reserve_anchor_count": 300,
+    "primary_editor_count": 4,
+    "initial_primary_attempt_cell_count": 1200,
+    "initial_accepted_tranche_per_editor": 300,
+    "initial_total_accepted_tranche": 1200,
+    "final_accepted_target_per_editor": null,
+    "final_total_accepted_target": null,
+    "final_count_status": "TBD_after_Part1",
+    "final_count_basis": "deduplicated_union_of_initial_tranche_camera_semantic_coverage_expansion_and_required_part5_paired_core_controls",
+    "accepted_child_per_anchor_editor_cell": 1,
+    "four_way_complete_case_required": false
+  },
+  "panels": {
+    "initial_shared_primary_panel": "all_1200_preregistered_initial_primary_cells_with_all_attempts_and_failures_retained",
+    "initial_quota_completion_pool": "300_accepted_per_editor_using_preregistered_stratified_reserve_when_needed",
+    "coverage_expansion_pool": "TBD_after_Part1_by_camera_dataset_semantic_stratum_and_operation_eligibility_gaps",
+    "shared_complete_case_panel": "natural_intersection_of_primary_anchors_accepted_by_all_four_editors"
+  },
+  "label_truth": {
+    "policy_ref": "fa_qwen_dense_v2",
+    "scope": "full_image",
+    "S": {
+      "status": "observed_after_content_preservation_qa",
+      "constant_value": 0
+    },
+    "G": {
+      "status": "observed_policy_derived_after_recipe_qualification",
+      "constant_value": 1,
+      "assignment_basis": "registered_global_ai_regeneration_recipe"
+    },
+    "C": {
+      "status": "observed_mvp_policy_constant",
+      "constant_value": 0
+    },
+    "B": {
+      "status": "observed_constant",
+      "constant_value": 0
+    }
+  },
+  "source_policy": {
+    "source_history_label": "real",
+    "current_scope_id": "raise-fivek-all-k64-v1",
+    "current_scope_status": "frozen_for_part4_qualification_planning",
+    "semantic_assignment_ref": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/finalization-v1-20260725/semantic-plan/raise-fivek-all-k64-v1/semantic_assignments.jsonl",
+    "semantic_assignment_sha256": "sha256:deac4077f464ea7aace51cab5857d1f58397b7a9b47b8b5b7fae33d6d78d10c2",
+    "semantic_assignment_record_count": 12822,
+    "semantic_assignment_records_by_dataset": {
+      "RAISE": 7822,
+      "MIT-Adobe FiveK": 5000
+    },
+    "source_manifest_ref": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/finalization-v1-20260725/semantic-embedding-v1/qwen3vl2b_input_manifest_v3_formal.jsonl",
+    "source_manifest_sha256": "sha256:1298832a49cb9d493aa9d4aba62f151cded99eed80df12ad932fdc1428a335fb",
+    "semantic_cluster_count": 64,
+    "selection_seed": 20260726,
+    "semantic_sampling_method": "unique_lineage_dataset_x_k64_stratified",
+    "current_qualification_datasets": [
+      "RAISE",
+      "MIT-Adobe FiveK"
+    ],
+    "future_dataset_expansion_status": "pending_separate_decision_not_used_by_current_part4_planner",
+    "fivek_lineage_policy": "one_aXXXX_generation_representative_per_anchor_DNG_and_A_through_E_variants_never_independent",
+    "upstream_split_policy": "retain_frozen_root_split_as_lineage_metadata_but_emit_part4_pending_split",
+    "shared_primary_anchors_across_all_editors": true,
+    "independent_root_lineage_required": true,
+    "primary_manifest_preregistered_and_hashed": true,
+    "reserve_manifest_preregistered_ranked_and_hashed": true,
+    "reserve_replacement_cell": "same_upstream_lineage_split_dataset_and_semantic_stratum",
+    "local_modification_rights_required": true,
+    "cloud_upload_rights_required_for": [
+      "gpt_image_2_edit"
+    ]
+  },
+  "attempt_and_replacement_policy": {
+    "technical_retry_limit": null,
+    "technical_retry_limit_status": "freeze_from_pilot_before_formal_generation",
+    "retry_parameters_must_remain_constant": true,
+    "semantic_failure_repeated_selection_forbidden": true,
+    "first_passing_attempt_enters_quota": true,
+    "best_of_successes_selection_forbidden": true,
+    "retain_all_attempts_and_failures": true,
+    "report_first_pass_failure_rate": true,
+    "report_after_retry_acceptance_rate": true,
+    "report_failure_reasons_by_editor": true
+  },
+  "formal_recipe_policy": {
+    "canonical_recipe_count_per_editor": 1,
+    "recipe_freeze_time": "after_qualification_pilot_before_formal_generation",
+    "production_preset_sweep": false,
+    "strength_bucket_quota": false,
+    "conditioning_packet_required_per_anchor": true,
+    "model_specific_fixed_adapter_template_allowed": true,
+    "per_image_freeform_prompt_tuning_forbidden": true,
+    "observed_effect_score_role": "diagnostic_only"
+  },
+  "qualification_pilot": {
+    "required": true,
+    "anchor_count_min": 12,
+    "anchor_count_max": 20,
+    "default_anchor_count": 16,
+    "disjoint_from_primary_and_reserve": true,
+    "quota_credit": 0,
+    "status": "not_started",
+    "purposes": [
+      "access_and_rights_preflight",
+      "full_canvas_recipe_qualification",
+      "canonical_recipe_selection",
+      "part5_four_operation_qualification",
+      "content_preservation_rubric_calibration",
+      "technical_retry_limit_freeze",
+      "reserve_size_estimation",
+      "cost_latency_and_failure_rate_estimation"
+    ]
+  },
+  "editors": [
+    {
+      "editor_id": "sdxl_img2img",
+      "display_name": "SDXL img2img",
+      "collection_requirement": "mandatory",
+      "access_mode": "open/local",
+      "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+      "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+      "pipeline_class": "StableDiffusionXLImg2ImgPipeline",
+      "initial_accepted_tranche": 300,
+      "final_accepted_target": null,
+      "canonical_recipe_id": null,
+      "recipe_status": "pending_pilot_freeze",
+      "g_evidence_tier": "open_runner_trace",
+      "rights_snapshot_ref": null
+    },
+    {
+      "editor_id": "flux_1_kontext_dev",
+      "display_name": "FLUX.1 Kontext-dev",
+      "collection_requirement": "mandatory",
+      "access_mode": "open/local_gated",
+      "model_id": "black-forest-labs/FLUX.1-Kontext-dev",
+      "revision": "24e9dedc4ef646698dc8eb4e18ae2cec3c9fea0d",
+      "pipeline_class": "FluxKontextPipeline",
+      "initial_accepted_tranche": 300,
+      "final_accepted_target": null,
+      "canonical_recipe_id": null,
+      "recipe_status": "pending_pilot_freeze",
+      "g_evidence_tier": "open_runner_trace",
+      "rights_snapshot_ref": null
+    },
+    {
+      "editor_id": "qwen_image_edit_2511",
+      "display_name": "Qwen-Image-Edit-2511",
+      "collection_requirement": "mandatory",
+      "access_mode": "open/local",
+      "model_id": "Qwen/Qwen-Image-Edit-2511",
+      "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+      "pipeline_class": "QwenImageEditPlusPipeline",
+      "initial_accepted_tranche": 300,
+      "final_accepted_target": null,
+      "canonical_recipe_id": null,
+      "recipe_status": "pending_pilot_freeze",
+      "g_evidence_tier": "open_runner_trace",
+      "rights_snapshot_ref": null
+    },
+    {
+      "editor_id": "gpt_image_2_edit",
+      "display_name": "GPT-image-2 edit",
+      "collection_requirement": "mandatory",
+      "access_mode": "closed/api",
+      "model_id": "gpt-image-2",
+      "api_endpoint": "/v1/images/edits",
+      "model_id_policy": "use_official_public_model_id_and_record_actual_slug_or_snapshot_returned_during_collection_window",
+      "input_fidelity": "fixed_high_by_provider",
+      "seed_control": "unavailable",
+      "initial_accepted_tranche": 300,
+      "final_accepted_target": null,
+      "canonical_recipe_id": null,
+      "recipe_status": "pending_pilot_freeze",
+      "g_evidence_tier": "opaque_api_operational",
+      "rights_snapshot_ref": null
+    }
+  ],
+  "workflow_contracts": {
+    "planner": "code/i2i_global_workflow/i2i_global_workflow/planning.py",
+    "editor_registry": "code/i2i_global_workflow/registries/editors.json",
+    "schemas": {
+      "anchor_manifest_record": "code/i2i_global_workflow/schemas/anchor_manifest_record_v1.schema.json",
+      "conditioning_packet": "code/i2i_global_workflow/schemas/conditioning_packet_v1.schema.json",
+      "qualification_task": "code/i2i_global_workflow/schemas/qualification_task_v1.schema.json",
+      "attempt_ledger": "code/i2i_global_workflow/schemas/attempt_ledger_v1.schema.json",
+      "qa_record": "code/i2i_global_workflow/schemas/qa_record_v1.schema.json",
+      "admission_audit": "code/i2i_global_workflow/schemas/admission_audit_v1.schema.json"
+    },
+    "legacy_local_editing_runner_reused": false,
+    "dry_run_only": true
+  },
+  "gpt_image_2_admission_gate": {
+    "mask_or_local_roi_supplied": false,
+    "independent_full_raster_response_required": true,
+    "client_source_overlay_or_passthrough_forbidden": true,
+    "nontrivial_full_canvas_reconstruction_evidence_required": true,
+    "request_response_model_slug_and_collection_window_auditable": true,
+    "failure_disposition": "retain_in_collection_analysis_ledger_exclude_from_strict_i2i_global_manifest"
+  },
+  "qa_policy": {
+    "paired_source_output_review_required": true,
+    "human_review_fraction_of_accepted_candidates": 1.0,
+    "second_review_for_all_borderline": true,
+    "random_second_review_fraction_of_accepted": 0.1,
+    "disagreement_expansion_threshold": null,
+    "disagreement_expansion_threshold_status": "freeze_from_pilot_before_formal_generation",
+    "semantic_change_hard_reject_from_strict_quota": true,
+    "semantic_failures_retained_as_diagnostic": true,
+    "one_perceptual_metric": true,
+    "one_global_semantic_metric": true,
+    "conditional_ocr_face_object_relation_checks": true,
+    "accepted_output_semantic_reconciliation_required": true
+  },
+  "required_sample_ledger_fields": [
+    "anchor_manifest_id",
+    "anchor_manifest_sha256",
+    "anchor_id",
+    "root_source_id",
+    "lineage_group_id",
+    "source_dataset",
+    "semantic_stratum",
+    "panel_role",
+    "selection_rank",
+    "anchor_block_id",
+    "editor_id",
+    "editor_revision",
+    "canonical_recipe_id",
+    "canonical_recipe_sha256",
+    "conditioning_packet_id",
+    "conditioning_packet_sha256",
+    "seed_or_null",
+    "seed_control_level",
+    "attempt_index",
+    "request_id",
+    "collection_window_id",
+    "input_sha256",
+    "output_sha256",
+    "qa_status",
+    "semantic_preservation_status",
+    "global_regeneration_evidence_status",
+    "failure_reason",
+    "replacement_for_anchor_id",
+    "pool_inclusion",
+    "shared_complete_case",
+    "rights_snapshot_ref",
+    "part5_pair_eligibility_key"
+  ],
+  "conditional_part5_pair_fields": {
+    "assign_only_when_promoted_to_paired_core": [
+      "paired_group_id",
+      "paired_control_sample_ids"
+    ],
+    "do_not_preallocate_empty_pairs": true
+  },
+  "future_part5_linkage": {
+    "status": "two_pool_pairing_policy_frozen_counts_pending_part1",
+    "pairing_term": "matched_controlled_sibling",
+    "full_part4_to_part5_pairing_required": false,
+    "paired_core_count": null,
+    "broad_part5_pool_allowed": true,
+    "existing_exact_match_part4_control_reused_without_duplicate_generation": true,
+    "exact_match_axes": [
+      "real_source",
+      "editor_revision",
+      "canonical_base_recipe_and_hyperparameters",
+      "geometry",
+      "postprocess",
+      "seed_or_noise_when_controllable"
+    ],
+    "opaque_random_pair_label": "matched_sibling_opaque_random"
+  },
+  "formal_generation_gates": [
+    "raise_fivek_current_scope_and_source_manifest_hashes_frozen",
+    "future_dataset_expansion_decided_or_explicitly_deferred",
+    "final_count_and_coverage_expansion_manifests_frozen",
+    "primary_and_reserve_anchor_manifests_frozen_and_hashed",
+    "source_modification_and_cloud_upload_rights_passed",
+    "editor_revisions_and_rights_snapshots_frozen",
+    "qualification_pilot_passed",
+    "one_canonical_recipe_per_editor_frozen",
+    "retry_and_human_qa_escalation_thresholds_frozen"
+  ]
+}

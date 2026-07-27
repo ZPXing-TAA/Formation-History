@@ -1,0 +1,255 @@
+{
+  "title": "History Sets: Counterfactual Calibration for Abstaining Image Provenance",
+  "method_name": "Counterfactual History-Set Calibration (CHSC)",
+  "abstract_draft": "AI-image forensics increasingly operates on final RGB pixels after generation, editing, recompression, and resizing, yet the same visible evidence can be consistent with several formation histories. B-Free reduces semantic and formatting shortcuts but retains a binary generated-image target [openalex:W4413145917], while SPAI maps spectral deviation to a global out-of-distribution score [openalex:W4413144629]; neither determines when camera descent, global generator resampling, and local synthesis are observationally confusable. We propose Counterfactual History-Set Calibration (CHSC), which constructs source-matched four-history families, learns orthogonal global-resampling and local-synthesis residual bases over frozen DINOv2 tokens, predicts history and event posteriors, and conformally returns either a singleton provenance decision or a compatible-history abstention set. The proposal is falsified if source-family permutation does not degrade exact-history inference, if a residual-basis probe cannot recover the gain, or if JPEG-75 and 0.5x resizing fail to enlarge compatible sets when global and local histories lose separability while binary AUC remains stable. A frozen transfer arm on a second provenance-logged reconstruction/inpainting pipeline further tests whether the residual ordering is construction-specific. The expected outcome is not universally unique provenance recovery, but calibrated class-conditional coverage, fewer confidently wrong histories, and an explicit operational boundary between identifiable formation evidence and necessary abstention.",
+  "core_claim": "Source-matched counterfactual residuals plus source-family conformal calibration can convert final-RGB provenance inference from a forced four-way label into a calibrated compatible-history set that abstains as global and local formation paths become observationally confusable.",
+  "sub_claims": [
+    {
+      "id": "c1",
+      "statement": "A four-member source-matched family isolates whole-image resampling from within-ROI synthesis while holding source content, semantic operation, prompt, seed, and ROI fixed.",
+      "supports_which_aspect": "Closes the confounding component of the bottleneck by supplying an external construction oracle for global-versus-local history."
+    },
+    {
+      "id": "c2",
+      "statement": "Paired residual alignment and global/local orthogonality produce formation-effect features that retain exact-history information beyond a generic four-way DINOv2 head.",
+      "supports_which_aspect": "Closes the mechanism-identification component by separating source content from global-resampling and local-synthesis effects."
+    },
+    {
+      "id": "c3",
+      "statement": "Class-conditional conformal calibration over exchangeable source families yields 90%-target compatible-history coverage and exposes ambiguity through set size and wrong-singleton rate.",
+      "supports_which_aspect": "Closes the calibrated-uncertainty component by replacing compulsory argmax decisions with operational abstention."
+    },
+    {
+      "id": "c4",
+      "statement": "Directional survival of residual ordering and history-set behavior on an independently implemented provenance-logged pipeline provides bounded evidence that the learned distinction is not specific to one COCO/SDXL renderer.",
+      "supports_which_aspect": "Addresses the ecological-validity boundary of the controlled diagnostic without expanding the claim beyond declared formation histories."
+    }
+  ],
+  "key_equations": [
+    {
+      "id": "e1",
+      "linked_step_id": "S5",
+      "latex": "\\delta_R=\\frac{1}{|J|}\\sum_{j\\in J}(u_j(x_R)-u_j(x_C)),\\quad \\delta_B=\\frac{1}{|\\bar m|}\\sum_{j\\notin m}(u_j(x_G)-u_j(x_L))",
+      "description": "Two matched residuals estimate the shared whole-image resampling effect from reconstruction and restored-background contrasts.",
+      "description_zh": "两组匹配残差分别从重建对比与背景恢复对比中估计共同的全图重采样效应。"
+    },
+    {
+      "id": "e2",
+      "linked_step_id": "S5",
+      "latex": "\\delta_G=\\frac{1}{|m|}\\sum_{j\\in m}(u_j(x_G)-u_j(x_R)),\\quad \\delta_L=\\frac{1}{|m|}\\sum_{j\\in m}(u_j(x_L)-u_j(x_C))",
+      "description": "Within-ROI residuals estimate local semantic synthesis under globally resampled and camera-background paths.",
+      "description_zh": "ROI 内残差分别在全图重采样路径和相机背景路径下估计局部语义合成效应。"
+    },
+    {
+      "id": "e3",
+      "linked_step_id": "S5",
+      "latex": "M_{cf}=\\frac{\\cos(\\delta_R,\\delta_B)+\\cos(\\delta_G,\\delta_L)}{2}-\\frac{\\cos(\\delta_R,\\delta_L)+\\cos(\\delta_B,\\delta_G)}{2}",
+      "description": "The counterfactual residual margin rewards within-effect alignment and penalizes global/local cross-alignment.",
+      "description_zh": "反事实残差间隔奖励同类效应对齐，并惩罚全局效应与局部效应的交叉对齐。"
+    },
+    {
+      "id": "e4",
+      "linked_step_id": "S6",
+      "latex": "q_\\theta(h\\mid x)=\\operatorname{softmax}_h(a_h(x)/T),\\quad h\\in\\{C,R,G,L\\}",
+      "description": "The calibrated four-history posterior supports both exact histories and event-level marginal probabilities.",
+      "description_zh": "校准后的四历史后验同时支持精确历史判断与事件级边缘概率。"
+    },
+    {
+      "id": "e5",
+      "linked_step_id": "S7",
+      "latex": "\\tau_h=Q_{\\lceil(n_h+1)(1-\\alpha)\\rceil/n_h}\\bigl(\\{1-q_\\theta(h\\mid x_i):y_i=h\\}\\bigr),\\quad \\Gamma_\\alpha(x)=\\{h:1-q_\\theta(h\\mid x)\\le\\tau_h\\}",
+      "description": "Family-level class-conditional quantiles convert posterior scores into a compatible-history set with target coverage.",
+      "description_zh": "基于来源家族的类别条件分位数把后验分数转换为具有目标覆盖率的兼容历史集合。"
+    }
+  ],
+  "method_flow": {
+    "high_level_pipeline": "CHSC first renders source-disjoint four-member history families that vary whole-image resampling and local synthesis while fixing the source, semantic operation, prompt, seed, and ROI. Frozen DINOv2 patch tokens pass through a small trainable projection whose paired residual objective aligns repeated global and local effects while separating the two bases. A four-history head and patch head then produce history probabilities, event marginals, and a camera-descent map from one final RGB image. Validation-family temperature scaling and separate source-family conformal calibration convert those outputs into either a singleton history or an explicit compatible-history set, after which grouped metrics and mechanism controls test whether the claimed residual structure and abstention behavior survive perturbations and a held-out rendering pipeline.",
+    "steps": [
+      {
+        "step_id": "S1",
+        "title": "Block sources before rendering",
+        "what_changes": "Assign each MS-COCO source image and instance mask to exactly one train, validation, calibration, or test partition before generating any derivative, producing a source-disjoint manifest.",
+        "why_this_step": "The observation model is family-dependent, so source-level blocking is required for valid generalization estimates and exchangeable conformal units.",
+        "linked_component": "engineering",
+        "linked_falsification": "metric_specification",
+        "input": "MS-COCO 2017 photographs and instance masks",
+        "output": "Source-disjoint split manifest"
+      },
+      {
+        "step_id": "S2",
+        "title": "Render matched history families",
+        "what_changes": "For each source, render the no-edit reconstruction x_R and ordinary inpaint x_G with logged SDXL settings, then create x_L by restoring x_C outside the mask, yielding F=(x_C,x_R,x_G,x_L,m) and an external construction oracle.",
+        "why_this_step": "The controlled diagnostic closes the global-versus-local confounding gap by varying formation path while holding source, operation, prompt, seed, and ROI fixed.",
+        "linked_component": "engineering",
+        "linked_falsification": "mechanism_distinguisher",
+        "input": "Source manifest, replacement prompts, seeds, masks, and SDXL checkpoints",
+        "output": "Provenance-logged four-history families"
+      },
+      {
+        "step_id": "S3",
+        "title": "Stratify postprocessing ambiguity",
+        "what_changes": "Apply the declared JPEG, WebP, bicubic-resize, and Gaussian-blur transformations after rendering to every member while retaining the original family and split identifiers.",
+        "why_this_step": "The proposal predicts that destructive processing should enlarge compatible sets specifically when history evidence becomes less separable, not merely reduce binary detection performance.",
+        "linked_component": "engineering",
+        "linked_falsification": "metric_specification",
+        "input": "Rendered families and perturbation specifications",
+        "output": "Perturbation-stratified, source-linked families"
+      },
+      {
+        "step_id": "S4",
+        "title": "Encode final RGB evidence",
+        "what_changes": "Run frozen DINOv2 ViT-B/14 on 518-pixel crops, cache patch tokens z_j, and pass them to a trainable two-layer projection phi without exposing source images or masks at inference.",
+        "why_this_step": "A fixed strong encoder confines the contribution to formation-aware residual learning and calibration rather than attributing gains to backbone scaling.",
+        "linked_component": "engineering",
+        "linked_falsification": "mechanism_distinguisher",
+        "input": "Single final RGB images",
+        "output": "Cached patch-token grids and projected tokens u_j"
+      },
+      {
+        "step_id": "S5",
+        "title": "Learn formation-effect residual bases",
+        "what_changes": "Form delta_R, delta_B, delta_G, and delta_L from projected tokens u_j, minimize paired residual misalignment plus global/local cosine overlap, and backpropagate through phi to obtain two effect bases and M_cf.",
+        "why_this_step": "This is the load-bearing mechanism that removes source content through within-family contrasts and tests whether global resampling and local synthesis share transferable residual directions.",
+        "linked_component": "both",
+        "linked_falsification": "mechanism_distinguisher",
+        "input": "Complete training families, masks, and projected patch tokens",
+        "output": "Global/local residual bases and counterfactual residual margin"
+      },
+      {
+        "step_id": "S6",
+        "title": "Predict histories and event marginals",
+        "what_changes": "Jointly optimize four-history cross-entropy, ROI patch binary cross-entropy, residual alignment, and orthogonality while updating only phi and the heads; derive q_theta, pi_j, event marginals, and the camera-descent map.",
+        "why_this_step": "A structured posterior preserves distinctions that binary authenticity and global anomaly scores collapse, while the patch head connects history inference to spatial camera descent.",
+        "linked_component": "engineering",
+        "linked_falsification": "both",
+        "input": "Projected tokens, history labels, masks, and residual losses",
+        "output": "Four-history posterior, event marginals, and patch probabilities"
+      },
+      {
+        "step_id": "S7",
+        "title": "Calibrate compatible history sets",
+        "what_changes": "Fit vector temperature on validation families, aggregate nonconformity scores within each calibration source family, compute class-conditional tau_h at alpha=0.1, and return Gamma_0.1 instead of a compulsory argmax.",
+        "why_this_step": "Family-level conformal calibration operationalizes the identifiability boundary and avoids treating perturbation duplicates as independent evidence.",
+        "linked_component": "theory",
+        "linked_falsification": "metric_specification",
+        "input": "Validation and calibration family posteriors",
+        "output": "Calibrated singleton decisions or compatible-history abstention sets"
+      },
+      {
+        "step_id": "S8",
+        "title": "Measure history-set behavior",
+        "what_changes": "Compute exact-history macro accuracy, wrong-singleton rate, class-conditional coverage, mean set size, binary AUC, and camera-descent IoU with source-family bootstrap intervals against the declared detector baselines.",
+        "why_this_step": "These metrics distinguish useful abstention from generic confidence loss and test the prediction that ambiguity can grow while binary discrimination changes little.",
+        "linked_component": "engineering",
+        "linked_falsification": "metric_specification",
+        "input": "Calibrated outputs, construction oracle, perturbation strata, and baseline predictions",
+        "output": "Grouped estimates of identification, abstention, coverage, and localization"
+      },
+      {
+        "step_id": "S9",
+        "title": "Stress-test the residual mechanism",
+        "what_changes": "Recompute training with permuted family membership and with lambda_cf=0, fit a residual-basis-only linear probe, and freeze the full model for a provenance-logged second-pipeline transfer arm.",
+        "why_this_step": "Permutation, orthogonality removal, basis sufficiency, and directional transfer separate the proposed formation mechanism from shortcut learning and construction-specific artifacts.",
+        "linked_component": "engineering",
+        "linked_falsification": "mechanism_distinguisher",
+        "input": "Training families, learned residual bases, and independently rendered transfer families",
+        "output": "Negative-control, positive-control, and transfer evidence for the claimed mechanism"
+      }
+    ],
+    "design_reasoning_echo": "The design treats the source-matched rendering family as both the intervention needed to isolate global versus local formation effects and the statistical unit needed for calibration, avoiding separate modules with inconsistent estimands. It deliberately rejects a PRNU-plus-localization ensemble, which would revert to camera identification and generic tamper localization, and a global spectral-surprise vector, which would collapse the same histories as SPAI. The contribution is therefore not conformal prediction alone: it is the combination of a declared four-history estimand, coupled source/prompt/seed/ROI residual contrasts, family-aware calibration, and a set-valued forensic action. Claims remain scoped to the four construction paths and to exchangeable source-disjoint families, with postprocessing variants aggregated within family rather than treated as independent samples."
+  },
+  "plain_method_steps_en": [
+    {
+      "step_id": "S1",
+      "what_to_do": "Before rendering derivatives, assign every MS-COCO 2017 source photograph and instance mask to exactly one training, validation, calibration, or test partition. The output is a source-disjoint split manifest.",
+      "why_this_makes_sense": "Because observations are organized as source families, blocking at the source level is necessary for valid generalization estimates and exchangeable conformal calibration units."
+    },
+    {
+      "step_id": "S2",
+      "what_to_do": "For each source, use logged SDXL settings to render the no-edit reconstruction x_R and ordinary inpaint x_G, then create x_L by restoring x_C outside the mask. Keep the replacement prompt, seed, mask, and checkpoint records, and output the four-history family F=(x_C,x_R,x_G,x_L,m) with an external construction oracle.",
+      "why_this_makes_sense": "The family changes the formation path while holding the source, semantic operation, prompt, seed, and ROI fixed, which directly controls the confounding between global and local effects."
+    },
+    {
+      "step_id": "S3",
+      "what_to_do": "After rendering, apply the declared JPEG, WebP, bicubic-resize, and Gaussian-blur transformations to every family member while retaining the original family and split identifiers. The output is a perturbation-stratified, source-linked collection.",
+      "why_this_makes_sense": "The proposal predicts that destructive processing enlarges compatible-history sets when formation evidence becomes less separable, rather than merely lowering binary detection performance."
+    },
+    {
+      "step_id": "S4",
+      "what_to_do": "Run frozen DINOv2 ViT-B/14 on 518-pixel crops, cache patch tokens z_j, and send them through a trainable two-layer projection φ to produce u_j. At inference, provide only one final RGB image, without its source image or mask.",
+      "why_this_makes_sense": "Using a fixed strong encoder keeps the claimed contribution focused on formation-aware residual learning and calibration instead of backbone scaling."
+    },
+    {
+      "step_id": "S5",
+      "what_to_do": "From projected tokens u_j, form the matched residuals delta_R, delta_B, delta_G, and delta_L. Minimize paired residual misalignment and global/local cosine overlap, and backpropagate through φ to learn separate global and local effect bases and the counterfactual residual margin M_cf.",
+      "why_this_makes_sense": "Within-family contrasts remove source content and test whether global resampling and local synthesis have transferable residual directions."
+    },
+    {
+      "step_id": "S6",
+      "what_to_do": "Update only φ and the prediction heads while jointly optimizing four-history cross-entropy, ROI patch binary cross-entropy, residual alignment, and orthogonality. Produce q_theta, patch probabilities pi_j, event marginals, and a camera-descent map from projected tokens, history labels, masks, and residual losses.",
+      "why_this_makes_sense": "A structured posterior keeps distinctions that binary authenticity and global anomaly scores merge, while the patch head links history inference to the spatial location of camera-descended pixels."
+    },
+    {
+      "step_id": "S7",
+      "what_to_do": "Fit vector temperature scaling on validation families, aggregate nonconformity scores within each calibration source family, and compute class-conditional tau_h at alpha=0.1. Return Gamma_0.1 as either a singleton decision or a compatible-history abstention set instead of forcing an argmax.",
+      "why_this_makes_sense": "Family-level conformal calibration represents the identifiability boundary and avoids counting postprocessing duplicates as independent evidence."
+    },
+    {
+      "step_id": "S8",
+      "what_to_do": "Using calibrated outputs, the construction oracle, perturbation strata, and baseline predictions, compute exact-history macro accuracy, wrong-singleton rate, class-conditional coverage, mean set size, binary area under the receiver operating characteristic curve (AUC), and camera-descent intersection over union (IoU). Report source-family bootstrap intervals against the declared detector baselines.",
+      "why_this_makes_sense": "These measures separate useful abstention from general confidence loss and test whether ambiguity can increase while binary discrimination changes little."
+    },
+    {
+      "step_id": "S9",
+      "what_to_do": "Repeat training with permuted family membership and with lambda_cf=0, fit a linear probe using only the residual bases, and freeze the full model for transfer to a second independently rendered, provenance-logged reconstruction and inpainting pipeline.",
+      "why_this_makes_sense": "The permutation control, orthogonality removal, basis-sufficiency probe, and directional transfer test whether the result comes from the proposed formation mechanism rather than shortcuts or artifacts of one construction pipeline."
+    }
+  ],
+  "plain_method_steps_zh": [
+    {
+      "step_id": "S1",
+      "what_to_do": "在生成任何衍生图像之前，把每张 MS-COCO 2017 来源照片及其实例掩码唯一分配到训练、验证、校准或测试分区，输出来源互不重叠的数据划分清单。",
+      "why_this_makes_sense": "观测样本按来源家族组织，因此必须在来源层面阻断重叠，才能得到有效的泛化估计，并满足共形校准单元的可交换性要求。"
+    },
+    {
+      "step_id": "S2",
+      "what_to_do": "对每个来源，使用有完整日志的 SDXL 设置生成无编辑重建 x_R 和普通图像修复 x_G，再把掩码外区域恢复为 x_C，得到 x_L。记录替换提示词、随机种子、掩码和检查点，输出四历史家族 F=(x_C,x_R,x_G,x_L,m) 及外部构造真值记录。",
+      "why_this_makes_sense": "该家族只改变形成路径，同时固定来源、语义操作、提示词、随机种子和 ROI，因此能直接控制全局效应与局部效应之间的混淆。"
+    },
+    {
+      "step_id": "S3",
+      "what_to_do": "渲染完成后，对家族中的每个成员应用预先声明的 JPEG、WebP、双三次缩放和高斯模糊变换，同时保留原始家族与数据分区标识，输出按扰动分层且与来源关联的历史家族。",
+      "why_this_makes_sense": "方案预测：当形成证据变得更难区分时，破坏性处理应扩大兼容历史集合，而不只是降低二元检测性能。"
+    },
+    {
+      "step_id": "S4",
+      "what_to_do": "在 518 像素裁剪图上运行冻结的 DINOv2 ViT-B/14，缓存图块 token z_j，再通过可训练的两层投影 φ 得到 u_j。推理时只输入一张最终 RGB 图像，不提供来源图像或掩码。",
+      "why_this_makes_sense": "固定强编码器可以把贡献限制在形成感知的残差学习与校准上，避免把提升归因于扩大骨干网络。"
+    },
+    {
+      "step_id": "S5",
+      "what_to_do": "从投影 token u_j 构造匹配残差 delta_R、delta_B、delta_G 和 delta_L，同时最小化成对残差错位与全局/局部余弦重叠，并通过 φ 反向传播，学习分离的全局效应基、局部效应基和反事实残差间隔 M_cf。",
+      "why_this_makes_sense": "家族内部对比可以消除来源内容，并检验全局重采样与局部合成是否具有可迁移的残差方向。"
+    },
+    {
+      "step_id": "S6",
+      "what_to_do": "只更新 φ 和预测头，同时优化四历史交叉熵、ROI 图块二元交叉熵、残差对齐与正交约束。利用投影 token、历史标签、掩码和残差损失，输出 q_theta、图块概率 pi_j、事件边缘概率和相机来源像素图。",
+      "why_this_makes_sense": "结构化后验能保留二元真实性分数和全局异常分数会合并掉的历史差异，而图块预测头把历史推断与相机来源像素的空间位置连接起来。"
+    },
+    {
+      "step_id": "S7",
+      "what_to_do": "在验证家族上拟合向量温度缩放，在每个校准来源家族内部聚合不一致度分数，并在 alpha=0.1 时计算类别条件 tau_h。返回 Gamma_0.1：它可以是单一历史，也可以是兼容历史拒判集合，而不是强制输出 argmax。",
+      "why_this_makes_sense": "家族级共形校准把可识别性边界转化为可执行规则，并避免把同一来源的后处理副本当作独立证据。"
+    },
+    {
+      "step_id": "S8",
+      "what_to_do": "基于校准输出、构造真值记录、扰动分层和基线预测，计算精确历史宏平均准确率、错误单例率、类别条件覆盖率、平均集合大小、二元受试者工作特征曲线下面积（AUC）和相机来源图交并比（IoU），并相对预先声明的检测器基线报告来源家族 bootstrap 区间。",
+      "why_this_makes_sense": "这些指标能区分有用的拒判与一般性的置信度下降，并检验歧义是否会在二元区分能力变化很小时仍然增大。"
+    },
+    {
+      "step_id": "S9",
+      "what_to_do": "分别在打乱家族成员关系和 lambda_cf=0 的条件下重新训练；仅使用残差基拟合线性探针；再冻结完整模型，将其迁移到第二条独立渲染且具有来源日志的重建与图像修复流程。",
+      "why_this_makes_sense": "家族置换、移除正交约束、残差基充分性探针和定向迁移共同检验结果是否来自所提出的形成机制，而不是捷径学习或单一构造流程的伪影。"
+    }
+  ]
+}

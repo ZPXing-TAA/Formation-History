@@ -1,0 +1,145 @@
+{
+  "gap_closure_reject_check": {
+    "entries": [
+      {
+        "gap": "No retrieved frontier leaf establishes whether a final-RGB observation supports a calibrated posterior over camera descent, global generator resampling, local generator synthesis, and semantic intervention when two or more histories induce indistinguishable evidence; this is a structural identifiability failure whose primary instance is modern edited imagery — stakes: investigators can issue confident but wrong provenance claims, while the field lacks a principled boundary between inference and abstention.",
+        "main_pattern": "reframe_as_solvable_object",
+        "sub_pattern": "C00 (Reframe as a Solvable Object)",
+        "tactical_failure_mode_quoted": "The signature failure is treating the reframing as a mechanical wrapper: taking an established attribution, decomposition, or estimation tool and pointing it at a new input granularity, a new architecture, or a new domain without re-deriving why the resulting scores are faithful to the model. These papers supply the computation but not the justification — no causal validation that the identified components actually drive behavior (only correlation), no axiomatic or soundness argument for why the proposed definition is the 'real' importance, and no confound control, so a reviewer can point to a methodological artifact (a computation-granularity difference, a degenerate zero baseline, an off-manifold perturbation) that explains the result instead.",
+        "reject_lessons_evaluated": [
+          {
+            "lesson_quoted": "Pointing an off-the-shelf decomposition at a coarser input granularity without showing the coarser units preserve the signal reads as a wrapper, not a contribution.",
+            "candidate_match": "no",
+            "reasoning": "The candidate defines four renderer-logged history atoms and evaluates exact-history, wrong-singleton, coverage, and patch IoU rather than merely applying a decomposition at a new granularity."
+          },
+          {
+            "lesson_quoted": "Porting a known attribution technique to a new architecture or domain while ignoring that technique's documented failure modes — and omitting comparisons to alternatives — leaves reviewers unable to see any unique benefit.",
+            "candidate_match": "no",
+            "reasoning": "The structured posterior is compared against B-Free, SPAI, ZED, and a four-way DINOv2 head, with explicit source-block and perturbation controls."
+          },
+          {
+            "lesson_quoted": "Proposing a new attribution definition without an axiomatic or causal argument for why it should count as ground-truth collapses the moment a reviewer asks why this is the real importance.",
+            "candidate_match": "no",
+            "reasoning": "History labels come from the independent construction log, event marginals are explicit functions of those histories, and the conformal set carries a stated class-conditional coverage guarantee rather than claiming an ungrounded attribution truth."
+          },
+          {
+            "lesson_quoted": "Conflating a methodological artifact — a computation-granularity difference, a degenerate zero baseline — with genuine signal undermines the entire premise once the confound is identified.",
+            "candidate_match": "no",
+            "reasoning": "Matched source, prompt, seed, operation, and ROI families plus family-permutation and lambda_cf controls directly test whether the formation residuals exceed construction or grouping artifacts."
+          },
+          {
+            "lesson_quoted": "Building a suppression or privacy method without formalizing the threat model leaves the central guarantee unverifiable regardless of strong empirical numbers.",
+            "candidate_match": "no",
+            "reasoning": "The candidate is neither a suppression nor privacy method and explicitly scopes its estimand and exchangeability condition."
+          },
+          {
+            "lesson_quoted": "Surveying or recombining fragmented methods without a unifying axis or a decisive controlled experiment yields a contribution reviewers dismiss as anecdotal.",
+            "candidate_match": "no",
+            "reasoning": "The shared history family F and posterior Q form a single unifying axis, and the source-matched global-versus-local experiment is decisive rather than anecdotal."
+          }
+        ],
+        "verdict": "clear"
+      },
+      {
+        "gap": "No retrieved frontier leaf demonstrates that evidence attributed to generation remains discriminative between global image-to-image resampling and local inpainting after source image, semantic operation, and ROI are held fixed — stakes: deployment pipelines can confuse a benign or global processing trace with a localized intervention, blocking reliable localization and defensible media review.",
+        "main_pattern": "controlled_diagnostic_design",
+        "sub_pattern": "C02 (Design a Confound-Isolating Diagnostic)",
+        "tactical_failure_mode_quoted": "Papers attempting this tactic fail most often when the constructed instrument isolates the confound only inside an artificial regime and never demonstrates that the isolated signal transfers to real deployment conditions — the synthetic-to-real gap is asserted rather than shown. A second recurring shape is circularity: the diagnostic is validated against the same definition, assumption, or system population it was built to interrogate (using the evaluated models as their own oracle, or hardcoding a contested definition of the target property), so it cannot independently confirm what it claims.",
+        "reject_lessons_evaluated": [
+          {
+            "lesson_quoted": "A diagnostic that only re-confirms a shortcut already known in advance, surfacing no previously unmeasurable failure, is read as confirmatory rather than as a contribution.",
+            "candidate_match": "no",
+            "reasoning": "The diagnostic measures the previously unresolved separation between global resampling and local synthesis and the resulting wrong-singleton/set-size behavior, not merely a documented binary shortcut."
+          },
+          {
+            "lesson_quoted": "Validating a synthetic-ground-truth instrument only on synthetic data, without demonstrating that the controlled finding transfers to real-world instances, leaves ecological validity unestablished and undermines the central claim.",
+            "candidate_match": "borderline",
+            "reasoning": "The source photographs are real and the interventions use operational SDXL paths with realistic postprocessing, but every non-camera history and oracle remains inside one COCO/SDXL construction regime with no independent provenance-logged transfer set."
+          },
+          {
+            "lesson_quoted": "Building the instrument around one contested definition of the target property means it cannot independently confirm that the definition is correct, and reviewers flag the resulting circularity.",
+            "candidate_match": "no",
+            "reasoning": "Global reconstruction, globally resampled inpaint, and background-restored local inpaint are defined by executable renderer/compositing paths and scored against logs independent of the detector."
+          },
+          {
+            "lesson_quoted": "Resting an unsupervised evaluation on the unverified premise that the systems under test can reliably judge one another stakes the entire method on an assumption that collapses under scrutiny.",
+            "candidate_match": "no",
+            "reasoning": "The evaluation is supervised by construction logs and masks, not by detector consensus or peer judgment."
+          },
+          {
+            "lesson_quoted": "Pairing a single-task or small-sample instrument with broad capability claims triggers a scope-mismatch rejection, and assembling retrieval or engineering blocks without an isolating scientific insight reads as application rather than research.",
+            "candidate_match": "no",
+            "reasoning": "The estimand is explicitly bounded to four declared construction paths and perturbation strata, and the 2,000-family design isolates formation path rather than asserting general provenance capability."
+          }
+        ],
+        "verdict": "borderline"
+      }
+    ],
+    "verdict": "borderline",
+    "reasoning": "The global-versus-local gap under controlled_diagnostic_design drives the aggregate because the lesson 'Validating a synthetic-ground-truth instrument only on synthetic data, without demonstrating that the controlled finding transfers to real-world instances, leaves ecological validity unestablished and undermines the central claim.' is only partially answered by real COCO sources and perturbations. C00 is clear because its uncertainty object has renderer-grounded units, explicit marginals, conformal coverage, and mechanism controls."
+  },
+  "recipe_application_check": {
+    "entries": [
+      {
+        "gap": "No retrieved frontier leaf establishes whether a final-RGB observation supports a calibrated posterior over camera descent, global generator resampling, local generator synthesis, and semantic intervention when two or more histories induce indistinguishable evidence; this is a structural identifiability failure whose primary instance is modern edited imagery — stakes: investigators can issue confident but wrong provenance claims, while the field lacks a principled boundary between inference and abstention.",
+        "sub_pattern": "C00 (Reframe as a Solvable Object)",
+        "tactical_pattern_quoted": "This cluster recasts an opaque transparency question about an already-trained model or dataset — which feature/datum/internal component is responsible, how uncertain a prediction is, what a hidden representation encodes — as a concrete measurement over a well-studied object: a manifold-constrained counterfactual optimization, a submodular subset selection, an expectation/estimator over marginal statistics, an additive decomposition into a (often sparse) basis, or an influence/Shapley score accumulated along the optimization trajectory. The decisive move is choosing the right unit of analysis and the right faithfulness constraint so the resulting scores reflect the model's actual computation rather than an off-distribution or post-hoc artifact — e.g., searching counterfactuals only on the learned data manifold, decomposing into monosemantic sparse directions before causal tracing, or embedding the explanatory predictors as the primary decision representation.",
+        "instantiation_in_core_mechanism": "The mechanism formalizes the opaque provenance question as Q(x), a four-history posterior with event marginals and a conformal compatible-history set, makes the renderer-logged history the unit of analysis, and uses this representation as the primary forensic decision with a finite-sample coverage criterion; under the declared thin-corpus exception, these are the card's abstract estimator, unit, and fidelity moves.",
+        "verdict": "applied"
+      },
+      {
+        "gap": "No retrieved frontier leaf demonstrates that evidence attributed to generation remains discriminative between global image-to-image resampling and local inpainting after source image, semantic operation, and ROI are held fixed — stakes: deployment pipelines can confuse a benign or global processing trace with a localized intervention, blocking reliable localization and defensible media review.",
+        "sub_pattern": "C02 (Design a Confound-Isolating Diagnostic)",
+        "tactical_pattern_quoted": "The shared move is to construct a controlled set of evaluation instances in which exactly one named confound is either structurally blocked or independently varied, then report the divergence between apparent and de-confounded performance as the primary result rather than an aggregate leaderboard score. The load-bearing artifact is always the controlled instance set paired with an oracle independent of the system under test.",
+        "instantiation_in_core_mechanism": "Steps 1–3 construct F from the same source, prompt, seed, operation, and ROI while varying whole-canvas generator passage versus background restoration, and Step 8 reports exact-history and wrong-singleton divergence against the independent renderer construction log.",
+        "verdict": "applied"
+      }
+    ],
+    "verdict": "applied",
+    "reasoning": "C00 performs the estimator-and-faithfulness reframe through Q and class-conditional conformal coverage, while C02 performs the matched-instance, independent-oracle move through F and its construction log."
+  },
+  "anti_pattern_check": {
+    "composition_set": [
+      "reframe_as_solvable_object",
+      "controlled_diagnostic_design"
+    ],
+    "matched_pattern_id": null,
+    "required_mitigation_quoted": null,
+    "mitigation_substantively_delivered": "n/a",
+    "reasoning": "Neither main nor companion pattern introduces heterogeneous_decomposition, so none of the three documented reject-favored pairs is present."
+  },
+  "paper_pointed_threat": {
+    "threat_paper_id": "openalex:W4413145917",
+    "threat_source": "lit_table",
+    "threat_channel": null,
+    "subsumption_argument": "B-Free is the closest pointed prior because its bias-free training construction already includes semantically matched default-inpaint and restored-pristine-background images, so the candidate's claim would collapse if that work had already retained those variants as distinct histories and calibrated uncertainty over them. The supplied record instead characterizes B-Free as pooling them into a binary fake target; it therefore supplies a key construction antecedent but does not subsume the candidate's four-history posterior, global/local residual factorization, event marginals, or conformal compatible-history abstention set, and no signature- or alias-channel collision hit reports that combined mechanism.",
+    "addressable_via": "not_needed",
+    "parametric_family_concern": null
+  },
+  "falsification_structure_check": {
+    "minimal_experiment_named": "yes",
+    "outcome_metric_named": "yes",
+    "load_bearing_variable": "the source-block counterfactual residual margin M_cf=[cos(delta_R,delta_B)+cos(delta_G,delta_L)]/2-[cos(delta_R,delta_L)+cos(delta_B,delta_G)]/2",
+    "negative_control_target": "outcome_metric",
+    "verdict": "sound",
+    "reasoning": "The 2,000-source four-family experiment names coverage, wrong-singleton rate, mean set size, and binary AUC with directions, and family permutation predicts degraded exact-history macro accuracy and wrong-singleton rate rather than merely forcing M_cf itself to zero."
+  },
+  "blocking_findings_disposition": [],
+  "verdict": "revise",
+  "verdict_layer": "soft_judgment",
+  "verdict_rationale": "The C00 lessons are clear and recipe_application_check.entries[0].verdict is applied, but C02 is load-bearingly borderline on 'Validating a synthetic-ground-truth instrument only on synthetic data, without demonstrating that the controlled finding transfers to real-world instances, leaves ecological validity unestablished and undermines the central claim.' The B-Free subsumption analysis leaves the mechanism standing and falsification structure is sound, so a bounded transfer-arm addition is sufficient rather than abandonment.",
+  "revision_targets": [
+    {
+      "scope": "tactical",
+      "field": "core_mechanism",
+      "issue": "gap_closure_reject_check.entries[1] is borderline because the controlled global-versus-local signal is validated only within the COCO/SDXL construction regime.",
+      "fix_direction": "Add a provenance-logged held-out transfer arm built with a second independently implemented reconstruction/inpainting pipeline, keep source/prompt/ROI matching and all trained components fixed, and state that survival of the global-versus-local residual and history-set behavior on this arm is the external-validity test."
+    },
+    {
+      "scope": "falsification",
+      "field": "falsification_prediction",
+      "issue": "The C02 ecological-validity borderline requires a strengthen-only transfer control in the already sound falsification design.",
+      "fix_direction": "Preserve the existing 2,000-source experiment, metrics, claim, M_cf, family-permutation control, and residual-basis control verbatim; add only a held-out second-pipeline transfer control, matched on source/prompt/ROI and evaluated without retraining, predicting that exact-history gain and the postprocessing-induced mean-set-size increase retain the same direction."
+    }
+  ]
+}

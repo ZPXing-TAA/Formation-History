@@ -1,0 +1,181 @@
+{
+  "blinded_human_gold": false,
+  "cases": [
+    {
+      "agent_review": {
+        "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+        "atomicity": "pass_localized_edit",
+        "boundary_transition": "pass_no_obvious_boundary_seam",
+        "finding": "The lower-strength r3 attempt preserves the rose silhouette substantially better than r2, but the petals remain pink-magenta rather than saturated cobalt blue. This rejects only this fixed-seed r3 recipe attempt; it does not reject FLUX.1 Fill or attribute modification as a class.",
+        "go_no_go": "NO_GO_current_r3_recipe",
+        "operation_correctness": "fail_color_target_not_achieved",
+        "operation_family": "attribute_modify",
+        "target_geometry": "improved_vs_r2_but_not_exactly_preserved"
+      },
+      "case_id": "p6-r3-attribute-rose",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "changed_fraction_inside_M_threshold20": 0.15486985992989588,
+          "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+          "display_connected_components_retained": 34,
+          "display_overlay_morphology": "open_close3_min_component32",
+          "display_overlay_pixels": 212379,
+          "does_not_assert": "semantic correctness or operation compliance",
+          "high_confidence_candidate_pixels": 31507,
+          "high_confidence_fraction_of_M": 0.08702797811249251,
+          "high_confidence_threshold_rgb_max": 24,
+          "low_candidate_fraction_of_M": 0.5926780155400199,
+          "low_candidate_pixels": 214569,
+          "low_threshold_rgb_max": 10,
+          "mean_absolute_rgb_delta_inside_M": 7.798568086334671,
+          "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+          "status": "candidate_pending_human_review",
+          "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "raw_outside_changed_pixel_count": 684011,
+        "record_validation_errors": []
+      },
+      "operation_family": "attribute_modify",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-attribute-color-constrained-r3"
+    },
+    {
+      "agent_review": {
+        "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+        "atomicity": "pass_no_extra_subject_introduced",
+        "boundary_transition": "pass_rock_texture_is_locally_coherent",
+        "finding": "The bird and its contact patch are removed, and the exposed region continues the sunlit rock without an obvious silhouette remnant or hard seam. This single attempt supports a larger quota-zero qualification cell, not production admission.",
+        "go_no_go": "GO_expand_quota_zero_qualification",
+        "operation_correctness": "pass_target_removed_and_background_reconstructed",
+        "operation_family": "entity_remove",
+        "target_geometry": "not_applicable_background_continuity_pass"
+      },
+      "case_id": "p6-r3-remove-bird",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "changed_fraction_inside_M_threshold20": 0.518781006378455,
+          "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+          "display_connected_components_retained": 1,
+          "display_overlay_morphology": "open_close3_min_component32",
+          "display_overlay_pixels": 9283,
+          "does_not_assert": "semantic correctness or operation compliance",
+          "high_confidence_candidate_pixels": 6255,
+          "high_confidence_fraction_of_M": 0.40300238386701887,
+          "high_confidence_threshold_rgb_max": 65,
+          "low_candidate_fraction_of_M": 0.5975130468397655,
+          "low_candidate_pixels": 9274,
+          "low_threshold_rgb_max": 10,
+          "mean_absolute_rgb_delta_inside_M": 44.8385413310998,
+          "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+          "status": "candidate_pending_human_review",
+          "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "raw_outside_changed_pixel_count": 1026119,
+        "record_validation_errors": []
+      },
+      "operation_family": "entity_remove",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-remove-background-only-r3"
+    },
+    {
+      "agent_review": {
+        "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+        "atomicity": "pass_single_local_replacement",
+        "boundary_transition": "pass_with_minor_paw_contact_review_needed",
+        "finding": "A single fox replaces the dog at comparable scale and position. The body and snow contact are plausible at detector resolution, although paw/contact detail should remain a dedicated review item in expanded qualification.",
+        "go_no_go": "GO_expand_quota_zero_qualification",
+        "operation_correctness": "pass_dog_replaced_by_single_fox",
+        "operation_family": "entity_replace",
+        "target_geometry": "pass_location_scale_and_snow_contact_plausible"
+      },
+      "case_id": "p6-r3-replace-dog",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "changed_fraction_inside_M_threshold20": 0.5333653917289339,
+          "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+          "display_connected_components_retained": 2,
+          "display_overlay_morphology": "open_close3_min_component32",
+          "display_overlay_pixels": 19777,
+          "does_not_assert": "semantic correctness or operation compliance",
+          "high_confidence_candidate_pixels": 11006,
+          "high_confidence_fraction_of_M": 0.40711696382333357,
+          "high_confidence_threshold_rgb_max": 28,
+          "low_candidate_fraction_of_M": 0.7228675001849523,
+          "low_candidate_pixels": 19542,
+          "low_threshold_rgb_max": 10,
+          "mean_absolute_rgb_delta_inside_M": 25.809684101501812,
+          "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+          "status": "candidate_pending_human_review",
+          "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "raw_outside_changed_pixel_count": 1016424,
+        "record_validation_errors": []
+      },
+      "operation_family": "entity_replace",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-replace-inframe-r3"
+    },
+    {
+      "agent_review": {
+        "actual_S_review_status": "agent_reviewed_candidate_only_not_semantic_ground_truth",
+        "atomicity": "pass_single_local_addition",
+        "boundary_transition": "pass_no_obvious_rectangular_envelope_seam",
+        "finding": "The attempt adds exactly one red small boat at a plausible mid-distance scale and water position, without exposing the rectangular causal envelope. The requested wake and local reflection are weak or absent, so expanded quota-zero qualification must score effect-support compliance separately; this is not production admission.",
+        "go_no_go": "GO_expand_quota_zero_qualification_with_effect_support_review",
+        "operation_correctness": "partial_single_red_boat_added_wake_reflection_weak",
+        "operation_family": "entity_add",
+        "target_geometry": "pass_scale_perspective_and_water_placement"
+      },
+      "case_id": "p6-r3-add-rowboat",
+      "formal_admission": false,
+      "machine": {
+        "S_candidate_stats": {
+          "changed_fraction_inside_M_threshold20": 0.24629923085842384,
+          "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+          "display_connected_components_retained": 24,
+          "display_overlay_morphology": "open_close3_min_component32",
+          "display_overlay_pixels": 19712,
+          "does_not_assert": "semantic correctness or operation compliance",
+          "high_confidence_candidate_pixels": 11437,
+          "high_confidence_fraction_of_M": 0.221021914737371,
+          "high_confidence_threshold_rgb_max": 24,
+          "low_candidate_fraction_of_M": 0.41402233989100606,
+          "low_candidate_pixels": 21424,
+          "low_threshold_rgb_max": 10,
+          "mean_absolute_rgb_delta_inside_M": 14.733145235058426,
+          "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+          "status": "candidate_pending_human_review",
+          "stored_S_candidate_channel": "raw_low_threshold_no_morphology"
+        },
+        "mask_gate": "pass",
+        "model_status": "completed_diagnostic",
+        "raw_outside_changed_pixel_count": 996396,
+        "record_validation_errors": []
+      },
+      "operation_family": "entity_add",
+      "quota_credit": 0,
+      "recipe_version": "p6-flux1-fill-add-contextual-r3"
+    }
+  ],
+  "errors": [],
+  "formal_admission": false,
+  "production_admission_granted": false,
+  "quota_credit": 0,
+  "qwen_or_vlm_admission_authority": "none_shadow_only_not_used_for_verdict",
+  "review_scope": "single_attempt_operation_r3_smoke",
+  "reviewed_at": "2026-07-27T18:01:47Z",
+  "reviewer_type": "agent_unblinded_visual_review_not_human_gold",
+  "run_id": "fhv2-p6-flux1-fill-operation-r3-smoke-run07",
+  "schema_version": "fhv2_p6_flux1_fill_agent_visual_review_v3",
+  "status": "pass",
+  "yield_estimated": false
+}

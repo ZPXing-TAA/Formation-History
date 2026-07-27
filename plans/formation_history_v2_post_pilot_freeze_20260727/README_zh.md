@@ -28,7 +28,7 @@
 
 冻结依据是第二轮 quota-zero pilot：42 个 Part outputs、67 个 attempts、40 个 Qwen 请求。Qwen exact agreement 为 30/40，人工 non-pass 检出 14/24，placement non-pass 检出 0/4；当前所谓 gold 由 agent 生成，并非独立人工 blinded gold。因此这些样本只能决定 workflow 去留，不能估计正式生产 yield，也不能校准自动 admission。
 
-第二轮报告：`pilot_reports/formation-history-v2-pilot-round2-20260727/reports/FORMATION_HISTORY_V2_P2_P9_PILOT_ROUND2_REPORT_zh.md`。
+第二轮报告已归档：`archive/evidence/pilot_round2_20260727/reports/FORMATION_HISTORY_V2_P2_P9_PILOT_ROUND2_REPORT_zh.md`。
 
 ## 当前可执行边界
 

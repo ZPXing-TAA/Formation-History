@@ -145,6 +145,20 @@ def mask_metrics(mask: Image.Image) -> dict[str, Any]:
     }
 
 
+def frame_margin(bbox: tuple[int, int, int, int] | None, canvas: int = 1024) -> int:
+    if bbox is None:
+        return 0
+    left, top, right, bottom = bbox
+    return min(left, top, canvas - right, canvas - bottom)
+
+
+def operation_recipe_map(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    recipes = {row["operation_family"]: row for row in payload.get("recipes", [])}
+    if set(recipes) != P6_OPERATIONS:
+        raise ValueError("recipe contract must define exactly the four P6 operations")
+    return recipes
+
+
 def ledger_row(run_id: str, case: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": "fhv2_qualification_attempt_ledger_v1",
@@ -170,6 +184,7 @@ def main() -> int:
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--recipe-contract", type=Path, required=True)
     parser.add_argument("--gdino-path", type=Path, required=True)
     parser.add_argument("--sam2-checkpoint", type=Path, required=True)
     parser.add_argument("--sam2-config", default="configs/sam2.1/sam2.1_hiera_t.yaml")
@@ -182,6 +197,8 @@ def main() -> int:
     if output_path.exists():
         raise FileExistsError(output_path)
     config = json.loads(args.config.read_text(encoding="utf-8"))
+    recipe_payload = json.loads(args.recipe_contract.read_text(encoding="utf-8"))
+    recipes = operation_recipe_map(recipe_payload)
     cases = config.get("cases", [])
     if {case.get("operation_family") for case in cases} != P6_OPERATIONS:
         raise ValueError("input config must contain exactly the four frozen P6 operations")
@@ -213,13 +230,24 @@ def main() -> int:
         selected: dict[str, Any] | None = None
         sam_iou: float | None = None
         proposal_ious: list[float] = []
-        if case["operation_family"] == "entity_add":
+        operation = case["operation_family"]
+        transition_width = int(case["transition_width_1024"])
+        if operation == "entity_add":
             semantic = Image.new("L", (1024, 1024), 0)
             causal = Image.new("L", (1024, 1024), 0)
-            ImageDraw.Draw(causal).rounded_rectangle(
-                tuple(case["intent_envelope_xyxy_1024"]), radius=28, fill=255
+            effect_box = tuple(case["effect_support_envelope_xyxy_1024"])
+            left, top, right, bottom = effect_box
+            causal_box = (
+                max(0, left - transition_width),
+                max(0, top - transition_width),
+                min(1024, right + transition_width),
+                min(1024, bottom + transition_width),
             )
-            workflow = "versioned_empty_water_intent_envelope_v1"
+            ImageDraw.Draw(causal).rounded_rectangle(
+                causal_box, radius=28 + transition_width, fill=255
+            )
+            target_bbox = effect_box
+            workflow = "contextual_effect_support_envelope_plus_inner_transition_v2"
         else:
             detections = detect(
                 source,
@@ -233,11 +261,14 @@ def main() -> int:
             selected = choose_detection(detections, case["proposal_selector"])
             binary, sam_iou, proposal_ious = segment(source, selected, predictor)
             semantic = Image.fromarray(binary * 255, "L")
-            radius = int(case["causal_dilation_radius_1024"])
-            kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (radius * 2 + 1, radius * 2 + 1))
+            kernel = cv2.getStructuringElement(
+                cv2.MORPH_ELLIPSE,
+                (transition_width * 2 + 1, transition_width * 2 + 1),
+            )
             causal_array = cv2.dilate(binary, kernel, iterations=1)
             causal = Image.fromarray(causal_array * 255, "L")
-            workflow = "grounding_dino_tiny_ranked_box_to_sam2_instance_then_operation_dilation_v1"
+            target_bbox = semantic.getbbox()
+            workflow = "grounding_dino_tiny_ranked_box_to_sam2_instance_plus_inner_transition_v2"
 
         save_png(semantic_path, semantic)
         save_png(causal_path, causal)
@@ -245,17 +276,65 @@ def main() -> int:
         save_png(case_dir / "M_causal_overlay.png", overlay(source, causal, (255, 50, 35)))
         semantic_metrics = mask_metrics(semantic)
         causal_metrics = mask_metrics(causal)
-        detection_ok = case["operation_family"] == "entity_add" or (
+        detection_ok = operation == "entity_add" or (
             selected is not None
             and selected["score"] >= args.box_threshold
             and sam_iou is not None
             and sam_iou >= 0.70
         )
+        observed_frame_margin = frame_margin(target_bbox)
+        complete_in_frame = target_bbox is not None and observed_frame_margin >= transition_width
+        closure = case["attached_support_closure"]
+        closure_ok = operation not in {"entity_remove", "entity_replace"} or closure in {
+            "included_in_M",
+            "target_has_no_attached_support",
+        }
+        contextual_ok = operation != "entity_add" or (
+            case.get("contextual_intent_present") is True
+            and bool(case.get("support_relation"))
+            and frame_margin(causal.getbbox()) >= 0
+        )
         gate = (
             detection_ok
             and causal_metrics["connected_components"] == 1
             and 0.002 <= causal_metrics["area_fraction"] <= 0.70
+            and complete_in_frame
+            and closure_ok
+            and contextual_ok
         )
+        recipe_contract = recipes[operation]
+        if case["method"] not in recipe_contract["method_candidates"]:
+            raise ValueError(f"method is not frozen for {operation}: {case['method']}")
+        operation_contract = {
+            "operation_family": operation,
+            "prompt_contract_version": recipe_contract["prompt_contract_version"],
+            "mask_contract_version": recipe_contract["mask_contract_version"],
+            "method": case["method"],
+            "target_eligibility": {
+                "status": "pass" if gate else "fail",
+                "eligible_for_inference": bool(gate),
+                "complete_in_frame": complete_in_frame,
+                "frame_margin_px": observed_frame_margin,
+                "attached_support_closure": closure,
+                "risk_flags": case.get("risk_flags", []),
+            },
+            "effect_support_policy": recipe_contract["effect_support_policy"],
+            "transition_treatment": {
+                "mode": "contextual_support_aware" if operation == "entity_add" else "inner_feather",
+                "inside_M_causal": True,
+                "width_px": transition_width,
+            },
+            "outside_M_exact_identity": True,
+            "generative_event_required": case["generative_event_required"],
+            "geometry_preservation_target": case["geometry_preservation_target"],
+            "contextual_intent_present": case["contextual_intent_present"],
+            "support_relation": case.get("support_relation"),
+            "S_candidate_policy": {
+                "p60_delta_use": "review_localization_only",
+                "semantic_ground_truth": False,
+                "requires_human_adjudication": True,
+            },
+        }
         mask_recipe = {
             "workflow": workflow,
             "grounding_dino_path": str(args.gdino_path.resolve()),
@@ -267,12 +346,16 @@ def main() -> int:
             "sam2_checkpoint": str(args.sam2_checkpoint.resolve()),
             "sam2_checkpoint_sha256": sha256_file(args.sam2_checkpoint.resolve()),
             "sam2_config": args.sam2_config,
-            "causal_dilation_radius_1024": case.get("causal_dilation_radius_1024"),
-            "intent_envelope_xyxy_1024": case.get("intent_envelope_xyxy_1024"),
+            "transition_width_1024": transition_width,
+            "effect_support_envelope_xyxy_1024": case.get("effect_support_envelope_xyxy_1024"),
+            "causal_envelope_xyxy_1024": list(causal.getbbox()) if causal.getbbox() else None,
+            "inner_transition_fully_inside_M_causal": True,
             "semantic_instance_retained_separately": True,
         }
         result = {
             **case,
+            "recipe_version": recipe_contract["recipe_version"],
+            "operation_contract": operation_contract,
             "original_source_sha256": sha256_file(source_original),
             "source_asset": asset_ref(root, source_path, f"{case['case_id']}-source"),
             "semantic_instance_asset": asset_ref(root, semantic_path, f"{case['case_id']}-semantic-instance"),
@@ -302,6 +385,7 @@ def main() -> int:
         "formal_admission": False,
         "pilot_outputs_promoted": False,
         "input_config_sha256": sha256_file(args.config.resolve()),
+        "operation_recipe_contract_sha256": sha256_file(args.recipe_contract.resolve()),
         "runtime": {
             "host": platform.node(),
             "python": platform.python_version(),

@@ -32,9 +32,6 @@ from semantic_alignment.qualification import (
 )
 
 
-RECIPE_VERSION = "p6-flux1-fill-qualification-smoke-r1"
-
-
 def package_version(name: str) -> str | None:
     try:
         return version(name)
@@ -65,8 +62,29 @@ def overlay(image: Image.Image, mask: Image.Image, color: tuple[int, int, int]) 
     return Image.composite(tint, image.convert("RGB"), alpha)
 
 
-def outside_restore(source: Image.Image, raw: Image.Image, mask: Image.Image) -> Image.Image:
-    return Image.composite(raw.convert("RGB"), source.convert("RGB"), mask.convert("L"))
+def inner_transition_restore(
+    source: Image.Image,
+    raw: Image.Image,
+    mask: Image.Image,
+    width_px: int,
+) -> tuple[Image.Image, Image.Image]:
+    binary = (np.asarray(mask.convert("L")) > 0).astype(np.uint8)
+    distance = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
+    alpha = np.clip(distance / max(1, width_px), 0.0, 1.0)
+    source_array = np.asarray(source.convert("RGB"), dtype=np.float32)
+    raw_array = np.asarray(raw.convert("RGB"), dtype=np.float32)
+    restored = np.rint(
+        raw_array * alpha[:, :, None] + source_array * (1.0 - alpha[:, :, None])
+    ).clip(0, 255).astype(np.uint8)
+    alpha_image = Image.fromarray(np.rint(alpha * 255).astype(np.uint8), "L")
+    return Image.fromarray(restored, "RGB"), alpha_image
+
+
+def operation_recipe_map(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    recipes = {row["operation_family"]: row for row in payload.get("recipes", [])}
+    if set(recipes) != P6_OPERATIONS:
+        raise ValueError("recipe contract must define exactly the four P6 operations")
+    return recipes
 
 
 def delta_candidate(
@@ -164,11 +182,12 @@ def build_record(
     failure_code: str | None,
 ) -> dict[str, Any]:
     operation = case["operation_family"]
+    recipe_version = case["recipe_version"]
     cell = {
         "part": 6,
         "producer_or_model_family": P6_MODEL_ID,
         "operation_family": operation,
-        "recipe_version": RECIPE_VERSION,
+        "recipe_version": recipe_version,
     }
     mask_status = case["mask_machine_gate"]
     completed = output_assets is not None
@@ -206,7 +225,7 @@ def build_record(
         "qualification_cell_id": qualification_cell_id(cell),
         "qualification_cell": cell,
         "recipe": {
-            "recipe_version": RECIPE_VERSION,
+            "recipe_version": recipe_version,
             "model_id": P6_MODEL_ID,
             "model_revision": P6_REVISION,
             "pipeline": P6_PIPELINE,
@@ -232,6 +251,7 @@ def build_record(
                 "S": "source_output_delta_candidate_pending_human_review",
             },
             "codec_path": "lossless_png_1024_master_to_lossless_png_896_detector",
+            "operation_contract": case["operation_contract"],
         },
         "admission_status": (
             "pending_blinded_human_qualification"
@@ -316,12 +336,12 @@ def main() -> int:
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--preflight", type=Path, required=True)
+    parser.add_argument("--recipe-contract", type=Path, required=True)
     parser.add_argument("--model-path", type=Path, required=True)
     parser.add_argument("--schema", type=Path, required=True)
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--steps", type=int, default=28)
     parser.add_argument("--guidance", type=float, default=30.0)
-    parser.add_argument("--strength", type=float, default=1.0)
     parser.add_argument("--max-sequence-length", type=int, default=256)
     args = parser.parse_args()
     root = ensure_run_root(args.root, args.run_id)
@@ -329,6 +349,8 @@ def main() -> int:
     if trace_path.exists():
         raise FileExistsError(trace_path)
     manifest = load_json(args.manifest)
+    recipe_payload = load_json(args.recipe_contract)
+    recipes = operation_recipe_map(recipe_payload)
     preflight = load_json(args.preflight)
     if preflight.get("hub", {}).get("resolved_revision") != P6_REVISION:
         raise RuntimeError("preflight does not resolve the frozen FLUX revision")
@@ -362,6 +384,12 @@ def main() -> int:
     for index, case in enumerate(manifest["cases"]):
         case_id = case["case_id"]
         operation = case["operation_family"]
+        frozen_recipe = recipes[operation]
+        if case.get("recipe_version") != frozen_recipe["recipe_version"]:
+            raise RuntimeError(f"manifest recipe mismatch for {operation}")
+        operation_contract = case["operation_contract"]
+        transition_width = operation_contract["transition_treatment"]["width_px"]
+        strength = float(case["strength"])
         seed = 202607270610 + index
         source = load_image(root, case["source_asset"], "RGB")
         semantic = load_image(root, case["semantic_instance_asset"], "L")
@@ -381,6 +409,9 @@ def main() -> int:
         failure_code: str | None = None
         model_status = "failed"
         try:
+            eligibility = operation_contract["target_eligibility"]
+            if case["mask_machine_gate"] != "pass" or not eligibility["eligible_for_inference"]:
+                raise RuntimeError("PRE_INFERENCE_SOURCE_OR_MASK_GATE_REJECTED")
             generator = torch.Generator(device="cpu").manual_seed(seed)
             torch.cuda.reset_peak_memory_stats(args.gpu)
             result = pipe(
@@ -391,12 +422,17 @@ def main() -> int:
                 width=1024,
                 num_inference_steps=args.steps,
                 guidance_scale=args.guidance,
-                strength=args.strength,
+                strength=strength,
                 max_sequence_length=args.max_sequence_length,
                 generator=generator,
             )
             raw = result.images[0].convert("RGB")
-            restored = outside_restore(source, raw, causal)
+            restored, transition_alpha = inner_transition_restore(
+                source,
+                raw,
+                causal,
+                transition_width,
+            )
             support, delta_preview, delta_stats = delta_candidate(source, restored, causal)
             outside = outside_metrics(source, raw, restored, causal)
             paths = {
@@ -406,6 +442,7 @@ def main() -> int:
                 "S_candidate": output_dir / "S_candidate_1024.png",
                 "delta": output_dir / "delta_preview_1024.png",
                 "S_overlay": output_dir / "S_candidate_overlay.png",
+                "transition_alpha": output_dir / "inner_transition_alpha_1024.png",
             }
             save_png(paths["raw"], raw)
             save_png(paths["restored"], restored)
@@ -413,11 +450,17 @@ def main() -> int:
             save_png(paths["S_candidate"], support)
             save_png(paths["delta"], delta_preview)
             save_png(paths["S_overlay"], overlay(restored, support, (35, 220, 80)))
+            save_png(paths["transition_alpha"], transition_alpha)
             output_assets = {
                 "raw": asset_ref(root, paths["raw"], f"{case_id}-raw"),
                 "restored": asset_ref(root, paths["restored"], f"{case_id}-restored"),
                 "detector": asset_ref(root, paths["detector"], f"{case_id}-detector"),
                 "S_candidate": asset_ref(root, paths["S_candidate"], f"{case_id}-S-candidate"),
+                "transition_alpha": asset_ref(
+                    root,
+                    paths["transition_alpha"],
+                    f"{case_id}-transition-alpha",
+                ),
             }
             s_asset = output_assets["S_candidate"]
             evidence.update(
@@ -426,6 +469,7 @@ def main() -> int:
                     "restored": str(paths["restored"].relative_to(root)),
                     "delta": str(paths["delta"].relative_to(root)),
                     "S_overlay": str(paths["S_overlay"].relative_to(root)),
+                    "transition_alpha": str(paths["transition_alpha"].relative_to(root)),
                 }
             )
             if not outside["restored_outside_exact_identity"]:
@@ -450,7 +494,7 @@ def main() -> int:
             seed=seed,
             steps=args.steps,
             guidance=args.guidance,
-            strength=args.strength,
+            strength=strength,
             max_sequence_length=args.max_sequence_length,
             output_assets=output_assets,
             S_asset=s_asset,
@@ -481,12 +525,15 @@ def main() -> int:
             "model_id": P6_MODEL_ID,
             "model_revision": P6_REVISION,
             "pipeline": P6_PIPELINE,
-            "recipe_version": RECIPE_VERSION,
+            "recipe_version": case["recipe_version"],
+            "prompt_contract_version": operation_contract["prompt_contract_version"],
+            "mask_contract_version": operation_contract["mask_contract_version"],
+            "method": operation_contract["method"],
             "prompt": case["prompt"],
             "seed": seed,
             "steps": args.steps,
             "guidance_scale": args.guidance,
-            "strength": args.strength,
+            "strength": strength,
             "max_sequence_length": args.max_sequence_length,
             "torch_dtype": "bfloat16",
             "offload": "diffusers.enable_model_cpu_offload",
@@ -499,6 +546,7 @@ def main() -> int:
             "case_id": case_id,
             "root_id": case["root_id"],
             "operation_family": operation,
+            "recipe_version": case["recipe_version"],
             "qualification_cell_id": record["qualification_cell_id"],
             "mask_machine_gate": case["mask_machine_gate"],
             "model_status": model_status,
@@ -535,7 +583,11 @@ def main() -> int:
             "pipeline": P6_PIPELINE,
             "inventory": model_inventory(model_path),
         },
-        "recipe_version": RECIPE_VERSION,
+        "recipe_versions": {
+            operation: recipes[operation]["recipe_version"]
+            for operation in sorted(P6_OPERATIONS)
+        },
+        "operation_recipe_contract_sha256": sha256_file(args.recipe_contract.resolve()),
         "operations": sorted(P6_OPERATIONS),
         "runtime": {
             "host": platform.node(),
@@ -559,17 +611,17 @@ def main() -> int:
         "",
         f"- Run: `{args.run_id}`",
         f"- Model: `{P6_MODEL_ID}@{P6_REVISION}`",
-        f"- Pipeline: `{P6_PIPELINE}`; recipe: `{RECIPE_VERSION}`",
+        f"- Pipeline: `{P6_PIPELINE}`; four operation-specific r2 recipes.",
         "- 本轮仅 qualification smoke：`quota_credit=0`，不授予 production admission。",
         "- `M_causal` 在编辑前冻结；`S` 仅为 source/output delta candidate，仍待盲态人工复核。",
         "- outside-M exact restoration 是工程检查，不构成准入。",
         "",
-        "| Operation | Mask gate | Model | Outside exact | S candidate | Record validation |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Operation | Recipe | Mask gate | Model | Outside exact | S candidate | Record validation |",
+        "|---|---|---:|---:|---:|---:|---:|",
     ]
     for case in cases:
         report.append(
-            "| {operation_family} | {mask_machine_gate} | {model_status} | {outside} | {s_pixels} | {validation} |".format(
+            "| {operation_family} | {recipe_version} | {mask_machine_gate} | {model_status} | {outside} | {s_pixels} | {validation} |".format(
                 **case,
                 outside=case.get("outside_metrics", {}).get("restored_outside_exact_identity", "n/a"),
                 s_pixels=case.get("S_candidate_stats", {}).get("candidate_pixels", "n/a"),

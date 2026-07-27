@@ -61,6 +61,10 @@ class P6FluxFillOperationR2RunnerTests(unittest.TestCase):
     def test_outside_identity_is_not_a_human_review_dimension(self) -> None:
         self.assertNotIn("outside_M_identity", reviewer.REQUIRED_DIMENSIONS)
 
+    def test_r3_review_summary_does_not_restate_run06_verdict(self) -> None:
+        self.assertNotIn("replace-r2", reviewer.FINAL_SUMMARY)
+        self.assertIn("逐 cell", reviewer.FINAL_SUMMARY)
+
     def test_r2_recipe_versions_are_distinct(self) -> None:
         payload = json.loads(
             (ROOT / "configs/p6_flux1_fill_operation_recipes_v2.json").read_text(

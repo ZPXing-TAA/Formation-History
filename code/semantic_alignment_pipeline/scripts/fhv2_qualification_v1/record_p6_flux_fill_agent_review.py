@@ -19,6 +19,12 @@ REQUIRED_DIMENSIONS = {
     "finding",
 }
 
+FINAL_SUMMARY = (
+    "四个 cell 的 schema、hash、attempt ledger、1024->896 PNG 与 outside-M exact "
+    "restoration 均闭合；这只说明工程骨架通过。科学结论以本报告逐 cell 的 "
+    "GO/NO-GO 为准，且仅决定是否扩大 quota-zero qualification，不授予 production admission。"
+)
+
 
 def load_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -145,7 +151,7 @@ def main() -> int:
         [
             "## 总结",
             "",
-            "四个 cell 的 schema、hash、attempt ledger、1024→896 PNG 与 outside-M exact restoration 均闭合；这只说明工程骨架通过。科学上仅 replace-r2 可进入扩大 quota-zero qualification，其余 recipe 需要改版后从新 cell 重新 smoke。",
+            FINAL_SUMMARY,
         ]
     )
     if report_path.exists():

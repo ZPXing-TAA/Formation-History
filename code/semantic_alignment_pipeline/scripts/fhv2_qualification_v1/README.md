@@ -33,6 +33,25 @@ steps, still without admission authority:
 3. `audit_p6_flux_fill_smoke.py` validates all records and assets, closes the
    four cells, and proves that every record and ledger row remains quota-zero.
 
-The delta-derived `S` has status `candidate_pending_human_review`; it cannot
-support `full_sample_pass`. Outside-M exact restoration is an engineering
-invariant only and never grants model or recipe admission.
+The stored delta-derived `S` candidate is the raw max-RGB-delta>=10 support
+inside `M_causal`, without morphology. Adaptive-p60 support is saved as a
+separate high-confidence diagnostic channel. Open/close and minimum-component
+filtering are used only for the review overlay, never for an `S` asset. Both
+channels remain `candidate_pending_human_review` evidence and cannot support
+`full_sample_pass` without semantic adjudication.
+
+Outside-M exact restoration is a construction invariant covered by a unit
+test, not a per-sample human-review dimension. Each attempt instead records
+the raw model's outside-M changed-pixel count and fraction.
+
+The run05 shared recipe and run06 r2 prompts are historical and rejected for
+new attempts. Follow-up P6 smoke must load
+`configs/p6_flux1_fill_operation_recipes_v3.json` with
+`configs/p6_flux1_fill_smoke_inputs_v3.json`. The four operations retain
+distinct recipe, prompt-contract and mask-contract versions. Remove uses a
+background-only final-state prompt and lower guidance; replace still requires
+an in-frame target with transition margin; add never exposes the word `mask`
+to the model; and attribute uses the verified `strength` API with a generative
+color-constrained recipe. SAM score, connected-component count and minimum
+area are diagnostic evidence, with proposal fallback recorded before a source
+is rejected.

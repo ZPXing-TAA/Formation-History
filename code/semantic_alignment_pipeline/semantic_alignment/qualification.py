@@ -28,6 +28,58 @@ P6_MODEL_ID = "black-forest-labs/FLUX.1-Fill-dev"
 P6_REVISION = "358293da0354175698b67ec8299acf928313a78a"
 P6_PIPELINE = "diffusers.FluxFillPipeline"
 P6_OPERATIONS = {"entity_add", "entity_remove", "entity_replace", "attribute_modify"}
+P6_R2_OPERATION_CONTRACTS = {
+    "attribute_modify": {
+        "recipe_version": "p6-flux1-fill-attribute-preserve-r2",
+        "prompt_contract_version": "p6-attribute-final-state-color-v2",
+        "mask_contract_version": "p6-attribute-target-plus-inner-transition-v2",
+        "methods": {"lower_strength_fill", "generative_color_constrained_fill"},
+    },
+    "entity_remove": {
+        "recipe_version": "p6-flux1-fill-remove-closure-r2",
+        "prompt_contract_version": "p6-remove-final-background-state-v2",
+        "mask_contract_version": "p6-remove-semantic-closure-plus-inner-transition-v2",
+        "methods": {"removal_closure_fill"},
+    },
+    "entity_replace": {
+        "recipe_version": "p6-flux1-fill-replace-inframe-r2",
+        "prompt_contract_version": "p6-replace-final-entity-state-v2",
+        "mask_contract_version": "p6-replace-complete-target-plus-inner-transition-v2",
+        "methods": {"in_frame_replacement_fill"},
+    },
+    "entity_add": {
+        "recipe_version": "p6-flux1-fill-add-contextual-r2",
+        "prompt_contract_version": "p6-add-contextual-final-state-v2",
+        "mask_contract_version": "p6-add-effect-support-plus-inner-transition-v2",
+        "methods": {"contextual_support_aware_fill"},
+    },
+}
+P6_R3_OPERATION_CONTRACTS = {
+    "attribute_modify": {
+        "recipe_version": "p6-flux1-fill-attribute-color-constrained-r3",
+        "prompt_contract_version": "p6-attribute-final-state-color-v3",
+        "mask_contract_version": "p6-attribute-target-support-r3",
+        "methods": {"generative_color_constrained_fill"},
+    },
+    "entity_remove": {
+        "recipe_version": "p6-flux1-fill-remove-background-only-r3",
+        "prompt_contract_version": "p6-remove-final-background-state-v3",
+        "mask_contract_version": "p6-remove-semantic-closure-r3",
+        "methods": {"removal_closure_fill"},
+    },
+    "entity_replace": {
+        "recipe_version": "p6-flux1-fill-replace-inframe-r3",
+        "prompt_contract_version": "p6-replace-final-entity-state-v3",
+        "mask_contract_version": "p6-replace-complete-target-r3",
+        "methods": {"in_frame_replacement_fill"},
+    },
+    "entity_add": {
+        "recipe_version": "p6-flux1-fill-add-contextual-r3",
+        "prompt_contract_version": "p6-add-contextual-final-state-v3",
+        "mask_contract_version": "p6-add-effect-support-r3",
+        "methods": {"contextual_support_aware_fill"},
+    },
+}
 VISUAL_GATE_NAMES = (
     "semantic_pairing",
     "geometric_placement_and_contact",
@@ -213,6 +265,129 @@ def _p5_containment_error(record: dict[str, Any], root: Path) -> str | None:
     return None
 
 
+def _p6_operation_errors(
+    record: dict[str, Any],
+    expected_contracts: dict[str, dict[str, Any]],
+) -> list[str]:
+    errors: list[str] = []
+    cell = record.get("qualification_cell", {})
+    recipe = record.get("recipe", {})
+    operation = cell.get("operation_family")
+    expected = expected_contracts.get(operation)
+    if expected is None:
+        return ["P6 operation record has an unknown operation family"]
+
+    if recipe.get("recipe_version") != expected["recipe_version"]:
+        errors.append("P6 operations must use distinct frozen recipe versions")
+    contract = recipe.get("operation_contract")
+    if not isinstance(contract, dict):
+        return errors + ["P6 r2 recipe requires an operation_contract"]
+    if contract.get("operation_family") != operation:
+        errors.append("P6 operation_contract disagrees with the qualification cell")
+    if contract.get("prompt_contract_version") != expected["prompt_contract_version"]:
+        errors.append("P6 prompt contract does not match the operation")
+    if contract.get("mask_contract_version") != expected["mask_contract_version"]:
+        errors.append("P6 mask contract does not match the operation")
+    if contract.get("method") not in expected["methods"]:
+        errors.append("P6 method is not allowed for the operation")
+
+    eligibility = contract.get("target_eligibility", {})
+    attempt_status = record.get("attempt", {}).get("status")
+    inference_eligible = (
+        eligibility.get("status") == "pass"
+        and eligibility.get("eligible_for_inference") is True
+    )
+    if attempt_status == "not_started_preflight_blocked":
+        if inference_eligible:
+            errors.append("a pre-inference-blocked P6 attempt cannot claim eligibility pass")
+        if record.get("admission_status") != "diagnostic_rejected":
+            errors.append("a pre-inference-blocked P6 attempt must remain diagnostic_rejected")
+    elif not inference_eligible:
+        errors.append("P6 inference requires a passing source-target eligibility gate")
+
+    operation_eligibility_applies = attempt_status != "not_started_preflight_blocked"
+    if (
+        operation_eligibility_applies
+        and operation in {"entity_remove", "entity_replace"}
+        and eligibility.get("complete_in_frame") is not True
+    ):
+        errors.append("P6 remove/replace target must be complete in frame")
+    risk_flags = set(eligibility.get("risk_flags", []))
+    if (
+        operation_eligibility_applies
+        and operation in {"entity_remove", "entity_replace"}
+        and "source_target_frame_truncation" in risk_flags
+    ):
+        errors.append("frame-truncated targets are ineligible before P6 r2 inference")
+
+    transition = contract.get("transition_treatment", {})
+    transition_width = transition.get("width_px")
+    frame_margin = eligibility.get("frame_margin_px")
+    if transition.get("inside_M_causal") is not True:
+        errors.append("P6 transition treatment must remain inside M_causal")
+    if not isinstance(transition_width, int) or transition_width < 1:
+        errors.append("P6 transition width must be a positive integer")
+    if operation_eligibility_applies and operation in {"entity_remove", "entity_replace"}:
+        if not isinstance(frame_margin, int) or (
+            isinstance(transition_width, int) and frame_margin < transition_width
+        ):
+            errors.append("P6 remove/replace frame margin must cover the transition width")
+    if contract.get("outside_M_exact_identity") is not True:
+        errors.append("P6 must retain outside-M exact identity")
+
+    s_policy = contract.get("S_candidate_policy", {})
+    if s_policy.get("semantic_ground_truth") is not False or s_policy.get(
+        "requires_human_adjudication"
+    ) is not True:
+        errors.append("P6 delta support may only localize candidate S for human adjudication")
+    if expected_contracts is P6_R2_OPERATION_CONTRACTS:
+        if s_policy.get("p60_delta_use") != "review_localization_only":
+            errors.append("P6 r2 p60 delta may only localize candidate S")
+    else:
+        if (
+            s_policy.get("low_threshold_rgb_max") != 10
+            or s_policy.get("low_threshold_use") != "raw_localization_candidate"
+            or s_policy.get("high_confidence_channel") != "adaptive_p60_diagnostic_only"
+            or s_policy.get("stored_S_candidate_morphology") != "none"
+            or s_policy.get("overlay_morphology_only") is not True
+        ):
+            errors.append("P6 r3 requires raw low-threshold S evidence and a separate p60 channel")
+        prompt = str(recipe.get("prompt") or "").lower().split()
+        normalized_tokens = {token.strip(".,;:!?()[]{}\"'") for token in prompt}
+        if "mask" in normalized_tokens or "masks" in normalized_tokens:
+            errors.append("P6 r3 prompts must not expose the implementation word mask")
+
+    closure = eligibility.get("attached_support_closure")
+    if operation_eligibility_applies and operation == "entity_remove" and closure not in {
+        "included_in_M",
+        "target_has_no_attached_support",
+    }:
+        errors.append("P6 remove requires attached-support closure inside M")
+    if operation_eligibility_applies and operation == "entity_replace" and closure not in {
+        "included_in_M",
+        "target_has_no_attached_support",
+    }:
+        errors.append("P6 replace requires an in-frame closed target support")
+    if operation_eligibility_applies and operation == "entity_add":
+        if contract.get("contextual_intent_present") is not True:
+            errors.append("P6 add requires frozen contextual intent")
+        if contract.get("support_relation") in {None, "", "not_applicable"}:
+            errors.append("P6 add requires a concrete support or contact relation")
+    if operation == "attribute_modify":
+        if contract.get("generative_event_required") is not True:
+            errors.append("a non-generative color transform is not P6")
+        if contract.get("geometry_preservation_target") is not True:
+            errors.append("P6 attribute requires target-geometry preservation")
+        if contract.get("method") in {
+            "lower_strength_fill",
+            "generative_color_constrained_fill",
+        }:
+            strength = recipe.get("preprocess", {}).get("strength")
+            if not isinstance(strength, (int, float)) or not 0 < strength < 1:
+                errors.append("P6 attribute recipe requires an effective 0 < strength < 1")
+    return errors
+
+
 def validate_qualification_record(
     record: dict[str, Any],
     *,
@@ -346,6 +521,15 @@ def validate_qualification_record(
             errors.append("P6 recipe revision mismatch")
         if recipe.get("pipeline") != P6_PIPELINE:
             errors.append("P6 recipe pipeline mismatch")
+        recipe_version = str(recipe.get("recipe_version", ""))
+        if recipe_version in {
+            contract["recipe_version"] for contract in P6_R2_OPERATION_CONTRACTS.values()
+        }:
+            errors.extend(_p6_operation_errors(record, P6_R2_OPERATION_CONTRACTS))
+        elif recipe_version in {
+            contract["recipe_version"] for contract in P6_R3_OPERATION_CONTRACTS.values()
+        }:
+            errors.extend(_p6_operation_errors(record, P6_R3_OPERATION_CONTRACTS))
 
     vlm = record.get("vlm", {})
     if vlm.get("mode") != "shadow_only" or vlm.get("admission_authority") != "none":

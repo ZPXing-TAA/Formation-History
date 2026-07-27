@@ -87,11 +87,11 @@ def operation_recipe_map(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return recipes
 
 
-def delta_candidate(
+def delta_candidates(
     source: Image.Image,
     output: Image.Image,
     causal: Image.Image,
-) -> tuple[Image.Image, Image.Image, dict[str, Any]]:
+) -> tuple[Image.Image, Image.Image, Image.Image, Image.Image, dict[str, Any]]:
     left = np.asarray(source.convert("RGB"), dtype=np.int16)
     right = np.asarray(output.convert("RGB"), dtype=np.int16)
     mask = np.asarray(causal.convert("L")) > 0
@@ -99,35 +99,49 @@ def delta_candidate(
     delta_max = absolute.max(axis=2)
     inside_values = delta_max[mask]
     adaptive = float(np.percentile(inside_values, 60)) if inside_values.size else 0.0
-    threshold = max(24, int(round(adaptive)))
-    support = np.logical_and(mask, delta_max >= threshold).astype(np.uint8)
+    high_threshold = max(24, int(round(adaptive)))
+    low_threshold = 10
+    raw_low = np.logical_and(mask, delta_max >= low_threshold).astype(np.uint8)
+    raw_high = np.logical_and(mask, delta_max >= high_threshold).astype(np.uint8)
+
+    # This cleaned support is visualization-only. It is never written as S evidence.
+    display_support = raw_low.copy()
     kernel = np.ones((3, 3), np.uint8)
-    support = cv2.morphologyEx(support, cv2.MORPH_OPEN, kernel)
-    support = cv2.morphologyEx(support, cv2.MORPH_CLOSE, kernel)
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(support, 8)
-    cleaned = np.zeros_like(support)
+    display_support = cv2.morphologyEx(display_support, cv2.MORPH_OPEN, kernel)
+    display_support = cv2.morphologyEx(display_support, cv2.MORPH_CLOSE, kernel)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(display_support, 8)
+    cleaned = np.zeros_like(display_support)
     retained = 0
     for component in range(1, count):
         if int(stats[component, cv2.CC_STAT_AREA]) >= 32:
             cleaned[labels == component] = 1
             retained += 1
-    support = cleaned
-    support_image = Image.fromarray(support * 255, "L")
+    display_support = cleaned
+    low_image = Image.fromarray(raw_low * 255, "L")
+    high_image = Image.fromarray(raw_high * 255, "L")
+    display_image = Image.fromarray(display_support * 255, "L")
     normalized_delta = np.clip(delta_max * 3, 0, 255).astype(np.uint8)
     preview = Image.merge("RGB", tuple(Image.fromarray(normalized_delta, "L") for _ in range(3)))
     changed20 = np.logical_and(mask, delta_max >= 20)
     stats_payload = {
-        "derivation": "source_output_absolute_rgb_delta_inside_M_adaptive_p60_min24_open_close3_min_component32",
-        "threshold_rgb_max": threshold,
-        "candidate_pixels": int(support.sum()),
-        "candidate_fraction_of_M": float(support.sum() / max(1, mask.sum())),
-        "connected_components_retained": retained,
+        "derivation": "dual_channel_absolute_rgb_delta_inside_M_raw_low10_and_raw_adaptive_p60_min24",
+        "stored_S_candidate_channel": "raw_low_threshold_no_morphology",
+        "low_threshold_rgb_max": low_threshold,
+        "low_candidate_pixels": int(raw_low.sum()),
+        "low_candidate_fraction_of_M": float(raw_low.sum() / max(1, mask.sum())),
+        "high_confidence_threshold_rgb_max": high_threshold,
+        "high_confidence_candidate_pixels": int(raw_high.sum()),
+        "high_confidence_fraction_of_M": float(raw_high.sum() / max(1, mask.sum())),
+        "p60_channel_role": "diagnostic_high_confidence_not_semantic_ground_truth",
+        "display_overlay_morphology": "open_close3_min_component32",
+        "display_overlay_pixels": int(display_support.sum()),
+        "display_connected_components_retained": retained,
         "mean_absolute_rgb_delta_inside_M": float(absolute[mask].mean()) if mask.any() else 0.0,
         "changed_fraction_inside_M_threshold20": float(changed20.sum() / max(1, mask.sum())),
         "status": "candidate_pending_human_review",
         "does_not_assert": "semantic correctness or operation compliance",
     }
-    return support_image, preview, stats_payload
+    return low_image, high_image, display_image, preview, stats_payload
 
 
 def outside_metrics(source: Image.Image, raw: Image.Image, restored: Image.Image, mask: Image.Image) -> dict[str, Any]:
@@ -137,11 +151,14 @@ def outside_metrics(source: Image.Image, raw: Image.Image, restored: Image.Image
     outside = np.asarray(mask.convert("L")) == 0
     raw_delta = np.abs(raw_array - source_array).max(axis=2)
     restored_delta = np.abs(restored_array - source_array).max(axis=2)
+    if np.count_nonzero(restored_delta[outside]) != 0:
+        raise AssertionError("inner_transition_restore changed pixels outside M")
     return {
         "raw_outside_changed_pixel_count": int(np.count_nonzero(raw_delta[outside])),
-        "restored_outside_changed_pixel_count": int(np.count_nonzero(restored_delta[outside])),
-        "restored_outside_exact_identity": bool(np.count_nonzero(restored_delta[outside]) == 0),
-        "outside_M_exact_restoration_grants_admission": False,
+        "raw_outside_changed_fraction": float(
+            np.count_nonzero(raw_delta[outside]) / max(1, int(outside.sum()))
+        ),
+        "restoration_invariant": "unit_tested_by_construction_not_a_review_dimension",
     }
 
 
@@ -180,6 +197,7 @@ def build_record(
     S_asset: dict[str, Any] | None,
     evidence_refs: list[str],
     failure_code: str | None,
+    attempt_status: str,
 ) -> dict[str, Any]:
     operation = case["operation_family"]
     recipe_version = case["recipe_version"]
@@ -206,7 +224,11 @@ def build_record(
             "asset": None,
             "coordinate_space": "canonical_1024_pixels",
             "established_after_edit": True,
-            "evidence_type": "no_output_attempt_failed",
+            "evidence_type": (
+                "no_output_preflight_blocked"
+                if attempt_status == "not_started_preflight_blocked"
+                else "no_output_attempt_failed"
+            ),
             "human_review_status": "not_applicable_no_output",
         }
     )
@@ -283,7 +305,7 @@ def build_record(
         "attempt": {
             "attempt_id": f"{case['case_id']}:flux1-fill:a{attempt_index}",
             "attempt_index": attempt_index,
-            "status": "completed_diagnostic" if completed else "failed",
+            "status": attempt_status,
             "source_assets": [source_asset],
             "mask_assets": [semantic_asset, mask_asset],
             "output_assets": output_refs,
@@ -313,7 +335,7 @@ def make_contact_sheet(root: Path, cases: list[dict[str, Any]]) -> str:
             sheet.paste(image, (x, y))
         y = row * row_height + tile + 3
         draw.text((3, y), f"{case['case_id']} | {case['operation_family']} | source / M / raw / restored / delta / S-candidate", fill="black")
-        draw.text((3, y + 16), f"model={case['model_status']} mask={case['mask_machine_gate']} outside_exact={case.get('outside_metrics', {}).get('restored_outside_exact_identity')}", fill="black")
+        draw.text((3, y + 16), f"model={case['model_status']} mask={case['mask_machine_gate']} raw_spill={case.get('outside_metrics', {}).get('raw_outside_changed_pixel_count')}", fill="black")
     path = root / "reports" / "p6_flux1_fill_four_operation_contact_sheet.png"
     save_png(path, sheet)
     return str(path.relative_to(root))
@@ -341,7 +363,6 @@ def main() -> int:
     parser.add_argument("--schema", type=Path, required=True)
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--steps", type=int, default=28)
-    parser.add_argument("--guidance", type=float, default=30.0)
     parser.add_argument("--max-sequence-length", type=int, default=256)
     args = parser.parse_args()
     root = ensure_run_root(args.root, args.run_id)
@@ -390,6 +411,7 @@ def main() -> int:
         operation_contract = case["operation_contract"]
         transition_width = operation_contract["transition_treatment"]["width_px"]
         strength = float(case["strength"])
+        guidance = float(case.get("guidance_scale", 30.0))
         seed = 202607270610 + index
         source = load_image(root, case["source_asset"], "RGB")
         semantic = load_image(root, case["semantic_instance_asset"], "L")
@@ -407,79 +429,99 @@ def main() -> int:
         outside: dict[str, Any] = {}
         delta_stats: dict[str, Any] = {}
         failure_code: str | None = None
-        model_status = "failed"
-        try:
-            eligibility = operation_contract["target_eligibility"]
-            if case["mask_machine_gate"] != "pass" or not eligibility["eligible_for_inference"]:
-                raise RuntimeError("PRE_INFERENCE_SOURCE_OR_MASK_GATE_REJECTED")
-            generator = torch.Generator(device="cpu").manual_seed(seed)
-            torch.cuda.reset_peak_memory_stats(args.gpu)
-            result = pipe(
-                prompt=case["prompt"],
-                image=source,
-                mask_image=causal,
-                height=1024,
-                width=1024,
-                num_inference_steps=args.steps,
-                guidance_scale=args.guidance,
-                strength=strength,
-                max_sequence_length=args.max_sequence_length,
-                generator=generator,
-            )
-            raw = result.images[0].convert("RGB")
-            restored, transition_alpha = inner_transition_restore(
-                source,
-                raw,
-                causal,
-                transition_width,
-            )
-            support, delta_preview, delta_stats = delta_candidate(source, restored, causal)
-            outside = outside_metrics(source, raw, restored, causal)
-            paths = {
-                "raw": output_dir / "raw_model_output_1024.png",
-                "restored": output_dir / "outside_M_restored_1024.png",
-                "detector": output_dir / "detector_view_896.png",
-                "S_candidate": output_dir / "S_candidate_1024.png",
-                "delta": output_dir / "delta_preview_1024.png",
-                "S_overlay": output_dir / "S_candidate_overlay.png",
-                "transition_alpha": output_dir / "inner_transition_alpha_1024.png",
-            }
-            save_png(paths["raw"], raw)
-            save_png(paths["restored"], restored)
-            save_png(paths["detector"], restored.resize((896, 896), Image.Resampling.LANCZOS))
-            save_png(paths["S_candidate"], support)
-            save_png(paths["delta"], delta_preview)
-            save_png(paths["S_overlay"], overlay(restored, support, (35, 220, 80)))
-            save_png(paths["transition_alpha"], transition_alpha)
-            output_assets = {
-                "raw": asset_ref(root, paths["raw"], f"{case_id}-raw"),
-                "restored": asset_ref(root, paths["restored"], f"{case_id}-restored"),
-                "detector": asset_ref(root, paths["detector"], f"{case_id}-detector"),
-                "S_candidate": asset_ref(root, paths["S_candidate"], f"{case_id}-S-candidate"),
-                "transition_alpha": asset_ref(
-                    root,
-                    paths["transition_alpha"],
-                    f"{case_id}-transition-alpha",
-                ),
-            }
-            s_asset = output_assets["S_candidate"]
-            evidence.update(
-                {
-                    "raw": str(paths["raw"].relative_to(root)),
-                    "restored": str(paths["restored"].relative_to(root)),
-                    "delta": str(paths["delta"].relative_to(root)),
-                    "S_overlay": str(paths["S_overlay"].relative_to(root)),
-                    "transition_alpha": str(paths["transition_alpha"].relative_to(root)),
+        eligibility = operation_contract["target_eligibility"]
+        eligible = case["mask_machine_gate"] == "pass" and eligibility["eligible_for_inference"]
+        model_status = "not_started_preflight_blocked" if not eligible else "failed"
+        if not eligible:
+            failure_code = "PRE_INFERENCE_SOURCE_OR_MASK_GATE_REJECTED"
+        else:
+            try:
+                generator = torch.Generator(device="cpu").manual_seed(seed)
+                torch.cuda.reset_peak_memory_stats(args.gpu)
+                result = pipe(
+                    prompt=case["prompt"],
+                    image=source,
+                    mask_image=causal,
+                    height=1024,
+                    width=1024,
+                    num_inference_steps=args.steps,
+                    guidance_scale=guidance,
+                    strength=strength,
+                    max_sequence_length=args.max_sequence_length,
+                    generator=generator,
+                )
+                raw = result.images[0].convert("RGB")
+                restored, transition_alpha = inner_transition_restore(
+                    source,
+                    raw,
+                    causal,
+                    transition_width,
+                )
+                support, high_support, display_support, delta_preview, delta_stats = (
+                    delta_candidates(source, restored, causal)
+                )
+                outside = outside_metrics(source, raw, restored, causal)
+                paths = {
+                    "raw": output_dir / "raw_model_output_1024.png",
+                    "restored": output_dir / "outside_M_restored_1024.png",
+                    "detector": output_dir / "detector_view_896.png",
+                    "S_candidate": output_dir / "S_candidate_1024.png",
+                    "S_high_confidence": output_dir
+                    / "S_high_confidence_candidate_1024.png",
+                    "delta": output_dir / "delta_preview_1024.png",
+                    "S_overlay": output_dir / "S_candidate_overlay.png",
+                    "transition_alpha": output_dir / "inner_transition_alpha_1024.png",
                 }
-            )
-            if not outside["restored_outside_exact_identity"]:
-                failure_code = "OUTSIDE_M_EXACT_RESTORATION_FAILED"
-            elif case["mask_machine_gate"] != "pass":
-                failure_code = "MASK_MACHINE_GATE_FAILED"
-            model_status = "completed_diagnostic"
-        except Exception as exc:
-            failure_code = f"INFERENCE_ERROR:{type(exc).__name__}:{exc}"
-            (root / "logs" / f"{case_id}_inference_error.txt").write_text(failure_code + "\n", encoding="utf-8")
+                save_png(paths["raw"], raw)
+                save_png(paths["restored"], restored)
+                save_png(
+                    paths["detector"],
+                    restored.resize((896, 896), Image.Resampling.LANCZOS),
+                )
+                save_png(paths["S_candidate"], support)
+                save_png(paths["S_high_confidence"], high_support)
+                save_png(paths["delta"], delta_preview)
+                save_png(
+                    paths["S_overlay"],
+                    overlay(restored, display_support, (35, 220, 80)),
+                )
+                save_png(paths["transition_alpha"], transition_alpha)
+                output_assets = {
+                    "raw": asset_ref(root, paths["raw"], f"{case_id}-raw"),
+                    "restored": asset_ref(root, paths["restored"], f"{case_id}-restored"),
+                    "detector": asset_ref(root, paths["detector"], f"{case_id}-detector"),
+                    "S_candidate": asset_ref(
+                        root, paths["S_candidate"], f"{case_id}-S-candidate"
+                    ),
+                    "S_high_confidence": asset_ref(
+                        root,
+                        paths["S_high_confidence"],
+                        f"{case_id}-S-high-confidence",
+                    ),
+                    "transition_alpha": asset_ref(
+                        root,
+                        paths["transition_alpha"],
+                        f"{case_id}-transition-alpha",
+                    ),
+                }
+                s_asset = output_assets["S_candidate"]
+                evidence.update(
+                    {
+                        "raw": str(paths["raw"].relative_to(root)),
+                        "restored": str(paths["restored"].relative_to(root)),
+                        "delta": str(paths["delta"].relative_to(root)),
+                        "S_overlay": str(paths["S_overlay"].relative_to(root)),
+                        "transition_alpha": str(
+                            paths["transition_alpha"].relative_to(root)
+                        ),
+                    }
+                )
+                model_status = "completed_diagnostic"
+            except Exception as exc:
+                failure_code = f"INFERENCE_ERROR:{type(exc).__name__}:{exc}"
+                (root / "logs" / f"{case_id}_inference_error.txt").write_text(
+                    failure_code + "\n", encoding="utf-8"
+                )
         elapsed = time.perf_counter() - call_started
         record = build_record(
             root=root,
@@ -493,13 +535,14 @@ def main() -> int:
             prompt=case["prompt"],
             seed=seed,
             steps=args.steps,
-            guidance=args.guidance,
+            guidance=guidance,
             strength=strength,
             max_sequence_length=args.max_sequence_length,
             output_assets=output_assets,
             S_asset=s_asset,
             evidence_refs=sorted(set(evidence.values())),
             failure_code=failure_code,
+            attempt_status=model_status,
         )
         errors = [error.message for error in schema_validator.iter_errors(record)]
         errors.extend(validate_qualification_record(record, semantic_plans={}, root=root))
@@ -532,7 +575,7 @@ def main() -> int:
             "prompt": case["prompt"],
             "seed": seed,
             "steps": args.steps,
-            "guidance_scale": args.guidance,
+            "guidance_scale": guidance,
             "strength": strength,
             "max_sequence_length": args.max_sequence_length,
             "torch_dtype": "bfloat16",
@@ -611,20 +654,24 @@ def main() -> int:
         "",
         f"- Run: `{args.run_id}`",
         f"- Model: `{P6_MODEL_ID}@{P6_REVISION}`",
-        f"- Pipeline: `{P6_PIPELINE}`; four operation-specific r2 recipes.",
+        f"- Pipeline: `{P6_PIPELINE}`; four operation-specific recipes.",
         "- 本轮仅 qualification smoke：`quota_credit=0`，不授予 production admission。",
         "- `M_causal` 在编辑前冻结；`S` 仅为 source/output delta candidate，仍待盲态人工复核。",
-        "- outside-M exact restoration 是工程检查，不构成准入。",
+        "- outside-M exact restoration 是单元测试覆盖的构造不变量；逐例只记录 raw model spill。",
         "",
-        "| Operation | Recipe | Mask gate | Model | Outside exact | S candidate | Record validation |",
+        "| Operation | Recipe | Mask gate | Model | Raw outside-M spill | Raw-low S candidate | Record validation |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
     for case in cases:
         report.append(
             "| {operation_family} | {recipe_version} | {mask_machine_gate} | {model_status} | {outside} | {s_pixels} | {validation} |".format(
                 **case,
-                outside=case.get("outside_metrics", {}).get("restored_outside_exact_identity", "n/a"),
-                s_pixels=case.get("S_candidate_stats", {}).get("candidate_pixels", "n/a"),
+                outside=case.get("outside_metrics", {}).get(
+                    "raw_outside_changed_pixel_count", "n/a"
+                ),
+                s_pixels=case.get("S_candidate_stats", {}).get(
+                    "low_candidate_pixels", "n/a"
+                ),
                 validation="pass" if not case["record_validation_errors"] else "fail",
             )
         )

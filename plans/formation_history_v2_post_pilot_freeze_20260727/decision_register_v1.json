@@ -1,0 +1,109 @@
+{
+  "schema_version": "fhv2_post_pilot_decision_register_v1",
+  "date": "2026-07-27",
+  "status": "open_items_are_intentionally_not_frozen",
+  "decisions": [
+    {
+      "decision_id": "DEC-VLM-REVIEW-001",
+      "question": "What final human-review and audit-sampling ratios, if any, may follow a VLM shadow verdict?",
+      "status": "deferred_pending_calibration",
+      "blocks": ["machine_assisted_review_reduction"],
+      "does_not_block": ["schema_work", "smoke", "human_reviewed_production_qualification", "formal_production_with_100_percent_human_admission"],
+      "required_evidence": [
+        "independently human-authored blinded gold",
+        "per-task and per-risk-cell false-pass rate with confidence interval",
+        "fail recall for edit, placement, mask, pairing and harmonization",
+        "explicit bad-mask negatives"
+      ],
+      "default_before_decision": "VLM has no admission authority and does not reduce human review."
+    },
+    {
+      "decision_id": "DEC-P6-ROSTER-001",
+      "question": "Which second family, or which revised capacity policy, completes the P6 production roster after FLUX.1 Fill dev qualification?",
+      "status": "deferred_second_family_or_capacity_after_flux_qualification",
+      "blocks": ["P6_final_roster", "P6_formal_production"],
+      "does_not_block": ["FLUX.1_Fill_dev_smoke", "FLUX.1_Fill_dev_production_qualification", "P6_runner_and_layer_fixtures", "other_parts_qualification"],
+      "frozen_first_candidate": {
+        "model_id": "black-forest-labs/FLUX.1-Fill-dev",
+        "revision": "358293da0354175698b67ec8299acf928313a78a",
+        "pipeline": "diffusers.FluxFillPipeline",
+        "status": "qualification_candidate_not_admitted",
+        "hub_access": "gated_auto",
+        "license": "flux-1-dev-non-commercial-license"
+      },
+      "required_evidence": [
+        "FLUX.1 Fill dev runtime, gated access and output-rights availability",
+        "explicit source-and-mask consumption",
+        "four-operation smoke coverage",
+        "operation success and atomicity",
+        "outside-M identity through the source-restoration wrapper",
+        "revision, seed and request traceability",
+        "capacity calculation after measured acceptance yield",
+        "a second admitted family or an explicit versioned change to the prior two-family capacity requirement"
+      ],
+      "forbidden_candidates": [
+        "the already rejected SD1.5 inpainting recipe without a recipe-version change",
+        "the already rejected SDXL 1.0 inpainting 0.1 recipe without a recipe-version change"
+      ]
+    },
+    {
+      "decision_id": "DEC-YIELD-001",
+      "question": "What sample size, minimum yield and failure budget admit each qualification cell and size each Part reserve?",
+      "status": "deferred_pending_independent_root_qualification",
+      "blocks": ["cell_admission", "final_per_part_yield_budget", "formal_production"],
+      "does_not_block": ["smoke", "qualification_harness"],
+      "required_evidence": [
+        "cell-specific results on independent roots",
+        "operation-specific pass rates",
+        "confidence intervals",
+        "failure taxonomy and replacement cost",
+        "evidence that selected pilot roots were not only easy cases"
+      ],
+      "forbidden_shortcut": "Do not use an aggregate Part-level mean to admit all cells."
+    },
+    {
+      "decision_id": "DEC-VLM-ENSEMBLE-001",
+      "question": "Does a VLM ensemble improve false-pass control enough to replace a single shadow model?",
+      "status": "deferred_pending_head_to_head",
+      "blocks": ["choice_of_shadow_reviewer"],
+      "does_not_block": ["formal_human_admission", "qualification"],
+      "required_evidence": [
+        "same blinded gold and prompt contract",
+        "paired confidence intervals",
+        "task-level false-pass and fail-recall comparison",
+        "latency and cost accounting"
+      ],
+      "default_before_decision": "Keep the current single VLM shadow-only and do not grant admission authority."
+    },
+    {
+      "decision_id": "DEC-FULL-CONTEXT-001",
+      "question": "May full-context component generation enter the accepted core rather than remain diagnostic?",
+      "status": "deferred_pending_ablation",
+      "blocks": ["full_context_component_generation_in_core"],
+      "does_not_block": ["independent_component_core_qualification", "independent_component_formal_production", "full_context_diagnostic_ablation"],
+      "required_evidence": [
+        "paired independent-component versus full-context comparison",
+        "lineage and source-graph semantics",
+        "background-information leakage analysis",
+        "visual-naturalness and pairing gains",
+        "proof that Part boundaries remain identifiable"
+      ],
+      "default_before_decision": "Full-context generation is diagnostic-only."
+    },
+    {
+      "decision_id": "DEC-SHORTCUT-001",
+      "question": "Which models, resolutions, splits and thresholds define the caption-only, semantic-embedding and low-resolution release probes?",
+      "status": "deferred_pending_probe_calibration",
+      "blocks": ["formal_release"],
+      "does_not_block": ["probe_harness", "smoke", "qualification", "formal_collection_needed_to_run_release_probes"],
+      "required_evidence": [
+        "train-only fitting with strict connected-lineage evaluation",
+        "chance and label-prior baselines",
+        "bootstrap confidence intervals",
+        "sensitivity across at least two low-resolution settings",
+        "predeclared mitigation rule"
+      ],
+      "frozen_now": "All three probe families are mandatory; only implementation and thresholds remain open."
+    }
+  ]
+}

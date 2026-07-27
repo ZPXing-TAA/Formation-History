@@ -1,0 +1,413 @@
+{
+  "schema_version": "fhv2_post_pilot_freeze_contract_v1",
+  "contract_id": "fhv2_post_pilot_freeze_v1",
+  "date": "2026-07-27",
+  "status": "frozen_for_qualification_formal_production_blocked",
+  "scope": {
+    "parts": [2, 3, 4, 5, 6, 7, 8, 9],
+    "applies_to": [
+      "quota_zero_smoke",
+      "production_qualification",
+      "quota_bearing_production"
+    ],
+    "pilot_outputs_may_be_promoted": false
+  },
+  "evidence": {
+    "pilot_id": "fhv2-p2-p9-pilot-v2-20260727",
+    "pilot_root": "/data0/xzp/dataset/formation-history-v2-pilots/p2-p9-pilot-v2-20260727",
+    "report": "pilot_reports/formation-history-v2-pilot-round2-20260727/reports/FORMATION_HISTORY_V2_P2_P9_PILOT_ROUND2_REPORT_zh.md",
+    "part_outputs": 42,
+    "attempt_events": 67,
+    "qwen_requests": 40,
+    "qwen_exact_agreement": {"numerator": 30, "denominator": 40},
+    "qwen_nonpass_recall": {"numerator": 14, "denominator": 24},
+    "qwen_placement_nonpass_recall": {"numerator": 0, "denominator": 4},
+    "gold_provenance": "agent_reference_labels_not_independent_human_gold"
+  },
+  "normative_precedence": {
+    "extends": [
+      "formation_history_v2_reprocessing_v1",
+      "fa_qwen_dense_v2",
+      "fh_geometry_encoding_v1",
+      "fh_holdout_v1"
+    ],
+    "conflict_rule": "This contract wins only for the explicit overrides below; all other earlier frozen clauses remain in force.",
+    "overrides": [
+      {
+        "target_policy": "fa_qwen_dense_v2",
+        "selector": "truth_table[history_label=inpaint_pixel_local].S",
+        "rejected_semantics": "S equals the causal mask interior",
+        "replacement_semantics": "S is the post-edit actual semantic-change support established by post-edit evidence; M_causal remains a separate pre-edit intervention region",
+        "reason": "The old truth-table value and its evidence note conflated a pre-edit causal allowance with a post-edit semantic fact."
+      },
+      {
+        "target_policy": "Part6_inpaint_pixel_local_concrete_plan_zh.md",
+        "selector": "editor admission status",
+        "rejected_semantics": "two local families are available for production admission",
+        "replacement_semantics": "the tested SD1.5 and SDXL inpainting recipes are rejected; Part 6 remains a valid class and a new roster requires fresh qualification",
+        "reason": "Both tested recipes achieved zero semantic passes in the second-round pilot."
+      }
+    ]
+  },
+  "pool_policy": {
+    "accepted_core": {
+      "quota_credit": 1,
+      "required_admission_dimensions": [
+        "semantic_correctness",
+        "operation_correctness",
+        "visual_naturalness",
+        "lineage_and_replay_integrity"
+      ],
+      "local_gate_is_sufficient": false,
+      "machine_gate_is_sufficient": false,
+      "renderer_gate_is_sufficient": false
+    },
+    "diagnostic_non_quota": {
+      "quota_credit": 0,
+      "formal_admission": false,
+      "train_core_nine_way_head_by_default": false,
+      "allowed_uses": [
+        "failure_analysis",
+        "qualification",
+        "calibration",
+        "shortcut_audit"
+      ]
+    },
+    "rejected_attempts": {
+      "quota_credit": 0,
+      "retain_in_immutable_attempt_ledger": true,
+      "may_fill_quota": false,
+      "may_be_relabelled_as_another_core_part_without_full_readmission": false
+    }
+  },
+  "matched_semantic_plan": {
+    "parts": [2, 7, 8, 9],
+    "matching_unit": "versioned_semantic_template_and_distribution",
+    "exact_counterfactual_claim": false,
+    "required_template_fields": [
+      "template_family_id",
+      "background_semantic_bucket",
+      "foreground_semantic_bucket",
+      "foreground_count",
+      "visible_scale_bucket",
+      "placement_intent",
+      "contact_or_support_relation",
+      "occlusion_intent",
+      "scene_complexity_bucket"
+    ],
+    "distribution_requirements": [
+      "Use one shared vocabulary and one versioned target distribution across Parts 2, 7, 8 and 9.",
+      "Match source-role arms by semantic and compositional strata before source selection.",
+      "For Part 9, match each inserted component slot to the shared component strata and report panel-level object count and complexity separately.",
+      "Do not claim an exact counterfactual when source pixels or roots differ."
+    ],
+    "forbidden_reuse": [
+      "exact source roots across split",
+      "exact source pixels across split",
+      "descendants of the same connected-lineage component across split"
+    ]
+  },
+  "component_admission": {
+    "mask_machine_pass": {
+      "purpose": "Verify mask encoding, geometry, support bounds, finite alpha and replay compatibility.",
+      "grants_portable_component_status": false,
+      "grants_full_sample_status": false
+    },
+    "portable_component_pass": {
+      "requires": [
+        "one intended semantic instance or explicitly versioned semantic unit",
+        "no accidental scene fragment",
+        "no disallowed truncation or attached-object contamination",
+        "clean hard support and usable soft ownership",
+        "source and rights provenance complete"
+      ],
+      "grants_full_sample_status": false
+    },
+    "full_sample_pass": {
+      "requires": [
+        "all consumed components admitted",
+        "semantic plan satisfied",
+        "part-specific operation satisfied",
+        "visual-naturalness gates passed",
+        "lineage, replay and dense-layer checks passed"
+      ]
+    }
+  },
+  "layer_contract": {
+    "M_causal": {
+      "meaning": "Pre-edit allowed and intended intervention region.",
+      "time": "frozen_before_edit",
+      "must_not_be_derived_from": ["post-edit RGB difference", "post-edit S"],
+      "must_not_imply": ["operation success", "semantic change at every pixel"]
+    },
+    "S": {
+      "meaning": "Post-edit actual semantic-change support.",
+      "time": "established_after_edit",
+      "forbidden_assignment": "S := M_causal",
+      "failed_or_partial_operation_policy": "Record observed S and reject or diagnose the sample; do not inflate S to the intended mask."
+    },
+    "H": {
+      "meaning": "Hard visible support or hard source ownership after occlusion resolution.",
+      "derivation": "thresholded or adjudicated from source/component ownership, not from shadow"
+    },
+    "A": {
+      "meaning": "Soft alpha or fractional ownership for the visible component.",
+      "range": [0.0, 1.0],
+      "does_not_include": ["independent cast shadow"]
+    },
+    "B": {
+      "meaning": "Fixed detector-space morphological boundary derived from H.",
+      "coordinate_space": "canonical_896_pixels",
+      "formula": "Dilate(H, 1) - Erode(H, 1)",
+      "resulting_width_px": 3,
+      "must_not_track": ["feather radius", "matting width", "class-specific transition width"]
+    },
+    "transition_band": {
+      "meaning": "Variable physical feather or mixed-pixel transition support.",
+      "separate_from": "B",
+      "training_use": "observation masking or diagnostics unless separately versioned"
+    },
+    "shadow": {
+      "meaning": "Independent rendered shadow layer and support.",
+      "separate_from": ["S", "H", "A"],
+      "required_trace": ["parameters", "support_asset_id", "renderer_version"]
+    },
+    "harmonization": {
+      "meaning": "Replayable color, light or edge-integration operation.",
+      "required_trace": ["operation_type", "parameters", "scope", "implementation_version"],
+      "support_asset_rule": "A mask is recorded only when the operation has actual pixel support; otherwise record its declared scope without fabricating a mask.",
+      "generative_harmonization_in_strict_composite_parts": false
+    }
+  },
+  "qualification": {
+    "cell_key": [
+      "part",
+      "producer_or_model_family",
+      "operation_family",
+      "recipe_version"
+    ],
+    "mandatory_within_cell_strata": [
+      "semantic_bucket",
+      "source_dataset",
+      "scale_bucket",
+      "risk_flags"
+    ],
+    "recipe_version_increment_triggers": [
+      "model_weights_or_revision",
+      "prompt_or_negative_prompt_template",
+      "mask_workflow",
+      "preprocess",
+      "postprocess",
+      "codec_or_encoder_path",
+      "renderer_or_harmonization_logic"
+    ],
+    "smoke": {
+      "quota_credit": 0,
+      "purpose": "Connectivity, schema, replay and negative-fixture validation.",
+      "may_grant_production_admission": false,
+      "minimum_fixture_shape": "at least one expected-pass and one expected-fail fixture for every exercised gate"
+    },
+    "production_qualification": {
+      "quota_credit": 0,
+      "purpose": "Estimate cell-specific scientific and visual capability on independent roots.",
+      "requires_blinded_human_reference": true,
+      "sample_size_policy_ref": "DEC-YIELD-001",
+      "yield_threshold_policy_ref": "DEC-YIELD-001",
+      "aggregate_part_average_may_admit_a_cell": false
+    },
+    "production": {
+      "requires_cell_status": "admitted",
+      "requires_frozen_primary_and_reserve_manifests": true,
+      "first_accepted_attempt_only": true,
+      "best_of_allowed": false
+    }
+  },
+  "part_specific_gates": {
+    "P5": {
+      "operation_cells": [
+        "entity_add",
+        "entity_remove",
+        "entity_replace",
+        "attribute_modify"
+      ],
+      "M_causal_and_S_must_be_distinct_assets": true,
+      "post_edit_S_human_review_required": true
+    },
+    "P6": {
+      "class_status": "valid_requires_new_recipe_qualification",
+      "next_qualification_candidates": [
+        {
+          "model_id": "black-forest-labs/FLUX.1-Fill-dev",
+          "revision": "358293da0354175698b67ec8299acf928313a78a",
+          "pipeline": "diffusers.FluxFillPipeline",
+          "selection_status": "frozen_for_fresh_qualification_not_production_admitted",
+          "hub_access": "gated_auto",
+          "license": "flux-1-dev-non-commercial-license",
+          "rights_note": "Model access and the intended output redistribution tier must be audited before formal production."
+        }
+      ],
+      "tested_recipe_statuses": [
+        {
+          "model_family": "stable-diffusion-v1-5-inpainting",
+          "status": "rejected_for_production",
+          "semantic_passes": 0,
+          "attempts": 8
+        },
+        {
+          "model_family": "stable-diffusion-xl-1.0-inpainting-0.1",
+          "status": "rejected_for_production",
+          "semantic_passes": 0,
+          "attempts": 8
+        },
+        {
+          "model_family": "black-forest-labs/FLUX.1-Fill-dev",
+          "status": "run06_r2_not_production_admitted_r3_required",
+          "semantic_passes": 1,
+          "attempts": 4
+        }
+      ],
+      "outside_M_exact_restoration": "retained_engineering_utility_not_admission",
+      "shared_recipe_envelope": {
+        "invariants": [
+          "model_id_and_revision",
+          "production_and_detector_geometry",
+          "codec_path",
+          "outside_M_exact_identity",
+          "attempt_ledger_and_no_best_of",
+          "S_candidate_never_grants_admission"
+        ],
+        "operation_specific_fields": [
+          "recipe_version",
+          "prompt_contract_version",
+          "mask_contract_version",
+          "target_eligibility",
+          "effect_support_policy",
+          "transition_treatment",
+          "strength_or_color_constraint"
+        ]
+      },
+      "operation_recipe_versions": {
+        "attribute_modify": "p6-flux1-fill-attribute-color-constrained-r3",
+        "entity_remove": "p6-flux1-fill-remove-background-only-r3",
+        "entity_replace": "p6-flux1-fill-replace-inframe-r3",
+        "entity_add": "p6-flux1-fill-add-contextual-r3"
+      },
+      "operation_contracts": {
+        "attribute_modify": {
+          "required": [
+            "target_geometry_preservation",
+            "generative_color_constraint"
+          ],
+          "frame_margin_is_hard_gate": false,
+          "non_generative_color_transform_is_P6": false
+        },
+        "entity_remove": {
+          "required": [
+            "complete_in_frame_target",
+            "attached_support_removal_closure_inside_M_or_no_attached_support"
+          ],
+          "ineligible_example": "a leash or dependent object crosses the M boundary"
+        },
+        "entity_replace": {
+          "required": [
+            "complete_in_frame_target",
+            "frame_margin_not_smaller_than_transition_width"
+          ],
+          "frame_truncation_may_count_as_model_failure": false
+        },
+        "entity_add": {
+          "required": [
+            "contextual_intent",
+            "support_or_contact_relation",
+            "effect_support_and_transition_inside_M"
+          ],
+          "outside_M_exact_identity": true
+        }
+      },
+      "S_candidate_policy": {
+        "stored_candidate": "raw_max_rgb_delta_ge_10_inside_M_no_morphology",
+        "p60_delta_support_use": "separate_high_confidence_diagnostic_only",
+        "overlay_morphology_may_change_stored_S": false,
+        "semantic_ground_truth": false,
+        "may_grant_full_sample_pass": false,
+        "requires_operation_specific_semantic_proposal_and_human_adjudication": true
+      },
+      "joint_admission_gates": [
+        "operation_success",
+        "atomicity_and_collateral_change",
+        "outside_M_wrapper_construction_invariant",
+        "post_edit_S_evidence"
+      ],
+      "segmentation_gate_policy": {
+        "sam_score": "diagnostic_with_recorded_proposal_fallback",
+        "connected_components_equal_one": "not_a_universal_hard_gate",
+        "global_minimum_area": "not_a_universal_hard_gate"
+      },
+      "production_model_roster_ref": "DEC-P6-ROSTER-001"
+    },
+    "P7_P8": {
+      "independent_gates": [
+        "semantic_pairing",
+        "geometric_placement_and_contact",
+        "relighting_and_shadow",
+        "harmonization_and_edge_integration"
+      ],
+      "all_gates_required_for_full_sample_pass": true,
+      "one_gate_may_not_compensate_for_another": true
+    },
+    "P9": {
+      "requires_upstream_portable_component_pass": true,
+      "requires_per_layer_accounting": true,
+      "requires_final_visual_admission": true,
+      "DAG_or_replay_pass_is_sufficient": false
+    }
+  },
+  "vlm_policy": {
+    "admission_authority": "none",
+    "mode": "shadow_only",
+    "machine_fail_allowed_uses": ["triage_priority", "failure_code_suggestion"],
+    "machine_pass_may_reduce_human_review": false,
+    "calibration_gold": {
+      "must_be_independently_human_authored": true,
+      "must_be_blinded": true,
+      "must_precede_model_inference": true,
+      "must_include_real_negative_examples_per_task": true
+    },
+    "decision_refs": ["DEC-VLM-REVIEW-001", "DEC-VLM-ENSEMBLE-001"]
+  },
+  "lineage_policy": {
+    "split_unit": "root_or_connected_lineage_component",
+    "strict_no_cross_split_descendants": true,
+    "matched_semantic_plan_does_not_relax_lineage": true,
+    "upstream_dataset_split_may_be_adopted_directly": false,
+    "formal_source_ownership_requires_final_split": true
+  },
+  "shortcut_audit": {
+    "mandatory_probes": [
+      "caption_only_part_prediction",
+      "semantic_embedding_part_prediction",
+      "low_resolution_rgb_part_prediction"
+    ],
+    "additional_existing_probes_remain_required": true,
+    "probe_models_resolutions_and_thresholds_ref": "DEC-SHORTCUT-001",
+    "release_rule": "A materially predictive probe requires mitigation, a controlled ablation, or an explicit release limitation before release."
+  },
+  "formal_production_gate": {
+    "allowed_now": false,
+    "qualification_work_allowed_now": true,
+    "requires_closed_decisions": [
+      "DEC-P6-ROSTER-001",
+      "DEC-YIELD-001"
+    ],
+    "safe_defaults_for_unclosed_optional_decisions": {
+      "DEC-VLM-REVIEW-001": "100_percent_human_admission_no_machine_review_reduction",
+      "DEC-VLM-ENSEMBLE-001": "single_vlm_shadow_only",
+      "DEC-FULL-CONTEXT-001": "full_context_generation_diagnostic_only"
+    },
+    "project_wide_phase0_blockers_remain_in_force": true
+  },
+  "formal_release_gate": {
+    "requires_closed_decisions": ["DEC-SHORTCUT-001"],
+    "note": "Probe implementation and thresholds block release, not the earlier collection needed to run the probes."
+  }
+}

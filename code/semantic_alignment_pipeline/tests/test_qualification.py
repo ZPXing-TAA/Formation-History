@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,8 @@ import unittest
 from jsonschema import Draft202012Validator
 
 from semantic_alignment.qualification import (
+    P6_R2_OPERATION_CONTRACTS,
+    P6_R3_OPERATION_CONTRACTS,
     initialize_run_root,
     load_semantic_registry,
     qualification_cell_id,
@@ -24,6 +27,8 @@ REPO_ROOT = PIPELINE_ROOT.parents[1]
 SCHEMA = REPO_ROOT / "data" / "schemas" / "formation_qualification_v1.schema.json"
 REGISTRY = PIPELINE_ROOT / "configs" / "fhv2_matched_semantic_plan_smoke_v1.json"
 BUILDER = PIPELINE_ROOT / "scripts" / "fhv2_qualification_v1" / "build_phase_ab_smoke.py"
+P6_R2_CONFIG = PIPELINE_ROOT / "configs" / "p6_flux1_fill_operation_recipes_v2.json"
+P6_R3_CONFIG = PIPELINE_ROOT / "configs" / "p6_flux1_fill_operation_recipes_v3.json"
 
 
 class QualificationContractTests(unittest.TestCase):
@@ -73,6 +78,83 @@ class QualificationContractTests(unittest.TestCase):
             )
         )
         return root, record
+
+    def _make_r2_record(self, record: dict, operation: str) -> dict:
+        result = copy.deepcopy(record)
+        expected = P6_R2_OPERATION_CONTRACTS[operation]
+        result["qualification_cell"]["operation_family"] = operation
+        result["qualification_cell"]["recipe_version"] = expected["recipe_version"]
+        result["qualification_cell_id"] = qualification_cell_id(result["qualification_cell"])
+        result["recipe"]["recipe_version"] = expected["recipe_version"]
+        result["recipe"]["preprocess"]["strength"] = 0.65
+        closure = (
+            "included_in_M"
+            if operation in {"entity_remove", "entity_replace"}
+            else "not_applicable"
+        )
+        method = sorted(expected["methods"])[0]
+        result["recipe"]["operation_contract"] = {
+            "operation_family": operation,
+            "prompt_contract_version": expected["prompt_contract_version"],
+            "mask_contract_version": expected["mask_contract_version"],
+            "method": method,
+            "target_eligibility": {
+                "status": "pass",
+                "eligible_for_inference": True,
+                "complete_in_frame": True,
+                "frame_margin_px": 24,
+                "attached_support_closure": closure,
+                "risk_flags": [],
+            },
+            "effect_support_policy": f"fixture-{operation}-support-v2",
+            "transition_treatment": {
+                "mode": "inner_feather",
+                "inside_M_causal": True,
+                "width_px": 8,
+            },
+            "outside_M_exact_identity": True,
+            "generative_event_required": True,
+            "geometry_preservation_target": operation == "attribute_modify",
+            "contextual_intent_present": operation == "entity_add",
+            "support_relation": "water_surface" if operation == "entity_add" else None,
+            "S_candidate_policy": {
+                "p60_delta_use": "review_localization_only",
+                "semantic_ground_truth": False,
+                "requires_human_adjudication": True,
+            },
+        }
+        return result
+
+    def _make_r3_record(self, record: dict, operation: str) -> dict:
+        result = self._make_r2_record(record, operation)
+        expected = P6_R3_OPERATION_CONTRACTS[operation]
+        result["qualification_cell"]["recipe_version"] = expected["recipe_version"]
+        result["qualification_cell_id"] = qualification_cell_id(result["qualification_cell"])
+        result["recipe"]["recipe_version"] = expected["recipe_version"]
+        result["recipe"]["prompt"] = "A photorealistic final state with unchanged context."
+        contract = result["recipe"]["operation_contract"]
+        contract["prompt_contract_version"] = expected["prompt_contract_version"]
+        contract["mask_contract_version"] = expected["mask_contract_version"]
+        contract["method"] = sorted(expected["methods"])[0]
+        contract["target_eligibility"]["gate_reasons"] = []
+        contract["target_eligibility"]["segmentation_assessment"] = {
+            "sam_score_role": "diagnostic_not_universal_hard_gate",
+            "connected_components_role": "diagnostic_not_universal_hard_gate",
+            "minimum_area_role": "diagnostic_not_universal_hard_gate",
+            "proposal_attempts": 1,
+            "selected_proposal_rank": 1,
+            "selected_sam_iou": 0.55,
+        }
+        contract["S_candidate_policy"].update(
+            {
+                "low_threshold_rgb_max": 10,
+                "low_threshold_use": "raw_localization_candidate",
+                "high_confidence_channel": "adaptive_p60_diagnostic_only",
+                "stored_S_candidate_morphology": "none",
+                "overlay_morphology_only": True,
+            }
+        )
+        return result
 
     def test_quota_credit_one_is_rejected_without_writing_a_fixture(self) -> None:
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
@@ -206,6 +288,171 @@ class QualificationContractTests(unittest.TestCase):
             self.assertFalse(list(Draft202012Validator(schema).iter_errors(record)))
             semantic_plans = load_semantic_registry(REGISTRY)
             self.assertFalse(validate_qualification_record(record, semantic_plans=semantic_plans, root=root))
+
+    def test_p6_r2_recipes_are_operation_specific_and_schema_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root, base = self._build_unblocked_p6_record(temporary)
+            schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+            semantic_plans = load_semantic_registry(REGISTRY)
+            recipe_ids = set()
+            prompt_ids = set()
+            mask_ids = set()
+            for operation in sorted(P6_R2_OPERATION_CONTRACTS):
+                with self.subTest(operation=operation):
+                    record = self._make_r2_record(base, operation)
+                    contract = record["recipe"]["operation_contract"]
+                    recipe_ids.add(record["recipe"]["recipe_version"])
+                    prompt_ids.add(contract["prompt_contract_version"])
+                    mask_ids.add(contract["mask_contract_version"])
+                    self.assertFalse(list(Draft202012Validator(schema).iter_errors(record)))
+                    self.assertFalse(
+                        validate_qualification_record(
+                            record,
+                            semantic_plans=semantic_plans,
+                            root=root,
+                        )
+                    )
+            self.assertEqual(len(recipe_ids), 4)
+            self.assertEqual(len(prompt_ids), 4)
+            self.assertEqual(len(mask_ids), 4)
+
+    def test_p6_r2_rejects_the_run05_confounders(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root, base = self._build_unblocked_p6_record(temporary)
+            semantic_plans = load_semantic_registry(REGISTRY)
+
+            remove = self._make_r2_record(base, "entity_remove")
+            remove["recipe"]["operation_contract"]["target_eligibility"][
+                "attached_support_closure"
+            ] = "incomplete"
+            self.assertIn(
+                "P6 remove requires attached-support closure inside M",
+                validate_qualification_record(remove, semantic_plans=semantic_plans, root=root),
+            )
+
+            replace = self._make_r2_record(base, "entity_replace")
+            replace["recipe"]["operation_contract"]["target_eligibility"].update(
+                {
+                    "complete_in_frame": False,
+                    "frame_margin_px": 0,
+                    "risk_flags": ["source_target_frame_truncation"],
+                }
+            )
+            replace_errors = validate_qualification_record(
+                replace, semantic_plans=semantic_plans, root=root
+            )
+            self.assertIn("P6 remove/replace target must be complete in frame", replace_errors)
+            self.assertIn(
+                "frame-truncated targets are ineligible before P6 r2 inference",
+                replace_errors,
+            )
+
+            add = self._make_r2_record(base, "entity_add")
+            add["recipe"]["operation_contract"]["contextual_intent_present"] = False
+            add["recipe"]["operation_contract"]["transition_treatment"][
+                "inside_M_causal"
+            ] = False
+            add_errors = validate_qualification_record(add, semantic_plans=semantic_plans, root=root)
+            self.assertIn("P6 add requires frozen contextual intent", add_errors)
+            self.assertIn("P6 transition treatment must remain inside M_causal", add_errors)
+
+            attribute = self._make_r2_record(base, "attribute_modify")
+            attribute["recipe"]["operation_contract"]["generative_event_required"] = False
+            attribute["recipe"]["operation_contract"]["method"] = "lower_strength_fill"
+            attribute["recipe"]["preprocess"]["strength"] = 1.0
+            attribute_errors = validate_qualification_record(
+                attribute, semantic_plans=semantic_plans, root=root
+            )
+            self.assertIn("a non-generative color transform is not P6", attribute_errors)
+            self.assertIn(
+                "P6 attribute recipe requires an effective 0 < strength < 1",
+                attribute_errors,
+            )
+
+    def test_p6_r2_config_matches_validator_contract(self) -> None:
+        config = json.loads(P6_R2_CONFIG.read_text(encoding="utf-8"))
+        rows = {row["operation_family"]: row for row in config["recipes"]}
+        self.assertEqual(set(rows), set(P6_R2_OPERATION_CONTRACTS))
+        for operation, expected in P6_R2_OPERATION_CONTRACTS.items():
+            self.assertEqual(rows[operation]["recipe_version"], expected["recipe_version"])
+            self.assertEqual(
+                rows[operation]["prompt_contract_version"],
+                expected["prompt_contract_version"],
+            )
+            self.assertEqual(
+                rows[operation]["mask_contract_version"],
+                expected["mask_contract_version"],
+            )
+
+    def test_p6_r3_contracts_and_prompts_are_operation_specific(self) -> None:
+        config = json.loads(P6_R3_CONFIG.read_text(encoding="utf-8"))
+        rows = {row["operation_family"]: row for row in config["recipes"]}
+        self.assertEqual(set(rows), set(P6_R3_OPERATION_CONTRACTS))
+        self.assertEqual(len({row["recipe_version"] for row in rows.values()}), 4)
+        for operation, expected in P6_R3_OPERATION_CONTRACTS.items():
+            self.assertEqual(rows[operation]["recipe_version"], expected["recipe_version"])
+
+    def test_p6_r3_allows_low_sam_score_without_treating_it_as_record_corruption(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root, base = self._build_unblocked_p6_record(temporary)
+            record = self._make_r3_record(base, "attribute_modify")
+            record["recipe"]["operation_contract"]["target_eligibility"][
+                "complete_in_frame"
+            ] = False
+            record["recipe"]["operation_contract"]["target_eligibility"][
+                "frame_margin_px"
+            ] = 0
+            schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+            self.assertFalse(list(Draft202012Validator(schema).iter_errors(record)))
+            self.assertFalse(
+                validate_qualification_record(
+                    record,
+                    semantic_plans=load_semantic_registry(REGISTRY),
+                    root=root,
+                )
+            )
+
+    def test_p6_r3_valid_pre_inference_rejection_is_not_a_record_defect(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root, base = self._build_unblocked_p6_record(temporary)
+            record = self._make_r3_record(base, "entity_remove")
+            eligibility = record["recipe"]["operation_contract"]["target_eligibility"]
+            eligibility.update(
+                {
+                    "status": "fail",
+                    "eligible_for_inference": False,
+                    "complete_in_frame": False,
+                    "frame_margin_px": 0,
+                    "attached_support_closure": "incomplete",
+                    "gate_reasons": ["attached_support_closure"],
+                }
+            )
+            record["admission_status"] = "diagnostic_rejected"
+            record["component_admission"]["mask_machine_pass"]["status"] = "fail"
+            record["attempt"].update(
+                {
+                    "status": "not_started_preflight_blocked",
+                    "output_assets": [],
+                    "failure_code": "PRE_INFERENCE_SOURCE_OR_MASK_GATE_REJECTED",
+                }
+            )
+            record["layers"]["S"] = {
+                "status": "not_established_no_output",
+                "asset": None,
+                "coordinate_space": "canonical_1024_pixels",
+                "established_after_edit": True,
+                "evidence_type": "no_output_preflight_blocked",
+                "human_review_status": "not_applicable_no_output",
+            }
+            schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+            self.assertFalse(list(Draft202012Validator(schema).iter_errors(record)))
+            self.assertFalse(
+                validate_qualification_record(
+                    record,
+                    semantic_plans=load_semantic_registry(REGISTRY),
+                    root=root,
+                )
+            )
 
 
 if __name__ == "__main__":

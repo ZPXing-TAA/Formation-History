@@ -98,11 +98,57 @@ def segment(image: Image.Image, detection: dict[str, Any], predictor) -> tuple[n
     )
     index = int(np.argmax(scores))
     binary = masks[index].astype(np.uint8)
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(binary, 8)
-    if count > 1:
-        component = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-        binary = (labels == component).astype(np.uint8)
     return binary, float(scores[index]), [float(value) for value in scores.tolist()]
+
+
+def segment_with_proposal_fallback(
+    image: Image.Image,
+    detections: list[dict[str, Any]],
+    selector: dict[str, Any],
+    predictor,
+    *,
+    max_attempts: int,
+    retry_reference: float,
+) -> tuple[dict[str, Any], np.ndarray, float, list[float], list[dict[str, Any]]]:
+    primary = choose_detection(detections, selector)
+    primary_index = detections.index(primary)
+    ordered_indices = [primary_index] + [
+        index for index in range(len(detections)) if index != primary_index
+    ]
+    attempts: list[dict[str, Any]] = []
+    candidates: list[tuple[dict[str, Any], np.ndarray, float, list[float]]] = []
+    for attempt_index, detection_index in enumerate(ordered_indices[:max_attempts], 1):
+        detection = detections[detection_index]
+        binary, sam_iou, proposal_ious = segment(image, detection, predictor)
+        metrics = mask_metrics(Image.fromarray(binary * 255, "L"))
+        attempts.append(
+            {
+                "attempt_index": attempt_index,
+                "detection_rank": detection_index + 1,
+                "grounding_score": detection["score"],
+                "sam_selected_iou": sam_iou,
+                "sam_proposal_ious": proposal_ious,
+                "mask_metrics": metrics,
+            }
+        )
+        candidates.append((detection, binary, sam_iou, proposal_ious))
+        if attempt_index == 1 and sam_iou >= retry_reference and metrics["pixel_count"] > 0:
+            break
+
+    if not candidates:
+        raise RuntimeError("NO_SEGMENTATION_PROPOSAL")
+    selected_index = max(
+        range(len(candidates)),
+        key=lambda index: (
+            candidates[index][2],
+            candidates[index][0]["score"],
+            -index,
+        ),
+    )
+    selected, binary, sam_iou, proposal_ious = candidates[selected_index]
+    for index, attempt in enumerate(attempts):
+        attempt["selected"] = index == selected_index
+    return selected, binary, sam_iou, proposal_ious, attempts
 
 
 def normalize_1024(path: Path) -> Image.Image:
@@ -191,6 +237,8 @@ def main() -> int:
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--box-threshold", type=float, default=0.28)
     parser.add_argument("--text-threshold", type=float, default=0.22)
+    parser.add_argument("--max-proposal-attempts", type=int, default=3)
+    parser.add_argument("--sam-retry-reference", type=float, default=0.70)
     args = parser.parse_args()
     root = ensure_run_root(args.root, args.run_id)
     output_path = root / "manifests" / "p6_flux1_fill_input_manifest.json"
@@ -230,6 +278,7 @@ def main() -> int:
         selected: dict[str, Any] | None = None
         sam_iou: float | None = None
         proposal_ious: list[float] = []
+        proposal_attempts: list[dict[str, Any]] = []
         operation = case["operation_family"]
         transition_width = int(case["transition_width_1024"])
         if operation == "entity_add":
@@ -258,8 +307,19 @@ def main() -> int:
                 args.box_threshold,
                 args.text_threshold,
             )
-            selected = choose_detection(detections, case["proposal_selector"])
-            binary, sam_iou, proposal_ious = segment(source, selected, predictor)
+            if detections:
+                selected, binary, sam_iou, proposal_ious, proposal_attempts = (
+                    segment_with_proposal_fallback(
+                        source,
+                        detections,
+                        case["proposal_selector"],
+                        predictor,
+                        max_attempts=args.max_proposal_attempts,
+                        retry_reference=args.sam_retry_reference,
+                    )
+                )
+            else:
+                binary = np.zeros((1024, 1024), dtype=np.uint8)
             semantic = Image.fromarray(binary * 255, "L")
             kernel = cv2.getStructuringElement(
                 cv2.MORPH_ELLIPSE,
@@ -277,13 +337,11 @@ def main() -> int:
         semantic_metrics = mask_metrics(semantic)
         causal_metrics = mask_metrics(causal)
         detection_ok = operation == "entity_add" or (
-            selected is not None
-            and selected["score"] >= args.box_threshold
-            and sam_iou is not None
-            and sam_iou >= 0.70
+            selected is not None and selected["score"] >= args.box_threshold
         )
         observed_frame_margin = frame_margin(target_bbox)
         complete_in_frame = target_bbox is not None and observed_frame_margin >= transition_width
+        frame_ok = operation not in {"entity_remove", "entity_replace"} or complete_in_frame
         closure = case["attached_support_closure"]
         closure_ok = operation not in {"entity_remove", "entity_replace"} or closure in {
             "included_in_M",
@@ -294,14 +352,16 @@ def main() -> int:
             and bool(case.get("support_relation"))
             and frame_margin(causal.getbbox()) >= 0
         )
-        gate = (
-            detection_ok
-            and causal_metrics["connected_components"] == 1
-            and 0.002 <= causal_metrics["area_fraction"] <= 0.70
-            and complete_in_frame
-            and closure_ok
-            and contextual_ok
-        )
+        structural_ok = causal_metrics["pixel_count"] > 0 and causal_metrics["area_fraction"] <= 0.70
+        gate_checks = {
+            "detection_available": detection_ok,
+            "nonempty_and_not_scene_filling": structural_ok,
+            "operation_specific_frame_margin": frame_ok,
+            "attached_support_closure": closure_ok,
+            "contextual_intent_and_support": contextual_ok,
+        }
+        gate = all(gate_checks.values())
+        gate_reasons = [name for name, passed in gate_checks.items() if not passed]
         recipe_contract = recipes[operation]
         if case["method"] not in recipe_contract["method_candidates"]:
             raise ValueError(f"method is not frozen for {operation}: {case['method']}")
@@ -317,6 +377,17 @@ def main() -> int:
                 "frame_margin_px": observed_frame_margin,
                 "attached_support_closure": closure,
                 "risk_flags": case.get("risk_flags", []),
+                "gate_reasons": gate_reasons,
+                "segmentation_assessment": {
+                    "sam_score_role": "diagnostic_not_universal_hard_gate",
+                    "connected_components_role": "diagnostic_not_universal_hard_gate",
+                    "minimum_area_role": "diagnostic_not_universal_hard_gate",
+                    "proposal_attempts": len(proposal_attempts),
+                    "selected_proposal_rank": (
+                        detections.index(selected) + 1 if selected is not None else None
+                    ),
+                    "selected_sam_iou": sam_iou,
+                },
             },
             "effect_support_policy": recipe_contract["effect_support_policy"],
             "transition_treatment": {
@@ -331,6 +402,11 @@ def main() -> int:
             "support_relation": case.get("support_relation"),
             "S_candidate_policy": {
                 "p60_delta_use": "review_localization_only",
+                "low_threshold_rgb_max": 10,
+                "low_threshold_use": "raw_localization_candidate",
+                "high_confidence_channel": "adaptive_p60_diagnostic_only",
+                "stored_S_candidate_morphology": "none",
+                "overlay_morphology_only": True,
                 "semantic_ground_truth": False,
                 "requires_human_adjudication": True,
             },
@@ -343,6 +419,12 @@ def main() -> int:
             "box_threshold": args.box_threshold,
             "text_threshold": args.text_threshold,
             "proposal_selector": case.get("proposal_selector"),
+            "proposal_fallback": {
+                "max_attempts": args.max_proposal_attempts,
+                "sam_retry_reference": args.sam_retry_reference,
+                "reference_is_hard_gate": False,
+                "attempts": proposal_attempts,
+            },
             "sam2_checkpoint": str(args.sam2_checkpoint.resolve()),
             "sam2_checkpoint_sha256": sha256_file(args.sam2_checkpoint.resolve()),
             "sam2_config": args.sam2_config,

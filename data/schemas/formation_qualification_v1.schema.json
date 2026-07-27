@@ -208,7 +208,128 @@
         "mask_workflow": {"type": "string", "minLength": 1},
         "preprocess": {"type": "object"},
         "postprocess": {"type": "object"},
-        "codec_path": {"type": "string", "minLength": 1}
+        "codec_path": {"type": "string", "minLength": 1},
+        "operation_contract": {"$ref": "#/$defs/p6OperationContract"}
+      }
+    },
+    "p6OperationContract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_family",
+        "prompt_contract_version",
+        "mask_contract_version",
+        "method",
+        "target_eligibility",
+        "effect_support_policy",
+        "transition_treatment",
+        "outside_M_exact_identity",
+        "generative_event_required",
+        "geometry_preservation_target",
+        "contextual_intent_present",
+        "support_relation",
+        "S_candidate_policy"
+      ],
+      "properties": {
+        "operation_family": {
+          "enum": ["entity_add", "entity_remove", "entity_replace", "attribute_modify"]
+        },
+        "prompt_contract_version": {"$ref": "#/$defs/id"},
+        "mask_contract_version": {"$ref": "#/$defs/id"},
+        "method": {"$ref": "#/$defs/id"},
+        "target_eligibility": {"$ref": "#/$defs/p6TargetEligibility"},
+        "effect_support_policy": {"type": "string", "minLength": 1},
+        "transition_treatment": {"$ref": "#/$defs/p6TransitionTreatment"},
+        "outside_M_exact_identity": {"type": "boolean"},
+        "generative_event_required": {"type": "boolean"},
+        "geometry_preservation_target": {"type": "boolean"},
+        "contextual_intent_present": {"type": "boolean"},
+        "support_relation": {"type": ["string", "null"]},
+        "S_candidate_policy": {"$ref": "#/$defs/p6SCandidatePolicy"}
+      }
+    },
+    "p6TargetEligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "eligible_for_inference",
+        "complete_in_frame",
+        "frame_margin_px",
+        "attached_support_closure",
+        "risk_flags"
+      ],
+      "properties": {
+        "status": {"enum": ["pass", "fail", "pending"]},
+        "eligible_for_inference": {"type": "boolean"},
+        "complete_in_frame": {"type": "boolean"},
+        "frame_margin_px": {"type": "integer", "minimum": 0},
+        "attached_support_closure": {
+          "enum": ["included_in_M", "target_has_no_attached_support", "not_applicable", "incomplete"]
+        },
+        "risk_flags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "gate_reasons": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "segmentation_assessment": {"$ref": "#/$defs/p6SegmentationAssessment"}
+      }
+    },
+    "p6SegmentationAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sam_score_role",
+        "connected_components_role",
+        "minimum_area_role",
+        "proposal_attempts",
+        "selected_proposal_rank",
+        "selected_sam_iou"
+      ],
+      "properties": {
+        "sam_score_role": {"const": "diagnostic_not_universal_hard_gate"},
+        "connected_components_role": {"const": "diagnostic_not_universal_hard_gate"},
+        "minimum_area_role": {"const": "diagnostic_not_universal_hard_gate"},
+        "proposal_attempts": {"type": "integer", "minimum": 0},
+        "selected_proposal_rank": {
+          "oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+        },
+        "selected_sam_iou": {
+          "oneOf": [
+            {"type": "number", "minimum": 0.0, "maximum": 1.0},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "p6TransitionTreatment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "inside_M_causal", "width_px"],
+      "properties": {
+        "mode": {"enum": ["inner_feather", "contextual_support_aware", "masked_generation_blend"]},
+        "inside_M_causal": {"type": "boolean"},
+        "width_px": {"type": "integer", "minimum": 0}
+      }
+    },
+    "p6SCandidatePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["p60_delta_use", "semantic_ground_truth", "requires_human_adjudication"],
+      "properties": {
+        "p60_delta_use": {"const": "review_localization_only"},
+        "semantic_ground_truth": {"const": false},
+        "requires_human_adjudication": {"const": true},
+        "low_threshold_rgb_max": {"type": "integer", "minimum": 1, "maximum": 255},
+        "low_threshold_use": {"const": "raw_localization_candidate"},
+        "high_confidence_channel": {"const": "adaptive_p60_diagnostic_only"},
+        "stored_S_candidate_morphology": {"const": "none"},
+        "overlay_morphology_only": {"const": true}
       }
     },
     "gate": {

@@ -52,6 +52,7 @@
       "status": "deferred_pending_independent_root_qualification",
       "blocks": ["cell_admission", "final_per_part_yield_budget", "formal_production"],
       "does_not_block": ["smoke", "qualification_harness"],
+      "already_frozen_non_admission_calibration": "P5 effect-containment threshold calibration uses 64 independent roots per editor-family x operation x recipe cell; this does not determine admission yield or reserve size.",
       "required_evidence": [
         "cell-specific results on independent roots",
         "operation-specific pass rates",

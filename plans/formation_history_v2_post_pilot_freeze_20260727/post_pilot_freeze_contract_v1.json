@@ -128,7 +128,7 @@
         "all consumed components admitted",
         "semantic plan satisfied",
         "part-specific operation satisfied",
-        "visual-naturalness gates passed",
+        "part-specific hard gates and naturalness-tier eligibility satisfied",
         "lineage, replay and dense-layer checks passed"
       ]
     }
@@ -139,6 +139,14 @@
       "time": "frozen_before_edit",
       "must_not_be_derived_from": ["post-edit RGB difference", "post-edit S"],
       "must_not_imply": ["operation success", "semantic change at every pixel"]
+    },
+    "E_declared": {
+      "meaning": "Pre-edit declared support of the intended semantic effect, distinct from the causal edit allowance.",
+      "time": "frozen_before_edit",
+      "coordinate_space": "canonical_1024_pixels",
+      "used_by": ["P5_effect_containment"],
+      "must_not_be_derived_from": ["post-edit RGB difference", "post-edit S"],
+      "does_not_replace": ["M_causal", "operation correctness review", "human-adjudicated S"]
     },
     "S": {
       "meaning": "Post-edit actual semantic-change support.",
@@ -231,7 +239,19 @@
         "attribute_modify"
       ],
       "M_causal_and_S_must_be_distinct_assets": true,
-      "post_edit_S_human_review_required": true
+      "post_edit_S_human_review_required": true,
+      "effect_containment": {
+        "policy_version": "p5_declared_effect_containment_v1",
+        "formula": "outside_effect_fraction = |S \\ Dilate(E_declared, 18)| / max(1, |S|)",
+        "coordinate_space": "canonical_1024_pixels",
+        "tolerance_px": 18,
+        "maximum_outside_effect_fraction": 0.02,
+        "calibration_roots_per_cell": 64,
+        "calibration_cell_key": ["editor_family", "operation_family", "recipe_version"],
+        "calibration_roots_must_be_independent": true,
+        "does_not_grant_operation_correctness": true,
+        "does_not_replace_human_S_adjudication": true
+      }
     },
     "P6": {
       "class_status": "valid_requires_new_recipe_qualification",
@@ -352,8 +372,21 @@
         "relighting_and_shadow",
         "harmonization_and_edge_integration"
       ],
-      "all_gates_required_for_full_sample_pass": true,
-      "one_gate_may_not_compensate_for_another": true
+      "hard_gates": ["semantic_pairing", "geometric_placement_and_contact"],
+      "naturalness_dimensions": ["relighting_and_shadow", "harmonization_and_edge_integration"],
+      "tier_policy_version": "p7_p8_naturalness_tier_v1",
+      "tiers": {
+        "N3": "hard gates pass and both naturalness dimensions have no defect; core candidate",
+        "N2": "hard gates pass and naturalness defects are mild only; core candidate",
+        "N1": "hard gates pass but at least one naturalness defect is severe; diagnostic non-quota",
+        "N0": "semantic pairing or geometric placement/contact fails; reject"
+      },
+      "core_tier_target": {"N3": 0.7, "N2": 0.3},
+      "quota_900_example": {"N3": 630, "N2": 270},
+      "allocation": "largest_remainder_within_matched_semantic_plan_strata",
+      "P7_P8_N2_counts_must_match_within_stratum": true,
+      "N1_and_N0_may_fill_core_quota": false,
+      "one_dimension_may_not_compensate_for_another": true
     },
     "P9": {
       "requires_upstream_portable_component_pass": true,

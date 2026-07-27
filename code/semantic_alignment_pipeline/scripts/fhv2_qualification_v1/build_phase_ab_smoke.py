@@ -11,10 +11,15 @@ from jsonschema import Draft202012Validator, FormatChecker
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from semantic_alignment.qualification import (
+    P5_CONTAINMENT_POLICY,
+    P5_CONTAINMENT_TOLERANCE_PX,
+    P5_OUTSIDE_EFFECT_THRESHOLD,
+    P5_P7_P8_POLICY_V2,
     P6_MODEL_ID,
     P6_OPERATIONS,
     P6_PIPELINE,
     P6_REVISION,
+    P7_P8_NATURALNESS_POLICY,
     VISUAL_GATE_NAMES,
     append_jsonl,
     asset_ref,
@@ -67,6 +72,8 @@ def _build_assets(root: Path) -> dict[str, dict[str, Any]]:
 
     m_causal = Image.new("L", size, 0)
     ImageDraw.Draw(m_causal).rectangle((320, 340, 720, 740), fill=255)
+    e_declared = Image.new("L", size, 0)
+    ImageDraw.Draw(e_declared).ellipse((400, 410, 650, 660), fill=255)
     s_actual = Image.new("L", size, 0)
     ImageDraw.Draw(s_actual).ellipse((420, 430, 625, 640), fill=255)
     s_outside = Image.new("L", size, 0)
@@ -87,6 +94,7 @@ def _build_assets(root: Path) -> dict[str, dict[str, Any]]:
         "B": boundary,
         "transition_band": transition,
         "M_causal": m_causal,
+        "E_declared": e_declared,
         "S_actual": s_actual,
         "S_outside": s_outside,
         "shadow": shadow,
@@ -101,6 +109,48 @@ def _build_assets(root: Path) -> dict[str, dict[str, Any]]:
 
 def _gate(status: str) -> dict[str, Any]:
     return {"status": status, "evidence_refs": []}
+
+
+def _p5_containment(root: Path, refs: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    with Image.open(root / refs["E_declared"]["path"]) as image:
+        declared = image.convert("L").point(lambda value: 255 if value else 0)
+    with Image.open(root / refs["S_actual"]["path"]) as image:
+        semantic = image.convert("L").point(lambda value: 255 if value else 0)
+    expanded = declared.filter(ImageFilter.MaxFilter(2 * P5_CONTAINMENT_TOLERANCE_PX + 1))
+    s_pixels = sum(1 for value in semantic.getdata() if value > 0)
+    outside = sum(
+        1
+        for s_value, e_value in zip(semantic.getdata(), expanded.getdata())
+        if s_value > 0 and e_value == 0
+    )
+    fraction = outside / max(1, s_pixels)
+    return {
+        "policy_version": P5_CONTAINMENT_POLICY,
+        "tolerance_px": P5_CONTAINMENT_TOLERANCE_PX,
+        "threshold": P5_OUTSIDE_EFFECT_THRESHOLD,
+        "s_pixels": s_pixels,
+        "outside_effect_pixels": outside,
+        "outside_effect_fraction": fraction,
+        "machine_status": "pass" if fraction <= P5_OUTSIDE_EFFECT_THRESHOLD else "fail",
+    }
+
+
+def _naturalness(tier: str = "N3") -> dict[str, Any]:
+    values = {
+        "N3": ("none", "none", "core_candidate"),
+        "N2": ("mild", "none", "core_candidate"),
+        "N1": ("severe", "none", "diagnostic_non_quota"),
+        "N0": ("none", "none", "reject"),
+    }
+    relighting, harmonization, disposition = values[tier]
+    return {
+        "policy_version": P7_P8_NATURALNESS_POLICY,
+        "human_review_status": "complete",
+        "relighting_and_shadow_severity": relighting,
+        "harmonization_and_edge_severity": harmonization,
+        "tier": tier,
+        "disposition": disposition,
+    }
 
 
 def _recipe(part: int, operation: str) -> dict[str, Any]:
@@ -225,6 +275,12 @@ def _base_record(
                 "evidence_type": "source_output_delta_human_adjudicated",
                 "human_review_status": "complete",
             }
+    if part == 5:
+        layers["E_declared"] = {
+            "asset": refs["E_declared"],
+            "coordinate_space": "canonical_1024_pixels",
+            "frozen_before_edit": True,
+        }
 
     visual_gates = {name: _gate("pass") for name in VISUAL_GATE_NAMES} if part in {7, 8} else {}
     upstream = (
@@ -253,7 +309,7 @@ def _base_record(
         ),
         "reviewed_at": preflight.get("rights", {}).get("reviewed_at") if part == 6 else None,
     }
-    return {
+    record = {
         "schema_version": "fhv2_qualification_record_v1",
         "run_id": run_id,
         "sample_id": f"smoke-p{part}-{sample_suffix}",
@@ -290,6 +346,13 @@ def _base_record(
             "recorded_at": utc_now(),
         },
     }
+    if part == 5:
+        record["qualification_policy_version"] = P5_P7_P8_POLICY_V2
+        record["p5_effect_containment"] = _p5_containment(root, refs)
+    if part in {7, 8}:
+        record["qualification_policy_version"] = P5_P7_P8_POLICY_V2
+        record["naturalness_assessment"] = _naturalness("N3")
+    return record
 
 
 def _schema_errors(validator: Draft202012Validator, record: dict[str, Any]) -> list[str]:
@@ -386,6 +449,29 @@ def main() -> int:
     p8 = _base_record(root=root, run_id=args.run_id, refs=refs, part=8, operation="entity_insert", producer="fixture_real_component_renderer", sample_suffix="four-gate-pass", preflight=preflight)
     p9 = _base_record(root=root, run_id=args.run_id, refs=refs, part=9, operation="multi_source_assembly", producer="fixture_layered_dag_renderer", sample_suffix="upstream-pass", preflight=preflight)
     pass_records.extend([("p7_four_gate_pass", p7), ("p8_four_gate_pass", p8), ("p9_upstream_pass", p9)])
+    for part, base in ((7, p7), (8, p8)):
+        n2 = copy.deepcopy(base)
+        n2["sample_id"] = f"smoke-p{part}-n2-core"
+        n2["attempt"]["attempt_id"] = f"attempt-p{part}-n2-core-001"
+        n2["visual_gates"]["relighting_and_shadow"] = _gate("fail")
+        n2["naturalness_assessment"] = _naturalness("N2")
+        pass_records.append((f"p{part}_n2_core", n2))
+    n1 = copy.deepcopy(p7)
+    n1["sample_id"] = "smoke-p7-n1-diagnostic"
+    n1["attempt"]["attempt_id"] = "attempt-p7-n1-diagnostic-001"
+    n1["visual_gates"]["relighting_and_shadow"] = _gate("fail")
+    n1["naturalness_assessment"] = _naturalness("N1")
+    n1["component_admission"]["full_sample_pass"] = _gate("fail")
+    n1["admission_status"] = "diagnostic_rejected"
+    pass_records.append(("p7_n1_diagnostic", n1))
+    n0 = copy.deepcopy(p8)
+    n0["sample_id"] = "smoke-p8-n0-reject"
+    n0["attempt"]["attempt_id"] = "attempt-p8-n0-reject-001"
+    n0["visual_gates"]["semantic_pairing"] = _gate("fail")
+    n0["naturalness_assessment"] = _naturalness("N0")
+    n0["component_admission"]["full_sample_pass"] = _gate("fail")
+    n0["admission_status"] = "diagnostic_rejected"
+    pass_records.append(("p8_n0_reject", n0))
 
     fail_records: list[tuple[str, dict[str, Any]]] = []
     illegal_jump = copy.deepcopy(pass_records[0][1])
@@ -410,9 +496,17 @@ def main() -> int:
     del p5_missing_s["layers"]["S"]
     fail_records.append(("p5_missing_post_edit_s", p5_missing_s))
     p5_outside = copy.deepcopy(p5)
-    p5_outside["sample_id"] = "smoke-p5-s-outside-tolerance"
+    p5_outside["sample_id"] = "smoke-p5-outside-effect-fraction-over-threshold"
     p5_outside["layers"]["S"]["asset"] = copy.deepcopy(refs["S_outside"])
-    fail_records.append(("p5_s_outside_18px_tolerance", p5_outside))
+    fail_records.append(("p5_outside_effect_fraction_over_threshold", p5_outside))
+    p5_missing_effect = copy.deepcopy(p5)
+    p5_missing_effect["sample_id"] = "smoke-p5-missing-declared-effect"
+    del p5_missing_effect["layers"]["E_declared"]
+    fail_records.append(("p5_missing_declared_effect", p5_missing_effect))
+    p5_false_fraction = copy.deepcopy(p5)
+    p5_false_fraction["sample_id"] = "smoke-p5-false-containment-statistics"
+    p5_false_fraction["p5_effect_containment"]["outside_effect_fraction"] = 0.01
+    fail_records.append(("p5_false_containment_statistics", p5_false_fraction))
 
     p6_old = copy.deepcopy(next(record for name, record in pass_records if name == "p6_entity_add_request"))
     p6_old["sample_id"] = "smoke-p6-rejected-model-substitution"

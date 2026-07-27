@@ -24,7 +24,8 @@
 
 - `M_causal` 是编辑前冻结的允许区域；`S` 是编辑后实际语义变化，不得 `S := M_causal`。
 - add/remove/replace/attribute 四个 operation 分开 qualification；aggregate editor yield 无 admission 权限。
-- P5 add 的 intent envelope 可以大于最终 `S`，但 containment 和 operation correctness 必须分别验收。
+- 编辑前冻结独立的 declared effect support `E_declared`；它与 causal allowance `M_causal` 分开记账，不得由 post-edit delta 或 `S` 反推。
+- containment 固定为 `|S \ Dilate(E_declared, 18)| / max(1, |S|) <= 0.02`（1024 空间）。阈值校准集为每个 `editor family x operation x recipe` 64 个独立 roots；containment 和 operation correctness 必须分别验收。
 - 失败或部分执行时保留真实 `S` 作为 diagnostic evidence，样本不计 quota。
 
 ## P6 `inpaint_pixel_local`
@@ -42,13 +43,15 @@
 ## P7 `real_background_ai_insert`
 
 - 与 P2/P8/P9 使用 matched semantic-plan vocabulary 和 target distributions。
-- full sample 必须逐项通过：semantic pairing、geometric placement/contact、relighting/shadow、harmonization/edge integration。
+- semantic pairing 与 geometric placement/contact 是 hard gates；任一失败为 N0 reject。
+- relighting/shadow 与 harmonization/edge integration 记录 naturalness severity：无缺陷为 N3，只有 mild 缺陷为 N2，存在 severe 缺陷为 N1 diagnostic non-quota。N3/N2 才是 core candidate。
+- core tier 目标为 N3 70% / N2 30%；在 matched semantic-plan strata 内用 largest-remainder 取整，并令 P7/P8 的 N2/N3 整数 quota 对齐。
 - clean alpha、DAG、replay 或独立 shadow layer均不能单独授予 full-sample pass。
 - 禁止用 foreground mask 人工挖洞伪造 occlusion；可见遮挡必须有独立、可追溯的 layer/support。
 
 ## P8 `ai_background_real_insert`
 
-- 与 P7 使用同一四 gate，不允许一个 gate 的高分补偿另一 gate 失败。
+- 与 P7 使用同一 hard-gate 与 naturalness-tier 合同；一个 naturalness 维度不得补偿另一个维度，但 mild 缺陷可作为 N2 core 分层保留。
 - per-channel RGB matching 已被 pilot 否决；luma-only 只是待扩大 qualification 的候选，不是 frozen production recipe。
 - real foreground 必须同时获得 mask machine pass 和 portable-component pass。
 - role swap 只在共享 semantic plan 下构成 controlled contrast；不同语义 donor 不得记为 paired match。

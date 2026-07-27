@@ -46,6 +46,7 @@ def validate_package() -> list[str]:
     layers = contract.get("layer_contract", {})
     expected_layers = {
         "M_causal",
+        "E_declared",
         "S",
         "H",
         "A",
@@ -62,6 +63,8 @@ def validate_package() -> list[str]:
         errors.append("B must be the fixed r=1 boundary derived from H")
     if "S" not in layers.get("shadow", {}).get("separate_from", []):
         errors.append("shadow must remain separate from S")
+    if layers.get("E_declared", {}).get("time") != "frozen_before_edit":
+        errors.append("P5 E_declared must be frozen before edit")
 
     matched = contract.get("matched_semantic_plan", {})
     if matched.get("parts") != [2, 7, 8, 9]:
@@ -78,6 +81,25 @@ def validate_package() -> list[str]:
     ]
     if gates.get("P7_P8", {}).get("independent_gates") != expected_p78:
         errors.append("P7/P8 must carry the four frozen independent gates")
+    p5_containment = gates.get("P5", {}).get("effect_containment", {})
+    if (
+        p5_containment.get("tolerance_px") != 18
+        or p5_containment.get("maximum_outside_effect_fraction") != 0.02
+        or p5_containment.get("calibration_roots_per_cell") != 64
+        or p5_containment.get("calibration_roots_must_be_independent") is not True
+    ):
+        errors.append("P5 declared-effect containment freeze changed")
+    p78 = gates.get("P7_P8", {})
+    if p78.get("hard_gates") != expected_p78[:2]:
+        errors.append("P7/P8 semantic pairing and geometry/contact must remain hard gates")
+    if p78.get("naturalness_dimensions") != expected_p78[2:]:
+        errors.append("P7/P8 naturalness dimensions changed")
+    if p78.get("core_tier_target") != {"N3": 0.7, "N2": 0.3}:
+        errors.append("P7/P8 N3/N2 core target must remain 70/30")
+    if p78.get("P7_P8_N2_counts_must_match_within_stratum") is not True:
+        errors.append("P7/P8 N2 quota must match within semantic strata")
+    if p78.get("N1_and_N0_may_fill_core_quota") is not False:
+        errors.append("P7/P8 N1/N0 cannot fill core quota")
 
     p6 = gates.get("P6", {})
     if p6.get("class_status") != "valid_requires_new_recipe_qualification":

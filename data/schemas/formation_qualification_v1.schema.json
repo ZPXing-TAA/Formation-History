@@ -49,6 +49,9 @@
     "quota_credit": {"const": 0},
     "formal_admission": {"const": false},
     "pilot_outputs_promoted": {"const": false},
+    "qualification_policy_version": {
+      "enum": ["fhv2_p5_p7_p8_qualification_policy_v2"]
+    },
     "semantic_plan_id": {
       "oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]
     },
@@ -65,6 +68,8 @@
     },
     "component_admission": {"$ref": "#/$defs/componentAdmission"},
     "visual_gates": {"$ref": "#/$defs/visualGates"},
+    "p5_effect_containment": {"$ref": "#/$defs/p5EffectContainment"},
+    "naturalness_assessment": {"$ref": "#/$defs/naturalnessAssessment"},
     "layers": {"$ref": "#/$defs/layers"},
     "upstream_components": {
       "type": "array",
@@ -120,6 +125,29 @@
     {
       "if": {"properties": {"part": {"const": 9}}},
       "then": {"properties": {"upstream_components": {"minItems": 1}}}
+    },
+    {
+      "if": {
+        "required": ["qualification_policy_version"],
+        "properties": {
+          "qualification_policy_version": {"const": "fhv2_p5_p7_p8_qualification_policy_v2"},
+          "part": {"const": 5}
+        }
+      },
+      "then": {
+        "required": ["p5_effect_containment"],
+        "properties": {"layers": {"required": ["E_declared"]}}
+      }
+    },
+    {
+      "if": {
+        "required": ["qualification_policy_version"],
+        "properties": {
+          "qualification_policy_version": {"const": "fhv2_p5_p7_p8_qualification_policy_v2"},
+          "part": {"enum": [7, 8]}
+        }
+      },
+      "then": {"required": ["naturalness_assessment"]}
     },
     {
       "if": {"properties": {"part": {"const": 6}}},
@@ -364,7 +392,59 @@
         "harmonization_and_edge_integration": {"$ref": "#/$defs/gate"}
       }
     },
+    "p5EffectContainment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "tolerance_px",
+        "threshold",
+        "s_pixels",
+        "outside_effect_pixels",
+        "outside_effect_fraction",
+        "machine_status"
+      ],
+      "properties": {
+        "policy_version": {"const": "p5_declared_effect_containment_v1"},
+        "tolerance_px": {"const": 18},
+        "threshold": {"const": 0.02},
+        "s_pixels": {"type": "integer", "minimum": 0},
+        "outside_effect_pixels": {"type": "integer", "minimum": 0},
+        "outside_effect_fraction": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "machine_status": {"enum": ["pass", "fail"]}
+      }
+    },
+    "naturalnessAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "human_review_status",
+        "relighting_and_shadow_severity",
+        "harmonization_and_edge_severity",
+        "tier",
+        "disposition"
+      ],
+      "properties": {
+        "policy_version": {"const": "p7_p8_naturalness_tier_v1"},
+        "human_review_status": {"const": "complete"},
+        "relighting_and_shadow_severity": {"enum": ["none", "mild", "severe"]},
+        "harmonization_and_edge_severity": {"enum": ["none", "mild", "severe"]},
+        "tier": {"enum": ["N3", "N2", "N1", "N0"]},
+        "disposition": {"enum": ["core_candidate", "diagnostic_non_quota", "reject"]}
+      }
+    },
     "causalLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "coordinate_space", "frozen_before_edit"],
+      "properties": {
+        "asset": {"$ref": "#/$defs/asset"},
+        "coordinate_space": {"const": "canonical_1024_pixels"},
+        "frozen_before_edit": {"const": true}
+      }
+    },
+    "declaredEffectLayer": {
       "type": "object",
       "additionalProperties": false,
       "required": ["asset", "coordinate_space", "frozen_before_edit"],
@@ -427,6 +507,7 @@
       "additionalProperties": false,
       "properties": {
         "M_causal": {"$ref": "#/$defs/causalLayer"},
+        "E_declared": {"$ref": "#/$defs/declaredEffectLayer"},
         "S": {"$ref": "#/$defs/semanticLayer"},
         "H": {"$ref": "#/$defs/detectorLayer"},
         "A": {"$ref": "#/$defs/detectorLayer"},

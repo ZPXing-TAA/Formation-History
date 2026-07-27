@@ -29,6 +29,7 @@ REGISTRY = PIPELINE_ROOT / "configs" / "fhv2_matched_semantic_plan_smoke_v1.json
 BUILDER = PIPELINE_ROOT / "scripts" / "fhv2_qualification_v1" / "build_phase_ab_smoke.py"
 P6_R2_CONFIG = PIPELINE_ROOT / "configs" / "p6_flux1_fill_operation_recipes_v2.json"
 P6_R3_CONFIG = PIPELINE_ROOT / "configs" / "p6_flux1_fill_operation_recipes_v3.json"
+P5_P7_P8_POLICY = PIPELINE_ROOT / "configs" / "p5_p7_p8_qualification_policy_v2.json"
 
 
 class QualificationContractTests(unittest.TestCase):
@@ -249,6 +250,73 @@ class QualificationContractTests(unittest.TestCase):
             ]
             self.assertEqual(len(ledger_rows), summary["records"])
             self.assertTrue(all(row["quota_credit"] == 0 for row in ledger_rows))
+
+            case_ids = {item["case_id"] for item in summary["case_results"]}
+            self.assertTrue(
+                {
+                    "p7_n2_core",
+                    "p8_n2_core",
+                    "p7_n1_diagnostic",
+                    "p8_n0_reject",
+                    "p5_missing_declared_effect",
+                    "p5_false_containment_statistics",
+                }.issubset(case_ids)
+            )
+            semantic_plans = load_semantic_registry(REGISTRY)
+            p5 = json.loads(
+                (root / "fixtures" / "expected_pass" / "p5_m_s_distinct.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            p5_tampered = copy.deepcopy(p5)
+            p5_tampered["p5_effect_containment"]["outside_effect_fraction"] = 0.01
+            self.assertIn(
+                "P5 declared outside_effect_fraction disagrees with E_declared and S",
+                validate_qualification_record(
+                    p5_tampered,
+                    semantic_plans=semantic_plans,
+                    root=root,
+                ),
+            )
+            legacy_p5 = copy.deepcopy(p5)
+            del legacy_p5["qualification_policy_version"]
+            del legacy_p5["p5_effect_containment"]
+            del legacy_p5["layers"]["E_declared"]
+            self.assertFalse(
+                validate_qualification_record(legacy_p5, semantic_plans=semantic_plans, root=root)
+            )
+
+            p7_n2 = json.loads(
+                (root / "fixtures" / "expected_pass" / "p7_n2_core.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertFalse(
+                validate_qualification_record(p7_n2, semantic_plans=semantic_plans, root=root)
+            )
+            wrong_tier = copy.deepcopy(p7_n2)
+            wrong_tier["naturalness_assessment"]["tier"] = "N3"
+            self.assertIn(
+                "P7/P8 naturalness tier must be N2 for the recorded gates",
+                validate_qualification_record(wrong_tier, semantic_plans=semantic_plans, root=root),
+            )
+            legacy_p7 = copy.deepcopy(p7_n2)
+            del legacy_p7["qualification_policy_version"]
+            del legacy_p7["naturalness_assessment"]
+            self.assertIn(
+                "full sample cannot pass with failed visual gates: relighting_and_shadow",
+                validate_qualification_record(legacy_p7, semantic_plans=semantic_plans, root=root),
+            )
+
+    def test_p5_p7_p8_policy_freezes_threshold_calibration_and_matched_tiers(self) -> None:
+        policy = json.loads(P5_P7_P8_POLICY.read_text(encoding="utf-8"))
+        self.assertEqual(policy["P5"]["tolerance_px"], 18)
+        self.assertEqual(policy["P5"]["maximum_outside_effect_fraction"], 0.02)
+        self.assertEqual(policy["P5"]["calibration"]["roots_per_cell"], 64)
+        self.assertTrue(policy["P5"]["calibration"]["root_independence_required"])
+        self.assertEqual(policy["P7_P8"]["core_target_distribution"], {"N3": 0.7, "N2": 0.3})
+        self.assertEqual(policy["P7_P8"]["quota_900_example"], {"N3": 630, "N2": 270})
+        self.assertEqual(policy["P7_P8"]["N1_N0_core_quota_credit"], 0)
 
     def test_candidate_s_is_valid_only_while_pending_and_non_admitted(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

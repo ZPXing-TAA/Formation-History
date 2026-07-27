@@ -19,6 +19,18 @@ Remote run order:
 Every run remains `quota_credit=0`, `qualification_only`,
 `formal_admission=false`, and `pilot_outputs_promoted=false`.
 
+P5/P7/P8 records that opt into
+`fhv2_p5_p7_p8_qualification_policy_v2` use the frozen policy in
+`configs/p5_p7_p8_qualification_policy_v2.json`. P5 records carry a pre-edit
+`E_declared` asset and validator-recomputed
+`outside_effect_fraction = |S \ Dilate(E_declared, 18)| / max(1, |S|)`; the
+maximum is 0.02, with 64 independent calibration roots required per editor,
+operation and recipe cell. P7/P8 keep semantic pairing and placement/contact
+as hard gates, while relighting/shadow and harmonization/edge severity derive
+N3/N2/N1/N0. Only N3/N2 are core candidates, with a matched 70/30 target in
+each semantic-plan stratum. Legacy records without this policy version retain
+their original validation semantics.
+
 After gated access is approved, the P6 FLUX smoke uses three additional
 steps, still without admission authority:
 

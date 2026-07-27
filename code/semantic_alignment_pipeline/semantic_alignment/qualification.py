@@ -11,6 +11,11 @@ from PIL import Image, ImageFilter
 
 
 QUALIFICATION_SCHEMA_VERSION = "fhv2_qualification_record_v1"
+P5_P7_P8_POLICY_V2 = "fhv2_p5_p7_p8_qualification_policy_v2"
+P5_CONTAINMENT_POLICY = "p5_declared_effect_containment_v1"
+P5_CONTAINMENT_TOLERANCE_PX = 18
+P5_OUTSIDE_EFFECT_THRESHOLD = 0.02
+P7_P8_NATURALNESS_POLICY = "p7_p8_naturalness_tier_v1"
 MATCHED_PARTS = {2, 7, 8, 9}
 COMPOSITE_PARTS = {2, 7, 8, 9}
 LOCAL_EDIT_PARTS = {5, 6}
@@ -86,6 +91,7 @@ VISUAL_GATE_NAMES = (
     "relighting_and_shadow",
     "harmonization_and_edge_integration",
 )
+P7_P8_HARD_GATE_NAMES = VISUAL_GATE_NAMES[:2]
 SHORTCUT_PROBE_FAMILIES = {
     "caption_only_part_prediction",
     "semantic_embedding_part_prediction",
@@ -237,7 +243,7 @@ def _fixed_boundary_error(record: dict[str, Any], root: Path) -> str | None:
     return None
 
 
-def _p5_containment_error(record: dict[str, Any], root: Path) -> str | None:
+def _legacy_p5_containment_error(record: dict[str, Any], root: Path) -> str | None:
     layers = record.get("layers", {})
     m = layers.get("M_causal", {}).get("asset")
     s = layers.get("S", {}).get("asset")
@@ -263,6 +269,109 @@ def _p5_containment_error(record: dict[str, Any], root: Path) -> str | None:
     if outside:
         return f"P5 S exceeds the 1024-space 18px M_causal tolerance at {outside} pixels"
     return None
+
+
+def _p5_effect_containment_errors(record: dict[str, Any], root: Path | None) -> list[str]:
+    errors: list[str] = []
+    layers = record.get("layers", {})
+    e = layers.get("E_declared", {}).get("asset")
+    s = layers.get("S", {}).get("asset")
+    containment = record.get("p5_effect_containment")
+    if not e:
+        errors.append("P5 policy v2 requires a pre-edit E_declared asset")
+    if not isinstance(containment, dict):
+        errors.append("P5 policy v2 requires p5_effect_containment")
+        return errors
+    if containment.get("policy_version") != P5_CONTAINMENT_POLICY:
+        errors.append("P5 effect containment policy_version mismatch")
+    if containment.get("tolerance_px") != P5_CONTAINMENT_TOLERANCE_PX:
+        errors.append("P5 effect containment must use the frozen 18px tolerance")
+    if containment.get("threshold") != P5_OUTSIDE_EFFECT_THRESHOLD:
+        errors.append("P5 outside_effect_fraction threshold must equal 0.02")
+    declared_fraction = containment.get("outside_effect_fraction")
+    if isinstance(declared_fraction, (int, float)):
+        expected_status = "pass" if declared_fraction <= P5_OUTSIDE_EFFECT_THRESHOLD else "fail"
+        if containment.get("machine_status") != expected_status:
+            errors.append("P5 containment machine_status disagrees with outside_effect_fraction")
+    if root is None or not e or not s:
+        return errors
+
+    e_path = (root / e["path"]).resolve()
+    s_path = (root / s["path"]).resolve()
+    e_path.relative_to(root.resolve())
+    s_path.relative_to(root.resolve())
+    with Image.open(e_path) as image:
+        e_mask = image.convert("L").point(lambda value: 255 if value else 0)
+    with Image.open(s_path) as image:
+        s_mask = image.convert("L").point(lambda value: 255 if value else 0)
+    if e_mask.size != (1024, 1024) or s_mask.size != (1024, 1024):
+        return errors + ["P5 E_declared and S must use the canonical 1024 canvas"]
+
+    filter_size = 2 * P5_CONTAINMENT_TOLERANCE_PX + 1
+    expanded = e_mask.filter(ImageFilter.MaxFilter(filter_size))
+    s_pixels = sum(1 for value in s_mask.getdata() if value > 0)
+    outside_pixels = sum(
+        1
+        for s_value, e_value in zip(s_mask.getdata(), expanded.getdata())
+        if s_value > 0 and e_value == 0
+    )
+    fraction = outside_pixels / max(1, s_pixels)
+    if containment.get("s_pixels") != s_pixels:
+        errors.append("P5 declared s_pixels disagrees with the S asset")
+    if containment.get("outside_effect_pixels") != outside_pixels:
+        errors.append("P5 declared outside_effect_pixels disagrees with E_declared and S")
+    if not isinstance(declared_fraction, (int, float)) or abs(declared_fraction - fraction) > 1e-12:
+        errors.append("P5 declared outside_effect_fraction disagrees with E_declared and S")
+    expected_status = "pass" if fraction <= P5_OUTSIDE_EFFECT_THRESHOLD else "fail"
+    if containment.get("machine_status") != expected_status:
+        errors.append("P5 containment machine_status disagrees with recomputed assets")
+    return errors
+
+
+def _p7_p8_naturalness_errors(record: dict[str, Any], full_status: str) -> list[str]:
+    assessment = record.get("naturalness_assessment")
+    if not isinstance(assessment, dict):
+        return ["P7/P8 policy v2 requires naturalness_assessment"]
+
+    errors: list[str] = []
+    if assessment.get("policy_version") != P7_P8_NATURALNESS_POLICY:
+        errors.append("P7/P8 naturalness policy_version mismatch")
+    if assessment.get("human_review_status") != "complete":
+        errors.append("P7/P8 naturalness tier requires completed human review")
+
+    gates = record.get("visual_gates", {})
+    hard_pass = all(gates.get(name, {}).get("status") == "pass" for name in P7_P8_HARD_GATE_NAMES)
+    severities = {
+        "relighting_and_shadow": assessment.get("relighting_and_shadow_severity"),
+        "harmonization_and_edge_integration": assessment.get("harmonization_and_edge_severity"),
+    }
+    for name, severity in severities.items():
+        gate_status = gates.get(name, {}).get("status")
+        expected_gate_status = "pass" if severity == "none" else "fail"
+        if severity in {"none", "mild", "severe"} and gate_status != expected_gate_status:
+            errors.append(f"P7/P8 {name} gate disagrees with naturalness severity")
+
+    if not hard_pass:
+        expected_tier = "N0"
+    elif "severe" in severities.values():
+        expected_tier = "N1"
+    elif "mild" in severities.values():
+        expected_tier = "N2"
+    else:
+        expected_tier = "N3"
+    expected_disposition = {
+        "N3": "core_candidate",
+        "N2": "core_candidate",
+        "N1": "diagnostic_non_quota",
+        "N0": "reject",
+    }[expected_tier]
+    if assessment.get("tier") != expected_tier:
+        errors.append(f"P7/P8 naturalness tier must be {expected_tier} for the recorded gates")
+    if assessment.get("disposition") != expected_disposition:
+        errors.append(f"P7/P8 disposition must be {expected_disposition} for {expected_tier}")
+    if full_status == "pass" and expected_tier not in {"N3", "N2"}:
+        errors.append("P7/P8 full_sample_pass is limited to N3 and N2")
+    return errors
 
 
 def _p6_operation_errors(
@@ -396,6 +505,7 @@ def validate_qualification_record(
 ) -> list[str]:
     errors: list[str] = []
     part = record.get("part")
+    qualification_policy = record.get("qualification_policy_version")
 
     if record.get("schema_version") != QUALIFICATION_SCHEMA_VERSION:
         errors.append("schema_version must be fhv2_qualification_record_v1")
@@ -478,10 +588,21 @@ def validate_qualification_record(
                 if s.get("evidence_type") != "source_output_delta_human_adjudicated":
                     errors.append("observed S requires human-adjudicated source/output evidence")
 
-    if part == 5 and root is not None:
-        containment_error = _p5_containment_error(record, root)
-        if containment_error:
-            errors.append(containment_error)
+    if qualification_policy is not None and part not in {5, 7, 8}:
+        errors.append("the P5/P7/P8 qualification policy may only be used by P5, P7 or P8")
+    if part == 5:
+        if qualification_policy == P5_P7_P8_POLICY_V2:
+            errors.extend(_p5_effect_containment_errors(record, root))
+            s = layers.get("S", {})
+            if full == "pass" and s.get("status") != "observed":
+                errors.append("P5 full_sample_pass requires a non-empty human-adjudicated S")
+        else:
+            if "E_declared" in layers or "p5_effect_containment" in record:
+                errors.append("P5 declared-effect fields require qualification policy v2")
+            if root is not None:
+                containment_error = _legacy_p5_containment_error(record, root)
+                if containment_error:
+                    errors.append(containment_error)
 
     if part in COMPOSITE_PARTS:
         for name in ("H", "A", "B", "transition_band", "shadow", "harmonization"):
@@ -497,7 +618,11 @@ def validate_qualification_record(
         for name in VISUAL_GATE_NAMES:
             if name not in visual_gates:
                 errors.append(f"P{part} is missing visual gate {name}")
-        if full == "pass":
+        if qualification_policy == P5_P7_P8_POLICY_V2:
+            errors.extend(_p7_p8_naturalness_errors(record, full))
+        elif "naturalness_assessment" in record:
+            errors.append("P7/P8 naturalness_assessment requires qualification policy v2")
+        elif full == "pass":
             failed = [name for name in VISUAL_GATE_NAMES if visual_gates.get(name, {}).get("status") != "pass"]
             if failed:
                 errors.append("full sample cannot pass with failed visual gates: " + ", ".join(failed))

@@ -22,7 +22,7 @@
 4. qualification 从 Part 或模型平均值改为 cell 级结论。
 5. Qwen/VLM 只能 shadow triage，不能正式准入。
 
-未列出的旧冻结项继续有效，包括 1024 production master、896 lossless PNG detector view、P5 1024 空间 18 px containment、codec generations 记账以及 strict connected-lineage split。
+未列出的旧冻结项继续有效，包括 1024 production master、896 lossless PNG detector view、codec generations 记账以及 strict connected-lineage split。P5 containment 已升级为 1024 空间的 `E_declared + 18 px + outside_effect_fraction <= 0.02`，每个 `editor family x operation x recipe` 使用 64 个独立 roots 校准；它不替代 operation correctness 或 post-edit `S` 人工复核。
 
 ## 证据边界
 
@@ -34,4 +34,4 @@
 
 可以立即执行：schema/writer 增补、matched semantic-plan registry、layered renderer fixtures、negative fixtures、quota-zero smoke、VLM gold 工具和 shortcut probe harness。
 
-暂不可执行：任何 `quota_credit=1` 的 P2-P9 正式批量生产、任何基于 Qwen machine pass 的自动晋升、当前 SD1.5/SDXL P6 recipes 的扩大试验，以及未通过四 gate 的 P7/P8 或未通过上游 component admission 的 P9。
+暂不可执行：任何 `quota_credit=1` 的 P2-P9 正式批量生产、任何基于 Qwen machine pass 的自动晋升、当前 SD1.5/SDXL P6 recipes 的扩大试验，以及未通过 P7/P8 hard gates、处于 N1/N0 tier 的 P7/P8 或未通过上游 component admission 的 P9。P7/P8 的 core tier 目标冻结为 N3/N2 = 70%/30%，并在 matched semantic-plan strata 内保持两 Part 的整数 tier quota 一致。

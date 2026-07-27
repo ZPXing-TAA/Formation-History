@@ -258,12 +258,12 @@
       "additionalProperties": false,
       "required": ["status", "asset", "coordinate_space", "established_after_edit", "evidence_type", "human_review_status"],
       "properties": {
-        "status": {"enum": ["observed", "observed_empty", "not_established_no_output"]},
+        "status": {"enum": ["observed", "observed_empty", "candidate_pending_human_review", "not_established_no_output"]},
         "asset": {"oneOf": [{"$ref": "#/$defs/asset"}, {"type": "null"}]},
         "coordinate_space": {"const": "canonical_1024_pixels"},
         "established_after_edit": {"const": true},
-        "evidence_type": {"enum": ["source_output_delta_human_adjudicated", "no_output_preflight_blocked"]},
-        "human_review_status": {"enum": ["complete", "not_applicable_no_output"]}
+        "evidence_type": {"enum": ["source_output_delta_human_adjudicated", "source_output_delta_candidate", "no_output_preflight_blocked", "no_output_attempt_failed"]},
+        "human_review_status": {"enum": ["complete", "pending", "not_applicable_no_output"]}
       }
     },
     "shadowLayer": {

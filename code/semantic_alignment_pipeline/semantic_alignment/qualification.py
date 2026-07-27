@@ -275,12 +275,33 @@ def validate_qualification_record(
             ):
                 errors.append("S := M_causal is forbidden; assets and content hashes must differ")
             if s.get("status") == "not_established_no_output":
-                if record.get("attempt", {}).get("status") != "not_started_preflight_blocked":
-                    errors.append("S may be unestablished only when no model output exists")
+                attempt_status = record.get("attempt", {}).get("status")
+                expected_evidence = {
+                    "not_started_preflight_blocked": "no_output_preflight_blocked",
+                    "failed": "no_output_attempt_failed",
+                }.get(attempt_status)
+                if expected_evidence is None:
+                    errors.append("S may be unestablished only for a blocked or failed no-output attempt")
+                elif s.get("evidence_type") != expected_evidence:
+                    errors.append("no-output S evidence_type disagrees with attempt status")
+                if s.get("human_review_status") != "not_applicable_no_output":
+                    errors.append("no-output S must not claim human review")
                 if s_asset is not None:
                     errors.append("S without an output must not carry a fabricated asset")
             elif s_asset is None:
                 errors.append("observed S requires an actual post-edit support asset")
+            if s.get("status") == "candidate_pending_human_review":
+                if s.get("human_review_status") != "pending":
+                    errors.append("candidate S must remain pending human review")
+                if s.get("evidence_type") != "source_output_delta_candidate":
+                    errors.append("candidate S must use source_output_delta_candidate evidence")
+                if full == "pass":
+                    errors.append("a candidate S cannot support full_sample_pass")
+            if s.get("status") in {"observed", "observed_empty"}:
+                if s.get("human_review_status") != "complete":
+                    errors.append("observed S requires completed human review")
+                if s.get("evidence_type") != "source_output_delta_human_adjudicated":
+                    errors.append("observed S requires human-adjudicated source/output evidence")
 
     if part == 5 and root is not None:
         containment_error = _p5_containment_error(record, root)

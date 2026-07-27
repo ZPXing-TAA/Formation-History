@@ -12,7 +12,9 @@ from jsonschema import Draft202012Validator
 
 from semantic_alignment.qualification import (
     initialize_run_root,
+    load_semantic_registry,
     qualification_cell_id,
+    validate_qualification_record,
     write_json,
 )
 
@@ -25,6 +27,53 @@ BUILDER = PIPELINE_ROOT / "scripts" / "fhv2_qualification_v1" / "build_phase_ab_
 
 
 class QualificationContractTests(unittest.TestCase):
+    def _build_unblocked_p6_record(self, temporary: str) -> tuple[Path, dict]:
+        root = Path(temporary) / "qualification-run"
+        run_id = "fhv2-candidate-s-unit-test"
+        initialize_run_root(root, run_id)
+        preflight = {
+            "schema_version": "fhv2_flux_fill_preflight_v1",
+            "run_id": run_id,
+            "quota_credit": 0,
+            "formal_admission": False,
+            "model_launch_attempted": False,
+            "model_smoke_allowed": True,
+            "blockers": [],
+            "rights": {"reviewed_at": "2026-07-27T00:00:00Z"},
+        }
+        preflight_path = root / "preflight" / "flux_fill.json"
+        write_json(preflight_path, preflight)
+        environment = dict(os.environ)
+        environment["PYTHONPATH"] = str(PIPELINE_ROOT)
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(BUILDER),
+                "--root",
+                str(root),
+                "--run-id",
+                run_id,
+                "--schema",
+                str(SCHEMA),
+                "--semantic-registry",
+                str(REGISTRY),
+                "--preflight",
+                str(preflight_path),
+            ],
+            cwd=PIPELINE_ROOT,
+            env=environment,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+        record = json.loads(
+            (root / "fixtures" / "expected_pass" / "p6_entity_add_request.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        return root, record
+
     def test_quota_credit_one_is_rejected_without_writing_a_fixture(self) -> None:
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
         quota_schema = schema["properties"]["quota_credit"]
@@ -118,6 +167,45 @@ class QualificationContractTests(unittest.TestCase):
             ]
             self.assertEqual(len(ledger_rows), summary["records"])
             self.assertTrue(all(row["quota_credit"] == 0 for row in ledger_rows))
+
+    def test_candidate_s_is_valid_only_while_pending_and_non_admitted(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root, record = self._build_unblocked_p6_record(temporary)
+            record["layers"]["S"].update(
+                {
+                    "status": "candidate_pending_human_review",
+                    "evidence_type": "source_output_delta_candidate",
+                    "human_review_status": "pending",
+                }
+            )
+            schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+            self.assertFalse(list(Draft202012Validator(schema).iter_errors(record)))
+            semantic_plans = load_semantic_registry(REGISTRY)
+            self.assertFalse(validate_qualification_record(record, semantic_plans=semantic_plans, root=root))
+
+            record["component_admission"]["portable_component_pass"]["status"] = "pass"
+            record["component_admission"]["full_sample_pass"]["status"] = "pass"
+            errors = validate_qualification_record(record, semantic_plans=semantic_plans, root=root)
+            self.assertIn("a candidate S cannot support full_sample_pass", errors)
+
+    def test_failed_no_output_attempt_has_an_explicit_nonfabricated_s_state(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root, record = self._build_unblocked_p6_record(temporary)
+            record["attempt"]["status"] = "failed"
+            record["attempt"]["output_assets"] = []
+            record["attempt"]["failure_code"] = "INFERENCE_RUNTIME_ERROR"
+            record["layers"]["S"] = {
+                "status": "not_established_no_output",
+                "asset": None,
+                "coordinate_space": "canonical_1024_pixels",
+                "established_after_edit": True,
+                "evidence_type": "no_output_attempt_failed",
+                "human_review_status": "not_applicable_no_output",
+            }
+            schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+            self.assertFalse(list(Draft202012Validator(schema).iter_errors(record)))
+            semantic_plans = load_semantic_registry(REGISTRY)
+            self.assertFalse(validate_qualification_record(record, semantic_plans=semantic_plans, root=root))
 
 
 if __name__ == "__main__":

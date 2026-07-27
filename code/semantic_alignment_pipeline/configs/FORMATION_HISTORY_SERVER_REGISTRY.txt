@@ -1,0 +1,63 @@
+Formation History server registry freeze
+========================================
+
+The registry is intentionally built in two stages after every canonical path and
+status is frozen. Do not enter SHA-256 values or byte sizes in the inventory.
+
+1. Copy `formation_history_server_registry_inventory_v1.template.json` to a new,
+   versioned server inventory. Replace every `REPLACE_WITH_...` path and key-file
+   entry. Production compilation rejects any unresolved placeholder. A pending
+   artifact must still name its exact expected output path.
+2. Compile the Formation History profile. This fixes role/status rules, excludes
+   VISION and private key material, and embeds the converter-binding limitation.
+3. Build the generic registry. This second command verifies every existing path
+   and measures its SHA-256 and size. Directory artifacts hash only their explicit
+   `key_files`; they are never recursively traversed.
+
+The profile requires explicit entries for both current and historical state:
+
+- canonical FODB source-acquisition evidence, the proxy, finalization evidence,
+  joint lineage, refreshed root audit v2, embedding manifest plus its QA report,
+  and final tool bundle;
+- the superseded lineage, old embedding manifests v1/v2, stale-root audit v1,
+  valid superseded smoke, and failed/incomplete pilot evidence;
+- the shard plan and shard-part bundle, merged embedding array/metadata/image-ID
+  index, prototype array/metadata/group index/train index/FODB medoid overlay,
+  centers, quotas, and generation plan.
+
+The latter artifacts may remain `pending`, but each must name its exact expected
+path. When a pending directory becomes canonical, enumerate every frozen array
+and sidecar that matters in `key_files`; do not rely on recursive directory state.
+
+Example commands, to run only after the final paths are known:
+
+    PIPELINE_ROOT=/path/to/semantic_alignment_pipeline
+    FINALIZATION_ROOT=/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/finalization-v1-20260725
+
+    python3 "$PIPELINE_ROOT/scripts/compile_formation_history_server_registry_config.py" \
+      --inventory "$FINALIZATION_ROOT/formation_history_server_registry_inventory_v1.json" \
+      --output-config "$FINALIZATION_ROOT/formation_history_server_registry_config_v1.json"
+
+    python3 "$PIPELINE_ROOT/scripts/build_dataset_finalization_registry.py" \
+      --config "$FINALIZATION_ROOT/formation_history_server_registry_config_v1.json" \
+      --output "$FINALIZATION_ROOT/dataset_finalization_registry_v1.json"
+
+Do not use `--overwrite` for the first frozen release. If a pending artifact later
+becomes canonical, create a new versioned inventory, config, and registry instead
+of rewriting the earlier state record.
+
+The FiveK device-HMAC key under the private data area must never appear as an
+artifact or key file. The sanitized metadata overlay may be registered. Likewise,
+VISION native remains completely outside development artifacts and is represented
+only by the fixed exclusion assertion embedded by the compiler.
+
+For FODB acquisition evidence, register only `README.md`, `SHA256SUMS.local`, the
+canonical `orig` manifest, and its QA report. The compiler rejects a different key
+set, so the 22 GB archive is not accidentally re-hashed. The compiler injects the
+fact that `SHA256SUMS.local` was checked with the read-only `sha256sum -c` audit;
+the source SHA ledger remains the per-image content evidence.
+
+The fixed limitation note is deliberate: the already-generated proxy policy and
+per-image sidecars did not bind the converter implementation hash at generation
+time. Registering a current converter file can preserve retrospective evidence,
+but cannot prove that exact implementation generated the frozen JPEG pixels.

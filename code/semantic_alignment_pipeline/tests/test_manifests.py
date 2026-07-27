@@ -2,15 +2,23 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 from semantic_alignment.io import read_jsonl
 from semantic_alignment.manifests import (
+    FODB_PROVENANCE_BRANCHES,
+    _fivek_camera_metadata,
+    build_fivek_manifest,
+    build_fodb_manifest,
     build_generated_manifest,
     build_raise_manifest,
+    build_raise_nef_manifest,
     build_task_manifest,
     combine_task_plans,
     materialize_selected_tasks,
@@ -19,6 +27,187 @@ from semantic_alignment.manifests import (
 
 
 class ManifestTests(unittest.TestCase):
+    def test_fivek_camera_metadata_deduplicates_make_and_scopes_rawpy_dimensions(self) -> None:
+        exif_image = MagicMock()
+        exif_image.getexif.return_value = {
+            271: "CANON",
+            272: "Canon EOS 5D Mark II",
+            50708: "Canon EOS 5D Mark II",
+        }
+        image_open = MagicMock()
+        image_open.return_value.__enter__.return_value = exif_image
+
+        raw_source = MagicMock()
+        raw_source.sizes = SimpleNamespace(
+            width=5616,
+            height=3744,
+            raw_width=5792,
+            raw_height=3804,
+        )
+        fake_rawpy = SimpleNamespace(__version__="0.27.0", imread=MagicMock())
+        fake_rawpy.imread.return_value.__enter__.return_value = raw_source
+
+        with patch("PIL.Image.open", image_open), patch.dict(
+            sys.modules, {"rawpy": fake_rawpy}
+        ):
+            metadata = _fivek_camera_metadata(Path("a0001-sample.dng"))
+
+        self.assertEqual(metadata["camera_model"], "Canon EOS 5D Mark II")
+        self.assertIsNone(metadata["width"])
+        self.assertIsNone(metadata["height"])
+        self.assertEqual(
+            (metadata["rawpy_visible_width"], metadata["rawpy_visible_height"]),
+            (5616, 3744),
+        )
+        self.assertEqual(metadata["rawpy_version"], "0.27.0")
+        self.assertEqual(
+            (metadata["raw_storage_width"], metadata["raw_storage_height"]),
+            (5792, 3804),
+        )
+
+    def test_raise_nef_manifest_uses_raw_branch_without_double_counting(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            nef_root = root / "NEF"
+            nef_root.mkdir()
+            (nef_root / "sample.NEF").write_bytes(b"raw")
+            csv_path = root / "raise.csv"
+            with csv_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(
+                    handle,
+                    fieldnames=["File", "NEF", "Device", "Keywords", "Image Size"],
+                )
+                writer.writeheader()
+                writer.writerow(
+                    {
+                        "File": "sample",
+                        "NEF": "https://example.test/RAISE/NEF/sample.NEF",
+                        "Device": "Nikon D90",
+                        "Keywords": "Outdoor",
+                        "Image Size": "L (4288 x 2848)",
+                    }
+                )
+            output = root / "manifest.jsonl"
+
+            report = build_raise_nef_manifest(csv_path, nef_root, output)
+            record = read_jsonl(output)[0]
+
+            self.assertEqual(report["records"], 1)
+            self.assertEqual(record["source_format"], "NEF")
+            self.assertTrue(record["raw_input_used"])
+            self.assertEqual(record["content_group_id"], "raise:sample")
+            self.assertEqual(record["source_size_bytes"], 3)
+
+    def test_fivek_manifest_requires_complete_unique_id_coverage(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "HQa1to700" / "photos" / "a0001-first.dng"
+            second = root / "HQa1to700" / "photos" / "a0002-second.DNG"
+            first.parent.mkdir(parents=True)
+            first.write_bytes(b"one")
+            second.write_bytes(b"two")
+            output = root / "manifest.jsonl"
+
+            report = build_fivek_manifest(root, output, expected_records=2)
+            records = read_jsonl(output)
+
+            self.assertEqual(report["records"], 2)
+            self.assertEqual([record["image_id"] for record in records], ["fivek:a0001", "fivek:a0002"])
+            self.assertTrue(all(record["raw_input_used"] for record in records))
+            self.assertTrue(all(record["source_format"] == "DNG" for record in records))
+
+            duplicate = root / "HQa1to700" / "photos" / "a0001-duplicate.dng"
+            duplicate.write_bytes(b"duplicate")
+            with self.assertRaisesRegex(ValueError, "duplicate FiveK IDs"):
+                build_fivek_manifest(root, output, expected_records=2)
+
+    def test_fivek_manifest_checks_id_set_even_when_count_matches(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "a0001-first.dng").write_bytes(b"one")
+            (root / "a0003-third.dng").write_bytes(b"three")
+
+            with self.assertRaisesRegex(ValueError, "ID coverage differs"):
+                build_fivek_manifest(root, root / "manifest.jsonl", expected_records=2)
+
+    def test_raise_tiff_empty_url_uses_tif_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tiff_root = root / "TIFF"
+            tiff_root.mkdir()
+            (tiff_root / "sample.TIF").touch()
+            csv_path = root / "raise.csv"
+            with csv_path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(
+                    handle, fieldnames=["File", "TIFF", "Device", "Keywords"]
+                )
+                writer.writeheader()
+                writer.writerow(
+                    {"File": "sample", "TIFF": "", "Device": "D90", "Keywords": ""}
+                )
+
+            build_raise_manifest(csv_path, tiff_root, root / "manifest.jsonl")
+            record = read_jsonl(root / "manifest.jsonl")[0]
+            self.assertTrue(record["image_path"].endswith("sample.TIF"))
+
+    def test_fodb_manifest_selects_orig_and_preserves_nuisance_groups(self) -> None:
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            device = root / "D01_Motorola_E3_1"
+            for branch in FODB_PROVENANCE_BRANCHES:
+                branch_root = device / branch
+                branch_root.mkdir(parents=True)
+                for scene in (1, 2):
+                    Image.new("RGB", (12 + scene, 8), color=(scene, 2, 3)).save(
+                        branch_root / f"D01_img_{branch}_{scene:04d}.jpg"
+                    )
+            output = root / "manifest.jsonl"
+
+            report = build_fodb_manifest(
+                root,
+                output,
+                expected_records=2,
+                expected_devices=1,
+            )
+
+            records = read_jsonl(output)
+            self.assertEqual(report["records"], 2)
+            self.assertEqual(
+                report["branch_counts"],
+                {branch: 2 for branch in FODB_PROVENANCE_BRANCHES},
+            )
+            self.assertEqual(report["verified_images"], 2)
+            self.assertTrue(all("/orig/" in record["image_path"] for record in records))
+            self.assertEqual(records[0]["image_id"], "fodb:d01:scene-0001")
+            self.assertEqual(records[0]["camera_device_id"], "fodb:d01")
+            self.assertEqual(records[0]["camera_model"], "Motorola E3")
+            self.assertEqual(records[0]["content_group_id"], "fodb:scene-0001")
+            self.assertEqual(records[0]["source_format"], "JPEG")
+            self.assertEqual((records[0]["width"], records[0]["height"]), (13, 8))
+            self.assertFalse(records[0]["social_network_derivative"])
+
+    def test_fodb_manifest_rejects_unpaired_provenance(self) -> None:
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            device = root / "D01_Motorola_E3_1"
+            for branch in FODB_PROVENANCE_BRANCHES:
+                branch_root = device / branch
+                branch_root.mkdir(parents=True)
+                if branch != "facebook":
+                    Image.new("RGB", (8, 8)).save(branch_root / f"D01_img_{branch}_0001.jpg")
+
+            with self.assertRaisesRegex(ValueError, "unpaired device-scene assets"):
+                build_fodb_manifest(
+                    root,
+                    root / "manifest.jsonl",
+                    expected_records=1,
+                    expected_devices=1,
+                )
+
     def test_generated_manifest_restores_semantic_lineage_from_response(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

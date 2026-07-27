@@ -1,0 +1,11 @@
+{
+  "marker": "PILOT_ONLY_DO_NOT_PROMOTE",
+  "run_id": "fhv2-p2-p9-pilot-v1-20260726",
+  "formal_admission": false,
+  "quota_credit": 0,
+  "allowed_sample_role": "diagnostic",
+  "allowed_split_name": "pending_split",
+  "pilot_roots_may_be_reused_for_formal_production": false,
+  "formal_root_forbidden": "/data0/xzp/dataset/formation-history-v2",
+  "reason": "This conversation owns quota-zero validation only. Formal production is owned by a separate conversation and must rebuild from separately frozen manifests."
+}

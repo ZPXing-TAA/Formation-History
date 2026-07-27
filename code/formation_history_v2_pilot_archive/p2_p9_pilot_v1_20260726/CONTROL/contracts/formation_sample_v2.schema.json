@@ -1,0 +1,1884 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/formation_sample_v2.schema.json",
+  "title": "Formation History controlled sample v2",
+  "description": "Envelope schema. Widened enums plus optional fields required by fa_qwen_dense_v2, fh_holdout_v1 and fh_geometry_encoding_v1. Strict obligations live in detector_ready_profile_v1.schema.json, which fires on detector-facing sample_role values and never on quota_credit. Breaking changes relative to v1: schema_version const changes from formation_sample_v1 to formation_sample_v2, so every existing document must be migrated. Nothing else in this envelope invalidates a previously valid document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sample_id",
+    "dataset",
+    "label_status",
+    "sample_role",
+    "split",
+    "observed_asset",
+    "canonicalization",
+    "formation",
+    "dense_labels",
+    "postprocess_chain",
+    "registry_refs",
+    "rights",
+    "qa",
+    "audit"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "formation_sample_v2"
+    },
+    "sample_id": {
+      "$ref": "#/$defs/id"
+    },
+    "dataset": {
+      "$ref": "#/$defs/datasetIdentity"
+    },
+    "label_status": {
+      "enum": [
+        "controlled_complete",
+        "controlled_partial",
+        "verified_partial",
+        "unverified"
+      ]
+    },
+    "sample_role": {
+      "enum": [
+        "training",
+        "validation",
+        "test",
+        "held_out_generator",
+        "held_out_editor",
+        "held_out_camera",
+        "held_out_dataset",
+        "held_out_postprocess",
+        "collection",
+        "diagnostic",
+        "held_out_operation"
+      ]
+    },
+    "split": {
+      "$ref": "#/$defs/split"
+    },
+    "observed_asset": {
+      "$ref": "#/$defs/imageAsset"
+    },
+    "canonicalization": {
+      "$ref": "#/$defs/canonicalization"
+    },
+    "formation": {
+      "$ref": "#/$defs/formation"
+    },
+    "dense_labels": {
+      "$ref": "#/$defs/denseLabels"
+    },
+    "postprocess_chain": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/postprocess"
+      }
+    },
+    "registry_refs": {
+      "$ref": "#/$defs/registryRefs"
+    },
+    "rights": {
+      "$ref": "#/$defs/rightsBundle"
+    },
+    "qa": {
+      "$ref": "#/$defs/qa"
+    },
+    "audit": {
+      "$ref": "#/$defs/audit"
+    },
+    "quota_credit": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ],
+      "description": "Immutable quota fact. 1 = this unit counts against a frozen Part collection quota. 0 = external eval-only tranche, outside quota. Generator-axis held-out units keep 1: they were collected against Part 3's frozen 3,900 and are excluded by split assignment, not by quota accounting. See fh_holdout_v1 core_principle.mechanisms. This field must NEVER be used to express evidence completeness or to select a validation profile: doing so lets an incomplete record escape its obligations by understating its quota status. Use contract_status for completeness and sample_role for obligations."
+    },
+    "contract_status": {
+      "enum": [
+        "evidence_complete",
+        "evidence_incomplete"
+      ],
+      "description": "Whether every fact the record's own role requires has been recorded. Orthogonal to quota_credit. A record may be quota-bearing and incomplete (mid-production), or outside quota and complete (a finished eval-only tranche). Only evidence_complete records may hold a detector-facing sample_role."
+    },
+    "contract_gaps": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Dotted field paths still missing when contract_status is evidence_incomplete. Written by the migrator and re-derived on every audit, so a stale record cannot report itself complete."
+    },
+    "attempt_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Technical retry index within one root-generation unit. Does not create a new quota unit and must never be used for best-of selection."
+    },
+    "holdout_mechanism": {
+      "enum": [
+        "external_eval_only_tranche",
+        "split_assignment_inside_frozen_quota",
+        "attribute_level_stratification"
+      ],
+      "description": "Present only on held_out_* records. Names which fh_holdout_v1 mechanism excluded this record, so that the quota_credit value can be checked against it."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datasetIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_version",
+        "release_tier"
+      ],
+      "properties": {
+        "dataset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "dataset_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_tier": {
+          "enum": [
+            "public_controlled_core",
+            "rights_dependent_supplement",
+            "internal_controlled",
+            "natural_authenticity_evaluation"
+          ]
+        },
+        "build_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "split_policy_version",
+        "lineage_group_id",
+        "assignment_unit"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "train",
+            "validation",
+            "test",
+            "pending_split",
+            "diagnostic"
+          ]
+        },
+        "split_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineage_group_id": {
+          "$ref": "#/$defs/id"
+        },
+        "semantic_group_id": {
+          "$ref": "#/$defs/id"
+        },
+        "paired_group_id": {
+          "$ref": "#/$defs/id"
+        },
+        "assignment_unit": {
+          "enum": [
+            "root_lineage",
+            "multi_source_connected_component",
+            "controlled_pair",
+            "natural_asset"
+          ]
+        },
+        "holdout_axes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "generator_family",
+              "generator_version",
+              "editor_family",
+              "camera_model",
+              "camera_dataset",
+              "platform_workflow",
+              "postprocess_family",
+              "semantic_domain",
+              "operation_family"
+            ]
+          }
+        }
+      }
+    },
+    "imageAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "path",
+        "sha256",
+        "decoded_pixel_sha256",
+        "media_type",
+        "width",
+        "height",
+        "channels",
+        "bit_depth",
+        "color_space"
+      ],
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "decoded_pixel_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "media_type": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/avif",
+            "image/tiff"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "enum": [
+            1,
+            3,
+            4
+          ]
+        },
+        "bit_depth": {
+          "enum": [
+            8,
+            10,
+            12,
+            16
+          ]
+        },
+        "color_space": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icc_profile_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadata_stripped_for_detector": {
+          "type": "boolean"
+        }
+      }
+    },
+    "canonicalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "target_width",
+        "target_height",
+        "geometry_operation",
+        "interpolation",
+        "label_interpolation"
+      ],
+      "properties": {
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_width": {
+          "const": 896
+        },
+        "target_height": {
+          "const": 896
+        },
+        "geometry_operation": {
+          "enum": [
+            "identity",
+            "resize",
+            "center_crop_then_resize",
+            "recorded_crop_then_resize",
+            "pad_then_resize"
+          ]
+        },
+        "crop_xywh": {
+          "$ref": "#/$defs/bbox"
+        },
+        "padding_ltrb": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "interpolation": {
+          "enum": [
+            "nearest",
+            "bilinear",
+            "bicubic",
+            "lanczos"
+          ]
+        },
+        "label_interpolation": {
+          "const": "nearest"
+        },
+        "production_canvas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "const": 1024
+            },
+            "height": {
+              "const": 1024
+            }
+          },
+          "description": "Lossless production master the detector view is derived from. All annotation, mask authoring and the Part 6 exterior pixel-identity check happen here."
+        },
+        "resample_implementation_pin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "library",
+            "version"
+          ],
+          "properties": {
+            "library": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "code_path_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "description": "One library, one version, one code path for all nine classes. Unpinned resampling is the leak this field closes."
+        },
+        "scale_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Linear downscale factor from native source to production canvas. Recorded so the geometry shortcut audit can test it as a single feature. fh_geometry_encoding_v1 measured 4.8 for Part 1 against 1.0 for Parts 4/5."
+        },
+        "scale_factor_bucket": {
+          "enum": [
+            "1.0-1.25",
+            "1.25-2.0",
+            "2.0-3.0",
+            "3.0-5.0"
+          ],
+          "description": "Stratification bucket, shared across all nine classes."
+        },
+        "codec_generations": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of lossy encode generations before the detector view. Must not be collinear with the class label: closed-API generators return pre-compressed JPEG, adding a generation that coincides exactly with the closed-API subset."
+        }
+      }
+    },
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "formation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "history_label",
+        "history_policy_version",
+        "initial_digital_events",
+        "last_acquisition_event",
+        "nodes",
+        "events",
+        "observed_node_id"
+      ],
+      "properties": {
+        "history_label": {
+          "$ref": "#/$defs/historyLabel"
+        },
+        "history_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history_decision_trace": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "initial_digital_events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/initialEvent"
+          }
+        },
+        "last_acquisition_event": {
+          "$ref": "#/$defs/lastAcquisition"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "observed_node_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "historyLabel": {
+      "enum": [
+        "real",
+        "real_splice",
+        "text_to_image",
+        "i2i_global",
+        "i2i_global_local_semantic",
+        "inpaint_pixel_local",
+        "real_background_ai_insert",
+        "ai_background_real_insert",
+        "multi_source_composite"
+      ]
+    },
+    "initialEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "source_node_id",
+        "event_type",
+        "label_status"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_node_id": {
+          "$ref": "#/$defs/id"
+        },
+        "event_type": {
+          "enum": [
+            "physical_to_digital_camera_capture",
+            "physical_to_digital_scanner_capture",
+            "digital_to_digital_screenshot_capture",
+            "digital_to_digital_file_export",
+            "model_to_digital_ai_generation",
+            "unknown"
+          ]
+        },
+        "label_status": {
+          "enum": [
+            "observed",
+            "verified",
+            "inferred",
+            "unknown"
+          ]
+        },
+        "model_registry_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "software_registry_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "negative_prompt": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seed": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "executed_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "lastAcquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_type",
+        "label_status"
+      ],
+      "properties": {
+        "event_type": {
+          "enum": [
+            "none",
+            "physical_to_digital_camera_capture",
+            "physical_to_digital_scanner_capture",
+            "digital_to_digital_screenshot_capture",
+            "unknown"
+          ]
+        },
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "label_status": {
+          "enum": [
+            "observed",
+            "verified",
+            "inferred",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "node_role",
+        "source_type",
+        "lineage_parent_ids"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/id"
+        },
+        "node_role": {
+          "enum": [
+            "source",
+            "intermediate",
+            "composite",
+            "physical_carrier",
+            "observed"
+          ]
+        },
+        "source_type": {
+          "enum": [
+            "camera",
+            "generator",
+            "digital_export",
+            "screenshot",
+            "scanner",
+            "physical_print",
+            "physical_display",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "asset": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/imageAsset"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lineage_parent_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "rights_record_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_instance_id": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "registry_refs": {
+          "$ref": "#/$defs/registryRefs"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "event_kind",
+        "order",
+        "scope",
+        "input_node_ids",
+        "output_node_ids",
+        "semantic_change_degree",
+        "region_mask_ids",
+        "parameters"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "event_type": {
+          "$ref": "#/$defs/eventType"
+        },
+        "event_kind": {
+          "enum": [
+            "acquisition_or_creation",
+            "carrier_transformation",
+            "manipulation_or_processing"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope": {
+          "enum": [
+            "global",
+            "local",
+            "multi_region"
+          ]
+        },
+        "input_node_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "output_node_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "semantic_change_degree": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ]
+        },
+        "region_mask_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "operation_registry_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "model_registry_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "software_registry_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "prompt": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "negative_prompt": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seed": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transform": {
+          "$ref": "#/$defs/transform"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "executed_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "eventType": {
+      "enum": [
+        "digital_to_physical_print",
+        "digital_to_physical_screen_display",
+        "digital_to_physical_projection",
+        "physical_to_digital_camera_recapture",
+        "physical_to_digital_scanner_recapture",
+        "digital_to_digital_screenshot_capture",
+        "digital_recompression",
+        "platform_reencoding",
+        "resize_or_crop",
+        "color_or_tone_adjustment",
+        "denoise_or_sharpen",
+        "manual_local_retouch",
+        "splicing_or_compositing",
+        "local_ai_edit",
+        "global_ai_regeneration"
+      ]
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "transform_type": {
+          "enum": [
+            "identity",
+            "affine",
+            "homography",
+            "crop_resize",
+            "dense_warp",
+            "unknown"
+          ]
+        },
+        "matrix": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "source_coordinate_space": {
+          "type": "string"
+        },
+        "target_coordinate_space": {
+          "type": "string"
+        },
+        "interpolation": {
+          "enum": [
+            "nearest",
+            "bilinear",
+            "bicubic",
+            "lanczos",
+            "unknown"
+          ]
+        },
+        "reprojection_error_px": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "denseLabels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "coordinate_space",
+        "width",
+        "height",
+        "mask_assets",
+        "model_targets",
+        "provenance_maps"
+      ],
+      "properties": {
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_space": {
+          "enum": [
+            "observed_image_pixels",
+            "canonical_896_pixels",
+            "canonical_1024_pixels"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mask_assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/maskAsset"
+          }
+        },
+        "model_targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "S",
+            "G",
+            "C",
+            "B"
+          ],
+          "properties": {
+            "S": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "G": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "C": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "B": {
+              "$ref": "#/$defs/mapEntry"
+            }
+          },
+          "allOf": [
+            {
+              "properties": {
+                "S": {
+                  "not": {
+                    "required": [
+                      "c_label_mode"
+                    ]
+                  }
+                },
+                "G": {
+                  "not": {
+                    "required": [
+                      "c_label_mode"
+                    ]
+                  }
+                },
+                "B": {
+                  "not": {
+                    "required": [
+                      "c_label_mode"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "properties": {
+                "G": {
+                  "not": {
+                    "required": [
+                      "s_evidence_mode"
+                    ]
+                  }
+                },
+                "C": {
+                  "not": {
+                    "required": [
+                      "s_evidence_mode"
+                    ]
+                  }
+                },
+                "B": {
+                  "not": {
+                    "required": [
+                      "s_evidence_mode"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "provenance_maps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ai_origin_region",
+            "ai_edited_region",
+            "spliced_region",
+            "source_region_id",
+            "uncertain_region"
+          ],
+          "properties": {
+            "ai_origin_region": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "ai_edited_region": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "spliced_region": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "source_region_id": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "uncertain_region": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "recapture_evidence_region": {
+              "$ref": "#/$defs/mapEntry"
+            },
+            "transition_band": {
+              "$ref": "#/$defs/mapEntry",
+              "description": "Real soft-alpha or feather support. Holds what the removed fa_qwen_dense_v1 line-106 clause was trying to express, now that B is a fixed morphological band for every class."
+            }
+          }
+        },
+        "tile_resampling_stats_asset_id": {
+          "$ref": "#/$defs/id",
+          "description": "Per-tile output of g_resampling_gate_v1. Observation basis for G and C on Parts 4 and 5."
+        },
+        "production_annotations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/productionAnnotation"
+          },
+          "description": "P5 annotation-v2 source assets authored at 1024. They are kept separate from mask_assets, whose entries share the 896 dense-target canvas on detector-ready records."
+        },
+        "annotation_containment": {
+          "$ref": "#/$defs/annotationContainment",
+          "description": "P5 operation-envelope containment assertion in the 1024 authoring space. The frozen tolerance is 18 pixels."
+        }
+      }
+    },
+    "mapEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "definition",
+        "source_event_ids"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "observed",
+            "undefined",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mask_asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "observation_mask_asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_event_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "c_label_mode": {
+          "enum": [
+            "causal",
+            "process_policy"
+          ],
+          "description": "Valid only on model_targets.C. causal for Parts 1,2,3,6,7,8,9; process_policy for Parts 4,5, where C=0 is a policy consequence of global resampling rather than a measured loss of camera evidence. FA spec 14.2 requires the two be reported separately."
+        },
+        "s_evidence_mode": {
+          "enum": [
+            "verified_none",
+            "human_annotated_adjudicated",
+            "deterministic_construction",
+            "undefined"
+          ],
+          "description": "Valid only on model_targets.S. Separates a QA-verified S=0 (Part 4) from a constructed S=0 and from a human-annotated positive support."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "observed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "mask_asset_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "undefined",
+                  "unknown",
+                  "not_applicable"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "maskAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mask_id",
+        "path",
+        "sha256",
+        "mask_type",
+        "encoding",
+        "width",
+        "height",
+        "coordinate_space",
+        "value_semantics",
+        "derived_from"
+      ],
+      "properties": {
+        "mask_id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "mask_type": {
+          "enum": [
+            "binary",
+            "soft",
+            "instance",
+            "observation"
+          ]
+        },
+        "encoding": {
+          "enum": [
+            "png_u8",
+            "png_u16",
+            "npy_float32"
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coordinate_space": {
+          "enum": [
+            "observed_image_pixels",
+            "canonical_896_pixels",
+            "canonical_1024_pixels"
+          ]
+        },
+        "value_semantics": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "area_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bbox_xywh": {
+          "$ref": "#/$defs/bbox"
+        },
+        "derived_from": {
+          "enum": [
+            "causal_input_mask",
+            "alpha_channel",
+            "source_partition",
+            "registered_transform",
+            "policy_constant",
+            "manual_annotation",
+            "model_assisted_then_verified",
+            "uncertainty_propagation"
+          ]
+        },
+        "source_mask_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "source_node_value_map": {
+          "type": "object",
+          "patternProperties": {
+            "^[0-9]+$": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        },
+        "source_annotation_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "1024 production annotation sources from which this detector-space mask was transformed."
+        }
+      }
+    },
+    "postprocess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "order",
+        "event_type",
+        "registry_ref",
+        "parameters",
+        "input_sha256",
+        "output_sha256"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/id"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event_type": {
+          "enum": [
+            "digital_recompression",
+            "platform_reencoding",
+            "resize_or_crop",
+            "color_or_tone_adjustment",
+            "denoise_or_sharpen",
+            "digital_to_digital_screenshot_capture",
+            "physical_to_digital_camera_recapture",
+            "physical_to_digital_scanner_recapture"
+          ]
+        },
+        "registry_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "input_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "mask_transform_ref": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "registryRefs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "generator_editor_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "camera_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "software_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "platform_workflow_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "recipe_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "rightsBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_status",
+        "records"
+      ],
+      "properties": {
+        "release_status": {
+          "enum": [
+            "public_redistribution_allowed",
+            "training_only",
+            "manifest_recipe_only",
+            "internal_only",
+            "rejected"
+          ]
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rightsRecord"
+          }
+        }
+      }
+    },
+    "rightsRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rights_record_id",
+        "source_type",
+        "source_ref",
+        "license_or_terms_identifier",
+        "terms_snapshot_ref",
+        "retrieved_or_created_at",
+        "input_rights_record_ids",
+        "permitted_for_training",
+        "permitted_for_derivatives",
+        "permitted_for_public_redistribution",
+        "review_status"
+      ],
+      "properties": {
+        "rights_record_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_type": {
+          "enum": [
+            "open_images",
+            "wikimedia_commons",
+            "self_authored",
+            "model_output",
+            "controlled_platform",
+            "internal_capture",
+            "other"
+          ]
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "author_or_rightsholder": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_or_terms_identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms_snapshot_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieved_or_created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "required_attribution": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modification_notice": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_rights_record_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "permitted_for_training": {
+          "type": "boolean"
+        },
+        "permitted_for_derivatives": {
+          "type": "boolean"
+        },
+        "permitted_for_public_redistribution": {
+          "type": "boolean"
+        },
+        "review_status": {
+          "enum": [
+            "verified",
+            "restricted",
+            "rejected",
+            "pending"
+          ]
+        },
+        "review_notes": {
+          "type": "string"
+        }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "review_status",
+        "structural_checks",
+        "visual_checks",
+        "content_safety",
+        "replay",
+        "shortcut_controls"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "review",
+            "quarantined"
+          ]
+        },
+        "review_status": {
+          "enum": [
+            "not_required",
+            "pending",
+            "single_reviewed",
+            "double_reviewed",
+            "adjudicated"
+          ]
+        },
+        "structural_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "visual_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "content_safety": {
+          "$ref": "#/$defs/contentSafety"
+        },
+        "replay": {
+          "$ref": "#/$defs/replay"
+        },
+        "shortcut_controls": {
+          "$ref": "#/$defs/shortcutControls"
+        },
+        "reviewer_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "reviewed_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check_id",
+        "status"
+      ],
+      "properties": {
+        "check_id": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "warning",
+            "not_applicable",
+            "pending"
+          ]
+        },
+        "value": {},
+        "threshold": {},
+        "details": {
+          "type": "string"
+        },
+        "evidence_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "contentSafety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "status",
+        "flags"
+      ],
+      "properties": {
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "review"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "license_uncertain",
+              "personal_identifying_information",
+              "unsafe_identity_edit",
+              "sexual_content",
+              "violent_content",
+              "exploitative_content",
+              "provider_terms_conflict",
+              "other"
+            ]
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "status"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "exact_match",
+            "tolerance_match",
+            "failed",
+            "pending",
+            "not_applicable"
+          ]
+        },
+        "recipe_ref": {
+          "type": "string"
+        },
+        "replayed_asset_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "replayed_pixel_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "tolerance_policy_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "shortcutControls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detector_path_label_free",
+        "metadata_removed_or_balanced",
+        "format_balancing_group",
+        "postprocess_balancing_group"
+      ],
+      "properties": {
+        "detector_path_label_free": {
+          "type": "boolean"
+        },
+        "metadata_removed_or_balanced": {
+          "type": "boolean"
+        },
+        "format_balancing_group": {
+          "$ref": "#/$defs/id"
+        },
+        "postprocess_balancing_group": {
+          "$ref": "#/$defs/id"
+        },
+        "paired_control_sample_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "created_at",
+        "builder_id",
+        "builder_version",
+        "code_revision",
+        "source_manifest_refs"
+      ],
+      "properties": {
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "builder_id": {
+          "$ref": "#/$defs/id"
+        },
+        "builder_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "$ref": "#/$defs/id"
+        },
+        "host_environment_ref": {
+          "type": "string"
+        },
+        "source_manifest_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manifestRef"
+          }
+        },
+        "record_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "manifestRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "exported_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "annotationFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "encoding"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "encoding": {
+          "enum": [
+            "polygon_json",
+            "rle_json",
+            "polygon_and_rle_json",
+            "png_u8"
+          ]
+        }
+      }
+    },
+    "productionAnnotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotation_id",
+        "annotation_kind",
+        "policy_version",
+        "coordinate_space",
+        "width",
+        "height",
+        "geometry_asset",
+        "raster_asset",
+        "review_status"
+      ],
+      "properties": {
+        "annotation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "annotation_kind": {
+          "enum": [
+            "operation_envelope",
+            "semantic_support",
+            "uncertainty_support"
+          ]
+        },
+        "policy_version": {
+          "const": "p5_annotation_v2"
+        },
+        "coordinate_space": {
+          "const": "canonical_1024_pixels"
+        },
+        "width": {
+          "const": 1024
+        },
+        "height": {
+          "const": 1024
+        },
+        "geometry_asset": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/annotationFile"
+            },
+            {
+              "properties": {
+                "encoding": {
+                  "enum": [
+                    "polygon_json",
+                    "rle_json",
+                    "polygon_and_rle_json"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "raster_asset": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/annotationFile"
+            },
+            {
+              "properties": {
+                "encoding": {
+                  "const": "png_u8"
+                }
+              }
+            }
+          ]
+        },
+        "derived_mask_asset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "review_status": {
+          "enum": [
+            "double_reviewed",
+            "adjudicated"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "annotation_kind": {
+                "enum": [
+                  "semantic_support",
+                  "uncertainty_support"
+                ]
+              }
+            },
+            "required": [
+              "annotation_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "derived_mask_asset_id"
+            ]
+          }
+        }
+      ]
+    },
+    "annotationContainment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_version",
+        "coordinate_space",
+        "tolerance_px",
+        "operation_envelope_annotation_id",
+        "semantic_support_annotation_id",
+        "check_id"
+      ],
+      "properties": {
+        "policy_version": {
+          "const": "p5_annotation_v2"
+        },
+        "coordinate_space": {
+          "const": "canonical_1024_pixels"
+        },
+        "tolerance_px": {
+          "const": 18
+        },
+        "operation_envelope_annotation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "semantic_support_annotation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "check_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    }
+  }
+}

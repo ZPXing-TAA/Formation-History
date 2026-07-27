@@ -1,0 +1,45 @@
+{
+  "contract_id": "formation_history_v2_reprocessing_v1",
+  "date": "2026-07-26",
+  "status": "structure_frozen_formal_processing_blocked",
+  "canonical_schema": "formation_sample_v2",
+  "detector_ready_profile": "detector_ready_profile_v1",
+  "formal_record_policy": {
+    "construction": "rebuild_from_frozen_manifests_and_source_masters",
+    "migration_may_grant_formal_admission": false,
+    "migration_role": "audit_crosswalk_and_gap_report_only"
+  },
+  "geometry": {
+    "production_canvas": [1024, 1024],
+    "detector_canvas": [896, 896],
+    "detector_encoding": "image/png",
+    "detector_encoding_lossless": true,
+    "interpolation": "lanczos",
+    "implementation_pin_status": "pending_ss420h_fixture",
+    "label_interpolation": "nearest",
+    "soft_map_interpolation": "bilinear"
+  },
+  "part5_annotation": {
+    "policy_version": "p5_annotation_v2",
+    "coordinate_space": "canonical_1024_pixels",
+    "containment_tolerance_px": 18,
+    "record_fields": ["dense_labels.production_annotations", "dense_labels.annotation_containment", "dense_labels.mask_assets[].source_annotation_ids"],
+    "boundary_target_coordinate_space": "canonical_896_pixels",
+    "boundary_radius_px": 1,
+    "boundary_resulting_width_px": 3
+  },
+  "codec_policy": {
+    "primary_detector_view": "lossless_png",
+    "preemptive_lossy_equalization": false,
+    "codec_generations_required": true,
+    "intervention_decision": "after_geometry_codec_shortcut_pilot"
+  },
+  "blocking_open_items": [
+    "resample_implementation_pin",
+    "g_resampling_gate_thresholds",
+    "scale_factor_target_distribution",
+    "ood_camera_dataset_selection",
+    "postprocess_attribute_holdout_representation"
+  ],
+  "formal_processing_allowed": false
+}

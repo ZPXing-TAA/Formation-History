@@ -1,0 +1,142 @@
+{
+  "schema_version": "formation_history_canonical_geometry_encoding_v1",
+  "policy_id": "fh_geometry_encoding_v1",
+  "date": "2026-07-26",
+  "status": "proposed_for_freeze_required_before_any_quota_bearing_batch",
+  "problem_statement": {
+    "summary": "The pre-production plan fixes the canonical canvas at 896x896 from a source-preserving master, but does not fix the path each class takes to reach 896. The last geometric operation therefore differs systematically by class.",
+    "observed_asymmetry": [
+      {"class_group": "Part 1 real", "last_geometry_op": "large_raster_downsample", "typical_native": "4288x2848 RAISE", "approx_scale_factor_to_896": 4.8},
+      {"class_group": "Part 3 text_to_image", "last_geometry_op": "near_native_downsample", "typical_native": "1024x1024", "approx_scale_factor_to_896": 1.14},
+      {"class_group": "Part 4/5 i2i", "last_geometry_op": "generative_resampling_at_canvas", "typical_native": "896x896", "approx_scale_factor_to_896": 1.0}
+    ],
+    "why_it_matters": "FA-Qwen-LR routes SRM and Bayar residual channels into a dedicated forensic adapter. Resample kernel and codec history are exactly the signals that adapter learns first. The overall plan already measured this: the low-complexity probe reached BA=0.6538 / AUC=0.7676 largely because RAISE went through center-crop-and-downsample while T2I stayed near native 1024x768. That finding was never carried into the P1-P9 execution plan.",
+    "risk_refs": ["FA_Qwen_LR_scientific_method_specification.md section 4.3", "FA_Qwen_LR_scientific_method_specification.md section 23.3", "FA_Qwen_LR_scientific_method_specification.md section 23.4"]
+  },
+  "design_goal": {
+    "not": "eliminate the difference in decimation history, which is impossible when one class starts at 4288px and another at 1024px",
+    "is": "decorrelate scale factor and codec history from the history label, and make the final geometric operation identical for all nine classes"
+  },
+  "rule_1_unified_final_step": {
+    "id": "single_production_canvas_and_single_final_resample",
+    "production_canvas": {"width": 1024, "height": 1024},
+    "detector_canvas": {"width": 896, "height": 896},
+    "final_operation": {
+      "from": "1024x1024 lossless production master",
+      "to": "896x896 detector view",
+      "interpolation": "lanczos",
+      "implementation_pin": {"library": "TBD_freeze_before_production", "version": "TBD_freeze_before_production", "note": "One library, one version, one code path for all nine classes. Record the pin here and hash it."},
+      "label_interpolation": "nearest",
+      "soft_map_interpolation": "bilinear_then_recorded_threshold_only_when_binary_derivative_required"
+    },
+    "consequences": [
+      "All annotation, all mask authoring, and the Part 6 exterior pixel-identity check happen on the 1024 production canvas.",
+      "Part 5 annotation coordinates move from 896 to 1024. The ROI strata remain 0.5-3 / 3-10 / 10-25 percent by area, and the containment tolerance is frozen at 18px in the 1024 production coordinate space (equivalent to approximately 16px after the 1024-to-896 transform).",
+      "B radius stays defined in canonical 896 coordinates and is derived after the transform, per fa_qwen_dense_v2 rule_b_unified. Masks are authored on the 1024 production canvas and B is computed on the 896 detector view, so the band width is fixed in detector pixels regardless of the source scale factor.",
+      "The final geometric operation is now byte-identical across all nine classes."
+    ],
+    "conflicts_to_resolve": [
+      {
+        "doc": "Part5_i2i_global_local_semantic_concrete_plan_zh.md:99",
+        "current": "annotation coordinates fixed at canonical 896x896 editor-input/output canvas",
+        "required_change": "restate as 1024x1024 production canvas with a recorded deterministic transform to the 896 detector view",
+        "requires_version_bump": "Part 5 annotation v1 -> v2 (P5-M2 coordinate decision)"
+      },
+      {
+        "doc": "formation_sample_v1.schema.json $defs.canonicalization",
+        "current": "target_width/target_height const 896, interpolation is a free enum per sample",
+        "required_change": "interpolation must be constrained to the single pinned value for all quota-bearing records; the free enum is the leak point"
+      }
+    ]
+  },
+  "rule_2_decorrelate_scale_factor": {
+    "id": "randomized_intermediate_resolution_shared_across_classes",
+    "statement": "Make the native-size to production-canvas scale factor a nuisance variable drawn from one shared distribution rather than a class-determined constant.",
+    "requirements": [
+      {
+        "part_group": "Part 1 real and all camera-sourced parts",
+        "rule": "Do not use a single fixed center-crop-then-downsample recipe. Draw the intermediate resolution from the shared distribution before producing the 1024 production master.",
+        "note": "This directly attacks the measured BA=0.6538 low-complexity probe."
+      },
+      {
+        "part_group": "Part 3 text_to_image",
+        "rule": "Where the model supports it, stratify native generation across 1024 / 1536 / 2048 and downsample to the 1024 production canvas, so T2I occupies the same scale-factor range as camera sources.",
+        "constraint": "Models that cannot exceed their native resolution are recorded as structurally pinned and must be balanced by explicitly reporting their scale-factor bucket, not by silently accepting the imbalance."
+      },
+      {
+        "part_group": "Part 4/5 i2i",
+        "rule": "Where the editor supports it, run at 1024 or higher and downsample to the production canvas, so the i2i classes are not the only ones with scale factor exactly 1.0.",
+        "note": "This is the single largest remaining asymmetry if left unaddressed: i2i would be the only class group whose last operation before the shared final step is not a downsample."
+      }
+    ],
+    "shared_scale_factor_distribution": {
+      "buckets": ["1.0_to_1.25", "1.25_to_2.0", "2.0_to_3.0", "3.0_to_5.0"],
+      "target": "Each of the nine classes must place nonzero mass in at least three of the four buckets, and no bucket may be occupied by fewer than three classes.",
+      "status": "TBD_freeze_after_measuring_achievable_ranges_per_model"
+    }
+  },
+  "rule_3_encoding_and_codec_history": {
+    "id": "single_canonical_encoder_with_accounted_codec_generations",
+    "master_encoding": {
+      "format": "PNG",
+      "compression": "lossless",
+      "color": "sRGB, no ICC variation across classes",
+      "chroma_subsampling": "not_applicable_lossless"
+    },
+    "detector_view_encoding": {
+      "format": "PNG",
+      "compression": "lossless",
+      "decision_status": "frozen_2026-07-26",
+      "encoder_pin": {"library": "TBD_freeze_with_resample_runtime", "version": "TBD_freeze_with_resample_runtime", "code_path_sha256": "TBD_freeze_with_resample_runtime"},
+      "constraint": "One encoder, one parameter set, all nine classes. JPEG is forbidden for the primary detector-ready view and may appear only in a versioned nuisance or diagnostic tranche."
+    },
+    "codec_generation_accounting": {
+      "problem": "Midjourney, DALL-E 3, Imagen 4 and gpt-image-2 return already-compressed JPEG. Those rows carry one extra compression generation before the project touches them. Adding a canonical encode makes them double-compressed while locally generated rows are single-compressed. Double-JPEG artifacts are strongly detectable and would correlate with the closed-API subset.",
+      "required_field": "postprocess_chain must record every codec generation including provider-side compression, with an explicit codec_generations integer",
+      "acceptance": "codec_generations must not be collinear with history_label. Report the joint distribution of codec_generations x history_label and require the label-from-codec-generations probe to sit near chance.",
+      "mitigation_options": [
+        "Bring all classes to a uniform generation count by adding a matched compression generation to locally generated rows.",
+        "Or hold the extra generation constant within the postprocess balancing group so it is orthogonal to class."
+      ],
+      "decision": "pilot_gated_no_preemptive_lossy_equalization",
+      "decision_note": "The primary detector view is lossless PNG and every upstream lossy generation is recorded. Do not add a lossy generation merely to equalize counts before the shortcut pilot. If the codec-only probe is materially above chance, freeze a symmetric nuisance intervention or a stated ablation before formal release."
+    },
+    "forbidden": [
+      "Per-class or per-model encoder settings.",
+      "Format differing by class.",
+      "Metadata or color-profile behavior differing by class.",
+      "Generator-specific watermarks or padding surviving into the detector view."
+    ]
+  },
+  "required_audit_artifacts": [
+    {
+      "artifact": "geometry_distribution_report_v1.json",
+      "contents": [
+        "per-class histogram of native width x height",
+        "per-class histogram of crop factor",
+        "per-class histogram of scale factor to the 1024 production canvas",
+        "per-class codec_generations distribution",
+        "per-class count of each geometry_operation value"
+      ]
+    },
+    {
+      "artifact": "geometry_shortcut_audit_v1.json",
+      "probes": [
+        {"probe_id": "label_from_scale_factor_only", "features": ["scale_factor"], "report": ["BA", "AUC", "bootstrap_95_CI"], "target": "near chance"},
+        {"probe_id": "label_from_jpeg_quant_table_only", "features": ["quantization_table_coefficients"], "report": ["BA", "AUC", "bootstrap_95_CI"], "target": "near chance"},
+        {"probe_id": "label_from_native_size_only", "features": ["native_width", "native_height", "aspect_ratio"], "report": ["BA", "AUC", "bootstrap_95_CI"], "target": "near chance"},
+        {"probe_id": "label_from_codec_generations_only", "features": ["codec_generations"], "report": ["BA", "AUC", "bootstrap_95_CI"], "target": "near chance"}
+      ],
+      "interpretation_rule": "Consistent with the overall plan, probe values flag diagnostic priority and trigger intervention analysis. They are not automatic data-elimination thresholds. However a probe materially above chance blocks the Go/No-Go gate below until either the imbalance is corrected or the residual confound is documented as a stated limitation.",
+      "gate_binding": "This artifact is added to the pre-production execution plan section 7 Go/No-Go checklist, which currently contains no shortcut or leakage gate at all."
+    }
+  ],
+  "acceptance_conditions": [
+    "One pinned resample implementation and version for the production-to-detector step, hashed and recorded.",
+    "One pinned encoder and parameter set for the detector view.",
+    "Scale-factor bucket coverage satisfies the shared-distribution target.",
+    "codec_generations is not collinear with history_label.",
+    "All four shortcut probes reported with bootstrap CIs.",
+    "Part 5 annotation v2 is frozen at the 1024 production coordinate space with an 18px containment tolerance."
+  ]
+}

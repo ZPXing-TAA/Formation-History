@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/detector_ready_profile_v1.schema.json",
+  "title": "Formation History detector-ready strict profile v1",
+  "description": "Strict overlay on formation_sample_v2. Gated on sample_role, not on quota_credit. Any record carrying a detector-facing role -- training, validation, test, or any held_out_* role -- must satisfy pinned geometry, fa_qwen_dense_v2 dense labels, and the g-gate where its class requires one. This includes external eval-only tranches: a held-out editor or held-out operation record is compared against matched records to produce transfer_gap, so an unpinned resample kernel or a missing dense field corrupts exactly the number the holdout exists to measure. quota_credit is an immutable quota fact and deliberately plays no part in selecting this profile.",
+  "supersedes": "quota_bearing_profile_v1",
+  "why_the_gate_moved": {
+    "defect": "quota_bearing_profile_v1 keyed its obligations off quota_credit=1 while the migrator set quota_credit=0 whenever evidence was missing. Two independent facts -- does this count against quota, and is its evidence complete -- were carried by one field, so understating the quota status silently waived every strict obligation. A record with sample_role=training, quota_credit=0, no pinned interpolation and stale dense labels validated clean.",
+    "fix": "Obligations follow the role that consumes the record. Completeness is recorded separately in contract_status, and an incomplete record is barred from holding a detector-facing role at all rather than being quietly exempted from its obligations.",
+    "migration_window": "Use validate_formation_sample.py --envelope-only. That is an explicit, auditable opt-out at the command line, not a value inside the record."
+  },
+  "policy_refs": {
+    "envelope": "formation_sample_v2",
+    "dense_label_policy": "fa_qwen_dense_v2",
+    "geometry_policy": "fh_geometry_encoding_v1",
+    "holdout_policy": "fh_holdout_v1"
+  },
+  "allOf": [
+    {
+      "$ref": "https://formation-history.local/schemas/formation_sample_v2.schema.json"
+    },
+    {
+      "$comment": "Both fields are required unconditionally. An absent quota_credit cannot be routed by the quota-consistency rules, and an absent contract_status would let an incomplete record pass as complete by omission.",
+      "required": ["quota_credit", "contract_status"]
+    },
+    {
+      "$comment": "The gate. Detector-facing roles carry the full obligation set.",
+      "if": {
+        "required": ["sample_role"],
+        "properties": {
+          "sample_role": {
+            "enum": [
+              "training",
+              "validation",
+              "test",
+              "held_out_generator",
+              "held_out_editor",
+              "held_out_camera",
+              "held_out_dataset",
+              "held_out_postprocess",
+              "held_out_operation"
+            ]
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/detectorReadyObligations"
+      }
+    },
+    {
+      "$comment": "quota_credit remains checkable, just not as a profile switch. External tranches are outside quota; the generator axis is inside it.",
+      "$ref": "#/$defs/quotaCreditConsistency"
+    }
+  ],
+  "$defs": {
+    "detectorReadyObligations": {
+      "allOf": [
+        {
+          "$comment": "An incomplete record must not claim a detector-facing role. This is the rule that replaces the old silent exemption.",
+          "properties": {
+            "contract_status": {
+              "const": "evidence_complete"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/pinnedGeometry"
+        },
+        {
+          "$ref": "#/$defs/denseV2Required"
+        },
+        {
+          "$ref": "#/$defs/splitDiscipline"
+        },
+        {
+          "$ref": "#/$defs/gGateWhenApplicable"
+        },
+        {
+          "$ref": "#/$defs/p5AnnotationWhenApplicable"
+        },
+        {
+          "$ref": "#/$defs/transitionBandMustBeResolved"
+        }
+      ]
+    },
+    "pinnedGeometry": {
+      "$comment": "fh_geometry_encoding_v1 rule 1. The free interpolation enum in v1 was the leak: resize kernel is exactly what an SRM/Bayar forensic branch learns first, and Part 1 ran at scale 4.8 against 1.0 for Parts 4/5. This binds held-out tranches too, because a transfer_gap measured across two different resample kernels measures the kernel.",
+      "properties": {
+        "observed_asset": {
+          "type": "object",
+          "properties": {
+            "media_type": {
+              "const": "image/png"
+            }
+          }
+        },
+        "canonicalization": {
+          "type": "object",
+          "required": [
+            "production_canvas",
+            "resample_implementation_pin",
+            "scale_factor",
+            "scale_factor_bucket",
+            "codec_generations"
+          ],
+          "properties": {
+            "interpolation": {
+              "const": "lanczos"
+            },
+            "label_interpolation": {
+              "const": "nearest"
+            }
+          }
+        }
+      }
+    },
+    "denseV2Required": {
+      "$comment": "fa_qwen_dense_v2 new_required_fields. c_label_mode and s_evidence_mode are required at their own target positions only; the envelope already forbids them elsewhere.",
+      "properties": {
+        "dense_labels": {
+          "type": "object",
+          "required": [
+            "policy_version",
+            "coordinate_space",
+            "width",
+            "height",
+            "mask_assets",
+            "model_targets",
+            "provenance_maps"
+          ],
+          "properties": {
+            "policy_version": {
+              "const": "fa_qwen_dense_v2"
+            },
+            "model_targets": {
+              "type": "object",
+              "properties": {
+                "C": {
+                  "required": ["c_label_mode"]
+                },
+                "S": {
+                  "required": ["s_evidence_mode"]
+                }
+              }
+            },
+            "provenance_maps": {
+              "type": "object",
+              "required": ["transition_band"]
+            }
+          }
+        }
+      }
+    },
+    "transitionBandMustBeResolved": {
+      "$comment": "B is a fixed 3px morphological band for every class, so transition_band is now the only carrier of real feather or soft-alpha support. status=unknown on a detector-ready record means the recipe was never recorded, which is information loss rather than deferral. The per-class allowed set is asserted in validate_formation_sample.py from the contract's truth table.",
+      "properties": {
+        "dense_labels": {
+          "properties": {
+            "provenance_maps": {
+              "properties": {
+                "transition_band": {
+                  "properties": {
+                    "status": {
+                      "enum": ["observed", "not_applicable"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "splitDiscipline": {
+      "properties": {
+        "split": {
+          "type": "object",
+          "required": [
+            "name",
+            "split_policy_version",
+            "lineage_group_id",
+            "assignment_unit"
+          ],
+          "properties": {
+            "name": {
+              "$comment": "A detector-facing role means the split is decided. pending_split belongs to sample_role=collection.",
+              "enum": ["train", "validation", "test"]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Every held-out role lands in test and must name its axis, whichever mechanism excluded it.",
+          "if": {
+            "required": ["sample_role"],
+            "properties": {
+              "sample_role": {
+                "enum": [
+                  "held_out_generator",
+                  "held_out_editor",
+                  "held_out_camera",
+                  "held_out_dataset",
+                  "held_out_postprocess",
+                  "held_out_operation"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": ["holdout_mechanism"],
+            "properties": {
+              "split": {
+                "properties": {
+                  "name": {
+                    "const": "test"
+                  },
+                  "holdout_axes": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                },
+                "required": ["holdout_axes"]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "gGateWhenApplicable": {
+      "$comment": "g_resampling_gate_v1 supplies the per-tile observation basis for G and C on the two globally regenerated classes. Without it, G=1 / C=0 on Parts 4 and 5 is an assertion rather than an observation. Held-out editor records are Part 4/5 by construction, so this binds them as well.",
+      "if": {
+        "required": ["formation"],
+        "properties": {
+          "formation": {
+            "type": "object",
+            "required": ["history_label"],
+            "properties": {
+              "history_label": {
+                "enum": ["i2i_global", "i2i_global_local_semantic"]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dense_labels": {
+            "required": ["tile_resampling_stats_asset_id"],
+            "properties": {
+              "model_targets": {
+                "properties": {
+                  "C": {
+                    "properties": {
+                      "c_label_mode": {
+                        "const": "process_policy"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "p5AnnotationWhenApplicable": {
+      "$comment": "P5 targets live on the 896 detector canvas, but their annotation source and the 18px containment decision live on the 1024 production canvas. Requiring both layers closes the otherwise unauditable 1024-to-896 provenance gap.",
+      "if": {
+        "required": ["formation"],
+        "properties": {
+          "formation": {
+            "type": "object",
+            "required": ["history_label"],
+            "properties": {
+              "history_label": {
+                "const": "i2i_global_local_semantic"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dense_labels": {
+            "required": ["production_annotations", "annotation_containment"],
+            "properties": {
+              "production_annotations": {
+                "type": "array",
+                "minItems": 2,
+                "allOf": [
+                  {
+                    "contains": {
+                      "properties": {
+                        "annotation_kind": {
+                          "const": "operation_envelope"
+                        }
+                      },
+                      "required": ["annotation_kind"]
+                    },
+                    "minContains": 1
+                  },
+                  {
+                    "contains": {
+                      "properties": {
+                        "annotation_kind": {
+                          "const": "semantic_support"
+                        }
+                      },
+                      "required": ["annotation_kind"]
+                    },
+                    "minContains": 1
+                  }
+                ]
+              },
+              "annotation_containment": {
+                "properties": {
+                  "coordinate_space": {
+                    "const": "canonical_1024_pixels"
+                  },
+                  "tolerance_px": {
+                    "const": 18
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "quotaCreditConsistency": {
+      "allOf": [
+        {
+          "$comment": "External eval-only tranches are outside quota by fh_holdout_v1.",
+          "if": {
+            "required": ["sample_role"],
+            "properties": {
+              "sample_role": {
+                "enum": [
+                  "held_out_editor",
+                  "held_out_camera",
+                  "held_out_dataset",
+                  "held_out_postprocess",
+                  "held_out_operation"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "quota_credit": {
+                "const": 0
+              },
+              "holdout_mechanism": {
+                "const": "external_eval_only_tranche"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The generator axis is held out by split assignment inside Part 3's frozen 3,900, so its credit stays 1.",
+          "if": {
+            "required": ["sample_role"],
+            "properties": {
+              "sample_role": {
+                "const": "held_out_generator"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "quota_credit": {
+                "const": 1
+              },
+              "holdout_mechanism": {
+                "const": "split_assignment_inside_frozen_quota"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "attribute_level_stratification reallocates no image, so it never appears as a record-level mechanism.",
+          "properties": {
+            "holdout_mechanism": {
+              "not": {
+                "const": "attribute_level_stratification"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

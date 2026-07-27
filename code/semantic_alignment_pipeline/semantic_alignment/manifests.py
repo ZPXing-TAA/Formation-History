@@ -14,6 +14,20 @@ from .io import read_jsonl, write_jsonl
 
 DEFAULT_PHOTOGRAPHIC_STYLES = frozenset({"photographic"})
 _DIMENSION_PATTERN = re.compile(r"(\d+)\s*x\s*(\d+)", re.IGNORECASE)
+FODB_PROVENANCE_BRANCHES = (
+    "orig",
+    "facebook",
+    "instagram",
+    "telegram",
+    "twitter",
+    "whatsapp",
+)
+_FODB_DEVICE_PATTERN = re.compile(r"^(D\d{2})_([^_]+)_(.+)_(\d+)$", re.IGNORECASE)
+_FODB_IMAGE_PATTERN = re.compile(
+    r"^(D\d{2})_img_([a-z]+)_(\d{4})\.jpe?g$",
+    re.IGNORECASE,
+)
+_FIVEK_DNG_PATTERN = re.compile(r"^(a\d{4})-(.+)\.dng$", re.IGNORECASE)
 
 
 def normalize_tags(value: str | None) -> list[str]:
@@ -38,27 +52,125 @@ def _limit(records: Iterable[dict[str, Any]], max_records: int | None) -> list[d
     return result
 
 
-def build_raise_manifest(
+def _text_metadata(value: Any) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    normalized = str(value).replace("\x00", "").strip()
+    return normalized or None
+
+
+def _camera_model_label(
+    camera_make: str | None,
+    camera_model_name: str | None,
+) -> str | None:
+    """Combine make/model metadata without repeating an existing make prefix."""
+    if not camera_make:
+        return camera_model_name
+    if not camera_model_name:
+        return camera_make
+    if camera_model_name.casefold().startswith(camera_make.casefold()):
+        return camera_model_name
+    return f"{camera_make} {camera_model_name}"
+
+
+def _fivek_camera_metadata(image_path: Path) -> dict[str, Any]:
+    """Read DNG identity without exposing a camera serial or trusting preview dimensions."""
+    camera_make: str | None = None
+    camera_model_name: str | None = None
+    dng_unique_camera_model: str | None = None
+    serial_present = False
+    rawpy_visible_width: int | None = None
+    rawpy_visible_height: int | None = None
+    rawpy_version: str | None = None
+    metadata_errors: list[str] = []
+
+    try:
+        from PIL import Image
+
+        with Image.open(image_path) as source:
+            exif = source.getexif()
+            camera_make = _text_metadata(exif.get(271))
+            camera_model_name = _text_metadata(exif.get(272))
+            dng_unique_camera_model = _text_metadata(exif.get(50708))
+            # DNG CameraSerialNumber is TIFF tag 50735; EXIF BodySerialNumber
+            # (42033) is a secondary source used by some cameras.
+            serial_present = bool(
+                _text_metadata(exif.get(50735)) or _text_metadata(exif.get(42033))
+            )
+    except Exception as exc:
+        metadata_errors.append(f"Pillow:{type(exc).__name__}")
+
+    try:
+        import rawpy
+
+        rawpy_version = _text_metadata(getattr(rawpy, "__version__", None))
+        with rawpy.imread(str(image_path)) as raw:
+            sizes = raw.sizes
+            # These are observations from the installed rawpy/libraw runtime.
+            # They are neither stable across decoder versions nor the frozen
+            # dimensions of a JPEG produced by a particular render recipe.
+            rawpy_visible_width = int(sizes.width)
+            rawpy_visible_height = int(sizes.height)
+            raw_width = int(sizes.raw_width)
+            raw_height = int(sizes.raw_height)
+    except Exception as exc:
+        metadata_errors.append(f"rawpy:{type(exc).__name__}")
+        raw_width = None
+        raw_height = None
+
+    camera_model = _camera_model_label(camera_make, camera_model_name)
+    return {
+        "camera_make": camera_make,
+        "camera_model_name": camera_model_name,
+        "camera_model": camera_model,
+        "dng_unique_camera_model": dng_unique_camera_model,
+        # Device identifiers require a deployment-owned HMAC key. The generic
+        # canonical builder must never persist a raw or unsalted camera serial.
+        "camera_serial_present": serial_present,
+        "camera_device_id": None,
+        # Generic source manifests do not define frozen rendered dimensions.
+        # Keep the common keys unset for compatibility and expose the current
+        # decoder observation only under explicitly rawpy-scoped names.
+        "width": None,
+        "height": None,
+        "rawpy_visible_width": rawpy_visible_width,
+        "rawpy_visible_height": rawpy_visible_height,
+        "rawpy_version": rawpy_version,
+        "raw_storage_width": raw_width,
+        "raw_storage_height": raw_height,
+        "metadata_errors": metadata_errors,
+    }
+
+
+def _build_raise_source_manifest(
     csv_path: Path,
-    tiff_root: Path,
+    image_root: Path,
     output_path: Path,
     *,
+    source_column: str,
+    source_format: str,
+    raw_input_used: bool,
     require_files: bool = True,
     max_records: int | None = None,
 ) -> dict[str, Any]:
     records: list[dict[str, Any]] = []
     missing: list[str] = []
+    resolved_root = image_root.resolve()
     with csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        required = {"File", "TIFF", "Device", "Keywords"}
+        required = {"File", source_column, "Device", "Keywords"}
         absent = required.difference(reader.fieldnames or [])
         if absent:
             raise ValueError(f"RAISE CSV is missing columns: {sorted(absent)}")
         for row in reader:
-            url_name = Path(urlparse(row["TIFF"]).path).name
-            filename = url_name or f"{row['File']}.TIF"
-            image_path = (tiff_root / filename).resolve()
-            if not image_path.is_file():
+            url_name = Path(urlparse(row[source_column]).path).name
+            fallback_extension = "TIF" if source_format == "TIFF" else source_format
+            filename = url_name or f"{row['File']}.{fallback_extension}"
+            image_path = (image_root / filename).resolve()
+            exists = image_path.is_file()
+            if not exists:
                 missing.append(str(image_path))
             width, height = _dimensions(row.get("Image Size"))
             records.append(
@@ -68,9 +180,16 @@ def build_raise_manifest(
                     "image_id": f"raise:{row['File']}",
                     "dataset": "RAISE",
                     "image_path": str(image_path),
-                    "source_format": "TIFF",
-                    "raw_input_used": False,
+                    "relative_source_path": image_path.relative_to(resolved_root).as_posix(),
+                    "source_format": source_format,
+                    "source_branch": source_format,
+                    "source_provenance": "camera_raw" if raw_input_used else "camera_rendered",
+                    "social_network_derivative": False,
+                    "raw_input_used": raw_input_used,
                     "camera_model": row.get("Device", "").strip(),
+                    "camera_device_id": None,
+                    "scene_id": None,
+                    "content_group_id": f"raise:{row['File']}",
                     "lens": row.get("Lens", "").strip(),
                     "width": width,
                     "height": height,
@@ -81,6 +200,7 @@ def build_raise_manifest(
                     "aperture": row.get("Aperture", "").strip(),
                     "shutter_speed": row.get("Shutter Speed", "").strip(),
                     "color_space": row.get("Color Space", "").strip(),
+                    "source_size_bytes": image_path.stat().st_size if exists else None,
                 }
             )
     records = _limit(records, max_records)
@@ -94,7 +214,352 @@ def build_raise_manifest(
         "records": len(records),
         "missing_files": len(missing),
         "output": str(output_path),
+        "source_format": source_format,
+        "raw_input_used": raw_input_used,
+    }
+
+
+def build_raise_manifest(
+    csv_path: Path,
+    tiff_root: Path,
+    output_path: Path,
+    *,
+    require_files: bool = True,
+    max_records: int | None = None,
+) -> dict[str, Any]:
+    return _build_raise_source_manifest(
+        csv_path,
+        tiff_root,
+        output_path,
+        source_column="TIFF",
+        source_format="TIFF",
+        raw_input_used=False,
+        require_files=require_files,
+        max_records=max_records,
+    )
+
+
+def build_raise_nef_manifest(
+    csv_path: Path,
+    nef_root: Path,
+    output_path: Path,
+    *,
+    require_files: bool = True,
+    max_records: int | None = None,
+) -> dict[str, Any]:
+    return _build_raise_source_manifest(
+        csv_path,
+        nef_root,
+        output_path,
+        source_column="NEF",
+        source_format="NEF",
+        raw_input_used=True,
+        require_files=require_files,
+        max_records=max_records,
+    )
+
+
+def build_fivek_manifest(
+    dng_root: Path,
+    output_path: Path,
+    *,
+    require_complete: bool = True,
+    expected_records: int | None = 5000,
+    max_records: int | None = None,
+) -> dict[str, Any]:
+    if not dng_root.is_dir():
+        raise FileNotFoundError(f"FiveK DNG root does not exist: {dng_root}")
+    resolved_root = dng_root.resolve()
+    by_sample_id: dict[str, Path] = {}
+    invalid_files: list[str] = []
+    duplicate_ids: list[str] = []
+    zero_byte_files: list[str] = []
+    for image_path in sorted(
+        path for path in dng_root.rglob("*") if path.is_file() and path.suffix.lower() == ".dng"
+    ):
+        match = _FIVEK_DNG_PATTERN.fullmatch(image_path.name)
+        if match is None:
+            invalid_files.append(str(image_path))
+            continue
+        sample_id = match.group(1).lower()
+        if sample_id in by_sample_id:
+            duplicate_ids.append(str(image_path))
+            continue
+        resolved_path = image_path.resolve()
+        if resolved_path.stat().st_size == 0:
+            zero_byte_files.append(str(resolved_path))
+        by_sample_id[sample_id] = resolved_path
+
+    completeness_errors: list[str] = []
+    if expected_records is not None:
+        if len(by_sample_id) != expected_records:
+            completeness_errors.append(
+                f"expected {expected_records} DNG images but found {len(by_sample_id)}"
+            )
+        expected_ids = {f"a{index:04d}" for index in range(1, expected_records + 1)}
+        actual_ids = set(by_sample_id)
+        if actual_ids != expected_ids:
+            completeness_errors.append(
+                f"FiveK ID coverage differs (missing={len(expected_ids - actual_ids)}, "
+                f"unexpected={len(actual_ids - expected_ids)})"
+            )
+    if invalid_files:
+        completeness_errors.append(f"found {len(invalid_files)} invalid DNG filenames")
+    if duplicate_ids:
+        completeness_errors.append(f"found {len(duplicate_ids)} duplicate FiveK IDs")
+    if zero_byte_files:
+        completeness_errors.append(f"found {len(zero_byte_files)} zero-byte DNG files")
+    if require_complete and completeness_errors:
+        raise ValueError("incomplete FiveK layout: " + "; ".join(completeness_errors))
+
+    records: list[dict[str, Any]] = []
+    metadata_error_count = 0
+    for sample_id, image_path in sorted(by_sample_id.items()):
+        camera = _fivek_camera_metadata(image_path)
+        metadata_error_count += int(bool(camera.pop("metadata_errors")))
+        records.append(
+            {
+            "record_type": "camera_image",
+            "candidate_modality": "image",
+            "image_id": f"fivek:{sample_id}",
+            "dataset": "MIT-Adobe FiveK",
+            "image_path": str(image_path),
+            "relative_source_path": image_path.relative_to(resolved_root).as_posix(),
+            "source_format": "DNG",
+            "source_branch": "raw_photos",
+            "source_provenance": "camera_raw",
+            "social_network_derivative": False,
+            "raw_input_used": True,
+            **camera,
+            "scene_id": None,
+            "content_group_id": f"fivek:{sample_id}",
+            "native_tags": [],
+            "source_size_bytes": image_path.stat().st_size,
+            }
+        )
+    records = _limit(records, max_records)
+    write_jsonl(output_path, records)
+    return {
+        "records": len(records),
+        "discovered_records": len(by_sample_id),
+        "invalid_files": len(invalid_files),
+        "duplicate_ids": len(duplicate_ids),
+        "zero_byte_files": len(zero_byte_files),
+        "camera_model_records": sum(bool(record["camera_model"]) for record in records),
+        "camera_device_records": sum(bool(record["camera_device_id"]) for record in records),
+        # Preserve the original report key as a compatibility alias. Both
+        # counters refer only to runtime-observed rawpy visible dimensions.
+        "raw_dimension_records": sum(
+            record["rawpy_visible_width"] is not None
+            and record["rawpy_visible_height"] is not None
+            for record in records
+        ),
+        "rawpy_visible_dimension_records": sum(
+            record["rawpy_visible_width"] is not None
+            and record["rawpy_visible_height"] is not None
+            for record in records
+        ),
+        "metadata_error_records": metadata_error_count,
+        "source_format": "DNG",
+        "raw_input_used": True,
+        "output": str(output_path),
+    }
+
+
+def build_fodb_manifest(
+    extracted_root: Path,
+    output_path: Path,
+    *,
+    require_complete: bool = True,
+    verify_images: bool = True,
+    expected_records: int | None = 3851,
+    expected_devices: int | None = 27,
+    max_records: int | None = None,
+) -> dict[str, Any]:
+    """Build a camera-image manifest from FODB's camera-native ``orig`` branch.
+
+    The five social-network branches are inspected only as a source-integrity
+    check. They are never emitted as development/training candidates.
+    """
+    if not extracted_root.is_dir():
+        raise FileNotFoundError(f"FODB extracted root does not exist: {extracted_root}")
+
+    device_rows: list[tuple[Path, re.Match[str]]] = []
+    invalid_device_directories: list[str] = []
+    for path in sorted(extracted_root.iterdir()):
+        if not path.is_dir() or not path.name.lower().startswith("d"):
+            continue
+        match = _FODB_DEVICE_PATTERN.fullmatch(path.name)
+        if match is None:
+            invalid_device_directories.append(str(path))
+            continue
+        device_rows.append((path, match))
+
+    branch_assets: dict[str, dict[tuple[str, str], Path]] = {
+        branch: {} for branch in FODB_PROVENANCE_BRANCHES
+    }
+    missing_branch_directories: list[str] = []
+    invalid_database_files: list[str] = []
+    duplicate_assets: list[str] = []
+    device_metadata: dict[str, dict[str, Any]] = {}
+
+    for device_path, device_match in device_rows:
+        device_id = device_match.group(1).upper()
+        camera_make = device_match.group(2)
+        camera_model_name = device_match.group(3).replace("_", " ")
+        camera_instance = int(device_match.group(4))
+        device_metadata[device_id] = {
+            "camera_make": camera_make,
+            "camera_model_name": camera_model_name,
+            "camera_model": f"{camera_make} {camera_model_name}",
+            "camera_instance": camera_instance,
+            "camera_device_id": f"fodb:{device_id.lower()}",
+        }
+        for branch in FODB_PROVENANCE_BRANCHES:
+            branch_root = device_path / branch
+            if not branch_root.is_dir():
+                missing_branch_directories.append(str(branch_root))
+                continue
+            for image_path in sorted(branch_root.iterdir()):
+                if not image_path.is_file():
+                    continue
+                image_match = _FODB_IMAGE_PATTERN.fullmatch(image_path.name)
+                if image_match is None:
+                    invalid_database_files.append(str(image_path))
+                    continue
+                file_device_id = image_match.group(1).upper()
+                file_branch = image_match.group(2).lower()
+                scene_number = image_match.group(3)
+                if file_device_id != device_id or file_branch != branch:
+                    invalid_database_files.append(str(image_path))
+                    continue
+                key = (device_id, scene_number)
+                if key in branch_assets[branch]:
+                    duplicate_assets.append(str(image_path))
+                    continue
+                branch_assets[branch][key] = image_path.resolve()
+
+    orig_keys = set(branch_assets["orig"])
+    unpaired_by_branch = {
+        branch: {
+            "missing_from_branch": len(orig_keys.difference(branch_assets[branch])),
+            "absent_from_orig": len(set(branch_assets[branch]).difference(orig_keys)),
+        }
+        for branch in FODB_PROVENANCE_BRANCHES[1:]
+        if set(branch_assets[branch]) != orig_keys
+    }
+    completeness_errors: list[str] = []
+    if expected_devices is not None and len(device_rows) != expected_devices:
+        completeness_errors.append(
+            f"expected {expected_devices} device directories but found {len(device_rows)}"
+        )
+    if expected_records is not None and len(orig_keys) != expected_records:
+        completeness_errors.append(
+            f"expected {expected_records} orig images but found {len(orig_keys)}"
+        )
+    if invalid_device_directories:
+        completeness_errors.append(
+            f"found {len(invalid_device_directories)} invalid device directories"
+        )
+    if missing_branch_directories:
+        completeness_errors.append(
+            f"found {len(missing_branch_directories)} missing provenance directories"
+        )
+    if invalid_database_files:
+        completeness_errors.append(f"found {len(invalid_database_files)} invalid database files")
+    if duplicate_assets:
+        completeness_errors.append(f"found {len(duplicate_assets)} duplicate device-scene assets")
+    if unpaired_by_branch:
+        completeness_errors.append(
+            f"found unpaired device-scene assets in: {sorted(unpaired_by_branch)}"
+        )
+    if require_complete and completeness_errors:
+        raise ValueError("incomplete FODB layout: " + "; ".join(completeness_errors))
+
+    image_errors: list[dict[str, str]] = []
+    records: list[dict[str, Any]] = []
+    image_module: Any | None = None
+    if verify_images:
+        try:
+            from PIL import Image
+        except ImportError as exc:
+            raise RuntimeError("verifying FODB images requires Pillow") from exc
+        Image.MAX_IMAGE_PIXELS = None
+        image_module = Image
+
+    for device_id, scene_number in sorted(orig_keys):
+        image_path = branch_assets["orig"][(device_id, scene_number)]
+        width: int | None = None
+        height: int | None = None
+        actual_format = "JPEG"
+        if image_module is not None:
+            try:
+                with image_module.open(image_path) as source:
+                    width, height = source.size
+                    actual_format = str(source.format or "").upper()
+                    source.verify()
+                if actual_format != "JPEG":
+                    raise ValueError(f"expected JPEG but decoded {actual_format or 'unknown'}")
+            except Exception as exc:
+                image_errors.append(
+                    {
+                        "image_path": str(image_path),
+                        "error_type": type(exc).__name__,
+                        "error_message": str(exc),
+                    }
+                )
+                continue
+        metadata = device_metadata[device_id]
+        records.append(
+            {
+                "record_type": "camera_image",
+                "candidate_modality": "image",
+                "image_id": f"fodb:{device_id.lower()}:scene-{scene_number}",
+                "dataset": "FODB",
+                "image_path": str(image_path),
+                "relative_source_path": image_path.relative_to(extracted_root.resolve()).as_posix(),
+                "source_format": actual_format,
+                "source_branch": "orig",
+                "source_provenance": "camera_native",
+                "social_network_derivative": False,
+                "raw_input_used": False,
+                **metadata,
+                "scene_id": f"fodb:scene-{scene_number}",
+                "content_group_id": f"fodb:scene-{scene_number}",
+                "width": width,
+                "height": height,
+                "native_tags": [],
+                "source_size_bytes": image_path.stat().st_size,
+            }
+        )
+
+    if require_complete and image_errors:
+        preview = image_errors[0]
+        raise ValueError(
+            f"{len(image_errors)} FODB orig images failed verification; "
+            f"first: {preview['image_path']} ({preview['error_type']}: {preview['error_message']})"
+        )
+    records = _limit(records, max_records)
+    write_jsonl(output_path, records)
+    return {
+        "records": len(records),
+        "discovered_orig_records": len(orig_keys),
+        "device_count": len(device_rows),
+        "branch_counts": {
+            branch: len(branch_assets[branch]) for branch in FODB_PROVENANCE_BRANCHES
+        },
+        "paired_device_scene_groups": len(orig_keys) if not unpaired_by_branch else None,
+        "unpaired_by_branch": unpaired_by_branch,
+        "invalid_device_directories": len(invalid_device_directories),
+        "missing_branch_directories": len(missing_branch_directories),
+        "invalid_database_files": len(invalid_database_files),
+        "duplicate_assets": len(duplicate_assets),
+        "verified_images": len(orig_keys) - len(image_errors) if verify_images else 0,
+        "image_errors": len(image_errors),
+        "selected_branch": "orig",
+        "excluded_branches": list(FODB_PROVENANCE_BRANCHES[1:]),
         "raw_input_used": False,
+        "output": str(output_path),
     }
 
 

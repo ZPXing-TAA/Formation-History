@@ -5,11 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "raise-semantic-alignment"
 version = "0.1.0"
-description = "RAISE-only semantic alignment for camera and AI-generated photographic images"
+description = "Source-manifest construction and semantic alignment for formation-history data"
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=2,<3",
   "Pillow>=11,<13",
+  "rawpy>=0.27,<0.28",
   "scikit-learn>=1.6,<2",
   "torch>=2.5,<3",
   "transformers>=5,<6",

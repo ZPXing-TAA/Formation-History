@@ -1,0 +1,340 @@
+{
+  "schema_version": "formation_history_server_registry_inventory_v1",
+  "registry_id": "formation-history-finalization-v2-runtime-complete-20260725",
+  "base_dir": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/finalization-v1-20260725",
+  "artifacts": [
+    {
+      "artifact_id": "fodb-source-acquisition-evidence",
+      "role": "source_acquisition_evidence",
+      "kind": "directory",
+      "status": "canonical",
+      "path": "/data0/xzp/dataset/camera-source/FODB",
+      "key_files": [
+        "README.md",
+        "SHA256SUMS.local",
+        "manifests/fodb_orig_canonical_v1.jsonl",
+        "manifests/fodb_orig_canonical_v1.qa.json"
+      ],
+      "description": "Canonical FODB acquisition evidence for the original camera branch; archive payload hashes are recorded in SHA256SUMS.local and the extracted files are bound by the source ledger."
+    },
+    {
+      "artifact_id": "formal-semantic-jpeg-proxy",
+      "role": "formal_proxy_bundle",
+      "kind": "directory",
+      "status": "canonical",
+      "path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725",
+      "key_files": [
+        "raise/images/proxy_policy.json",
+        "raise/manifest.jsonl",
+        "raise/errors.jsonl",
+        "fivek/images/proxy_policy.json",
+        "fivek/manifest.jsonl",
+        "fivek/errors.jsonl",
+        "fodb/images/proxy_policy.json",
+        "fodb/manifest.jsonl",
+        "fodb/errors.jsonl"
+      ],
+      "description": "Canonical 17,007-image three-source semantic JPEG proxy with one frozen conversion policy and zero conversion errors."
+    },
+    {
+      "artifact_id": "finalization-evidence",
+      "role": "finalization_evidence_bundle",
+      "kind": "directory",
+      "status": "canonical",
+      "path": ".",
+      "key_files": [
+        "source_sha256/raise.jsonl",
+        "source_sha256/raise.jsonl.meta.json",
+        "source_sha256/fivek.jsonl",
+        "source_sha256/fivek.jsonl.meta.json",
+        "source_sha256/fodb.jsonl",
+        "source_sha256/fodb.jsonl.meta.json",
+        "metadata/fivek_camera_metadata_overlay_v1.jsonl",
+        "metadata/fivek_camera_metadata_overlay_v1.report.json",
+        "manifests/raise_finalized_v1.jsonl",
+        "manifests/fivek_finalized_v1.jsonl",
+        "manifests/fodb_finalized_v1.jsonl",
+        "qa/raise_finalized_v1.qa.json",
+        "qa/fivek_finalized_v1.qa.json",
+        "qa/fodb_finalized_v1.qa.json",
+        "proxy_legacy_qa/raise.strong.qa.json",
+        "proxy_legacy_qa/fivek.strong.qa.json",
+        "proxy_legacy_qa/fodb.strong.qa.json",
+        "lineage-integrity-v2/joint_camera_lineage_v1.qa.json"
+      ],
+      "description": "Canonical source ledgers, sanitized FiveK camera overlay, finalized manifests, proxy QA, and integrity-bound joint-lineage QA."
+    },
+    {
+      "artifact_id": "joint-camera-lineage-v1",
+      "role": "joint_lineage",
+      "kind": "file",
+      "status": "canonical",
+      "path": "lineage-integrity-v2/joint_camera_lineage_v1.jsonl",
+      "description": "Canonical content/root-lineage-disjoint joint split manifest with output-hash-bound QA."
+    },
+    {
+      "artifact_id": "superseded-joint-lineage",
+      "role": "superseded_lineage",
+      "kind": "file",
+      "status": "valid_superseded",
+      "path": "lineage/joint_camera_lineage_v1.jsonl",
+      "description": "Byte-valid earlier lineage retained for provenance; superseded because its QA did not bind the output manifest hash."
+    },
+    {
+      "artifact_id": "embedding-manifest-v1-old",
+      "role": "superseded_embedding_manifest_v1",
+      "kind": "file",
+      "status": "valid_superseded",
+      "path": "semantic-embedding-v1/qwen3vl2b_input_manifest_v1.jsonl",
+      "description": "Valid dataset-blocked embedding input retained as superseded provenance."
+    },
+    {
+      "artifact_id": "embedding-manifest-v2-old",
+      "role": "superseded_embedding_manifest_v2",
+      "kind": "file",
+      "status": "valid_superseded",
+      "path": "semantic-embedding-v1/qwen3vl2b_input_manifest_v2_interleaved.jsonl",
+      "description": "Valid interleaved embedding input retained as superseded provenance because it omitted per-image proxy hashes."
+    },
+    {
+      "artifact_id": "root-shortcut-audit-v1",
+      "role": "superseded_root_shortcut_audit_v1",
+      "kind": "file",
+      "status": "valid_superseded",
+      "path": "qa/root_shortcut_audit_v1.json",
+      "description": "Valid numerical shortcut audit retained as superseded provenance because it referenced the earlier lineage QA and a stale permission mode."
+    },
+    {
+      "artifact_id": "root-shortcut-audit-v2",
+      "role": "root_shortcut_audit_v2",
+      "kind": "file",
+      "status": "canonical",
+      "path": "qa/root_shortcut_audit_v2.json",
+      "description": "Canonical refreshed pre-generation shortcut audit bound to integrity-v2 lineage, formal embedding input, actual permissions, and the fixed square three-crop policy."
+    },
+    {
+      "artifact_id": "formal-embedding-manifest",
+      "role": "embedding_manifest",
+      "kind": "file",
+      "status": "canonical",
+      "path": "semantic-embedding-v1/qwen3vl2b_input_manifest_v3_formal.jsonl",
+      "description": "Canonical 16,673-row hash-interleaved embedding input with per-image proxy hashes."
+    },
+    {
+      "artifact_id": "formal-embedding-manifest-qa",
+      "role": "embedding_manifest_qa",
+      "kind": "file",
+      "status": "canonical",
+      "path": "semantic-embedding-v1/qwen3vl2b_input_manifest_v3_formal.qa.json",
+      "description": "Completed QA binding the formal embedding manifest hash, lineage hash, counts, order, and within-group weighting policy."
+    },
+    {
+      "artifact_id": "formal-qwen-shard-plan",
+      "role": "embedding_shard_plan",
+      "kind": "file",
+      "status": "canonical",
+      "path": "semantic-embedding-v1/qwen3vl2b_shard_plan_v1_formal.json",
+      "description": "Canonical deterministic nine-shard plan for eight 2,048-row shards and one 289-row shard; every shard covers all three sources."
+    },
+    {
+      "artifact_id": "formal-qwen-shard-bundle",
+      "role": "embedding_shard_bundle",
+      "kind": "directory",
+      "status": "pending",
+      "path": "semantic-embedding-v1/qwen3vl2b_square_three_crop_v3_atomic_shards",
+      "description": "Exact pending directory for nine formal square-three-crop Qwen shard arrays and their metadata and image-ID sidecars."
+    },
+    {
+      "artifact_id": "formal-qwen-embedding-store",
+      "role": "embedding_store",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/qwen3vl2b_square_three_crop_v3_atomic.npy",
+      "description": "Exact pending path for the merged 16,673-row formal Qwen embedding array."
+    },
+    {
+      "artifact_id": "formal-qwen-embedding-metadata",
+      "role": "embedding_store_metadata",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/qwen3vl2b_square_three_crop_v3_atomic.npy.meta.json",
+      "description": "Exact pending path for the merged embedding metadata and ordered part provenance."
+    },
+    {
+      "artifact_id": "formal-qwen-image-id-index",
+      "role": "embedding_image_id_index",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/qwen3vl2b_square_three_crop_v3_atomic.npy.image_ids.jsonl",
+      "description": "Exact pending path for the merged embedding image-ID index."
+    },
+    {
+      "artifact_id": "semantic-group-prototype-store",
+      "role": "semantic_prototype_store",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/semantic_group_v4_atomic.npy",
+      "description": "Exact pending path for 12,965 lineage-safe semantic group prototypes."
+    },
+    {
+      "artifact_id": "semantic-group-prototype-metadata",
+      "role": "semantic_prototype_metadata",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/semantic_group_v4_atomic.npy.meta.json",
+      "description": "Exact pending path for semantic prototype metadata and input hashes."
+    },
+    {
+      "artifact_id": "semantic-group-index",
+      "role": "semantic_group_index",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/semantic_group_v4_atomic.groups.jsonl",
+      "description": "Exact pending path for the global prototype-to-semantic-group index."
+    },
+    {
+      "artifact_id": "semantic-train-index",
+      "role": "semantic_train_index",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/semantic_group_v4_atomic.train.jsonl",
+      "description": "Exact pending train-only index for center fitting on 10,393 semantic groups."
+    },
+    {
+      "artifact_id": "semantic-prototype-report",
+      "role": "semantic_prototype_report",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/semantic_group_v4_atomic.report.json",
+      "description": "Exact pending path for prototype aggregation and medoid-selection QA."
+    },
+    {
+      "artifact_id": "fodb-medoid-overlay",
+      "role": "fodb_medoid_overlay",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-embedding-v1/fodb_embedding_medoid_overlay_v1.jsonl",
+      "description": "Exact pending path for one embedding medoid selection per FODB scene."
+    },
+    {
+      "artifact_id": "semantic-centers",
+      "role": "semantic_center_store",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-plan/semantic_centers_train_only_v1.npy",
+      "description": "Exact pending semantic centers fitted only on the frozen train-group prototypes."
+    },
+    {
+      "artifact_id": "semantic-quotas",
+      "role": "semantic_quota_plan",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-plan/semantic_quotas_global_v1.json",
+      "description": "Exact pending global cross-source quota plan with nuisance counterbalancing."
+    },
+    {
+      "artifact_id": "semantic-generation-plan",
+      "role": "semantic_generation_plan",
+      "kind": "file",
+      "status": "pending",
+      "path": "semantic-plan/generation_plan_global_v1.json",
+      "description": "Exact pending globally frozen split, quota, prompt, and generation plan."
+    },
+    {
+      "artifact_id": "qwen-smoke-legacy-geometry",
+      "role": "valid_superseded_pilot",
+      "kind": "directory",
+      "status": "valid_superseded",
+      "path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/qwen-smoke-v1-20260725",
+      "key_files": [
+        "fivek8.manifest.jsonl",
+        "fivek8.qwen3vl2b.npy",
+        "fivek8.qwen3vl2b.npy.meta.json",
+        "fivek8.qwen3vl2b.npy.image_ids.jsonl",
+        "run.log"
+      ],
+      "description": "Valid Qwen smoke retained as superseded evidence because it used legacy preserve-aspect geometry and lacked the final strict provenance contract."
+    },
+    {
+      "artifact_id": "cross-source-wb-fallback-pilot",
+      "role": "valid_superseded_pilot",
+      "kind": "directory",
+      "status": "valid_superseded",
+      "path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/pilot-cross-source-256-20260725-wb-fallback",
+      "key_files": [
+        "manifests/fivek_pilot.jsonl",
+        "manifests/fivek_pilot.selection.json",
+        "manifests/fodb_pilot.jsonl",
+        "manifests/fodb_pilot.selection.json",
+        "fivek/manifest.jsonl",
+        "fivek/errors.jsonl",
+        "fivek/run.log",
+        "fodb/manifest.jsonl",
+        "fodb/errors.jsonl",
+        "fodb/run.log"
+      ],
+      "description": "Completed zero-error FiveK/FODB proxy policy pilot retained as valid superseded evidence."
+    },
+    {
+      "artifact_id": "raise-proxy-policy-pilot",
+      "role": "valid_superseded_pilot",
+      "kind": "directory",
+      "status": "valid_superseded",
+      "path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/pilot-raise-256-20260725",
+      "key_files": [
+        "manifests/raise_nef_pilot.jsonl",
+        "manifests/raise_nef_pilot.selection.json",
+        "manifests/raise_tiff_pilot.jsonl",
+        "manifests/raise_tiff_pilot.selection.json",
+        "auto/manifest.jsonl",
+        "auto/errors.jsonl",
+        "auto/clip_vit_l14.npy",
+        "auto/clip_vit_l14.npy.meta.json",
+        "noauto/manifest.jsonl",
+        "noauto/errors.jsonl",
+        "noauto/clip_vit_l14.npy",
+        "noauto/clip_vit_l14.npy.meta.json",
+        "tiff_reference/manifest.jsonl",
+        "tiff_reference/errors.jsonl",
+        "tiff_reference/clip_vit_l14.npy",
+        "tiff_reference/clip_vit_l14.npy.meta.json"
+      ],
+      "description": "Valid RAISE conversion and CLIP policy experiment retained as superseded evidence."
+    },
+    {
+      "artifact_id": "failed-cross-source-pilot",
+      "role": "failed_incomplete_pilot",
+      "kind": "directory",
+      "status": "failed_incomplete",
+      "path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/pilot-cross-source-256-20260725",
+      "key_files": [
+        "manifests/fivek_pilot.jsonl",
+        "manifests/fivek_pilot.selection.json",
+        "manifests/fodb_pilot.jsonl",
+        "manifests/fodb_pilot.selection.json",
+        "fivek/manifest.jsonl",
+        "fivek/errors.jsonl",
+        "fivek/run.log"
+      ],
+      "description": "Incomplete cross-source pilot retained as failure evidence: FiveK stopped at 254 of 256 with two errors and FODB did not complete."
+    },
+    {
+      "artifact_id": "canonical-dataset-construction-tools",
+      "role": "canonical_tool_bundle",
+      "kind": "directory",
+      "status": "canonical",
+      "path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/tools/finalization_v5_runtime_complete_20260725",
+      "key_files": [
+        "scripts/extract_qwen3_vl_embeddings.py",
+        "scripts/build_semantic_group_prototypes.py",
+        "semantic_alignment/group_prototypes.py",
+        "semantic_alignment/io.py",
+        "scripts/build_qwen_embedding_shard_plan.py",
+        "scripts/build_dataset_finalization_registry.py",
+        "scripts/compile_formation_history_server_registry_config.py",
+        "scripts/build_formation_history_root_audit_v2.py"
+      ],
+      "description": "Canonical atomic extractor, manifest and prototype builder, shard planner, root audit, and registry tool bundle."
+    }
+  ]
+}

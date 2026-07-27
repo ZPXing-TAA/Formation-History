@@ -1,0 +1,147 @@
+{
+  "schema_version": "raise_fivek_generation_readiness_config_v1",
+  "readiness_plan_id": "raise-fivek-k64-generation-readiness-v1-20260725",
+  "expected_clusters": 64,
+  "input_binding": {
+    "assignments_sha256": "deac4077f464ea7aace51cab5857d1f58397b7a9b47b8b5b7fae33d6d78d10c2",
+    "catalog_sha256": "a24bd0cb8a0b82e262730b2e038e3a8c59604da33a69aaffe81566c82fbd2eb4"
+  },
+  "evaluation_policy_assumption": {
+    "primary_test": "raise_fivek_group_level_test",
+    "vision_role": "untouched_external_ood_test",
+    "status": "conditional_candidate_pending_user_confirmation"
+  },
+  "prompt_family_count_per_cluster": 10,
+  "prompt_family_split_counts": {
+    "train": 8,
+    "validation": 1,
+    "test": 1
+  },
+  "generator_ids": [
+    "gen_flux1_dev_001",
+    "gen_qwen_image_2512_001",
+    "gen_z_image_001",
+    "gen_sd35_medium_001",
+    "gen_sd35_large_001"
+  ],
+  "reviewed_summaries": [
+    {"cluster_id": 0, "machine_summary": "Various interior spaces with warm, artificial lighting.", "reviewed_summary": "Various interior spaces with warm, artificial lighting."},
+    {"cluster_id": 1, "machine_summary": "Snow-covered mountain ranges under clear or partly cloudy skies.", "reviewed_summary": "Snow-covered mountain ranges under clear or partly cloudy skies."},
+    {"cluster_id": 2, "machine_summary": "Pink roses in natural garden settings", "reviewed_summary": "Pink roses in natural garden settings."},
+    {"cluster_id": 3, "machine_summary": "Public monuments and statues in urban settings.", "reviewed_summary": "Public monuments and statues in urban settings."},
+    {"cluster_id": 4, "machine_summary": "Waterfront cityscapes with boats and docks under clear or partly cloudy skies.", "reviewed_summary": "Waterfront cityscapes with boats and docks under clear or partly cloudy skies."},
+    {"cluster_id": 5, "machine_summary": "Venetian canals and architecture", "reviewed_summary": "Narrow urban canals lined with historic buildings and small boats."},
+    {"cluster_id": 6, "machine_summary": "Alpine mountain village scenes with snow-dusted roofs and forested peaks.", "reviewed_summary": "Mountain village scenes with snow-dusted roofs and forested peaks."},
+    {"cluster_id": 7, "machine_summary": "Various houses with distinct architectural styles and settings.", "reviewed_summary": "Houses with distinct architectural styles in varied residential settings."},
+    {"cluster_id": 8, "machine_summary": "Autumn forest scenes with trees in yellow, orange, and red foliage.", "reviewed_summary": "Autumn forest scenes with yellow, orange, and red foliage."},
+    {"cluster_id": 9, "machine_summary": "Horses in snowy or wintry conditions", "reviewed_summary": "Live horses and horse figures in outdoor, wintry, ridden, or display settings."},
+    {"cluster_id": 10, "machine_summary": "Overgrown or historic buildings with vegetation", "reviewed_summary": "Overgrown or historic buildings surrounded by vegetation."},
+    {"cluster_id": 11, "machine_summary": "Fountains in public or garden spaces with flowing water.", "reviewed_summary": "Fountains with flowing water in public or garden spaces."},
+    {"cluster_id": 12, "machine_summary": "ornate historical architecture", "reviewed_summary": "Ornate historic buildings, facades, and architectural details."},
+    {"cluster_id": 13, "machine_summary": "Snow-covered winter landscapes with trees and human structures.", "reviewed_summary": "Snow-covered winter landscapes with trees and built structures."},
+    {"cluster_id": 14, "machine_summary": "Formal and landscaped gardens with architectural elements.", "reviewed_summary": "Formal and landscaped gardens with paths, water, and architectural elements."},
+    {"cluster_id": 15, "machine_summary": "Signage for food and drink establishments in varied urban and waterfront settings.", "reviewed_summary": "Food and drink storefront signs in urban and waterfront settings."},
+    {"cluster_id": 16, "machine_summary": "People engaged in photography in various outdoor environments.", "reviewed_summary": "People using handheld cameras in varied outdoor environments."},
+    {"cluster_id": 17, "machine_summary": "Vatican City landmarks under clear skies with tourists.", "reviewed_summary": "Monumental public squares with colonnades, historic facades, and visitors under clear skies."},
+    {"cluster_id": 18, "machine_summary": "Urban and historic cityscapes viewed from elevated perspectives.", "reviewed_summary": "Urban and historic cityscapes viewed from elevated perspectives."},
+    {"cluster_id": 19, "machine_summary": "Mountainous landscapes with varying vegetation and atmospheric conditions.", "reviewed_summary": "Mountainous landscapes with varied vegetation and atmospheric conditions."},
+    {"cluster_id": 20, "machine_summary": "Dense forests with tall trees and green undergrowth.", "reviewed_summary": "Dense forests with tall trees and green undergrowth."},
+    {"cluster_id": 21, "machine_summary": "Sunset or sunrise over water with distant land or city silhouettes.", "reviewed_summary": "Sunrise or sunset over water with distant land or urban silhouettes."},
+    {"cluster_id": 22, "machine_summary": "Grand, ornate interior spaces of historic churches or cathedrals.", "reviewed_summary": "Grand, ornate interiors of historic religious buildings."},
+    {"cluster_id": 23, "machine_summary": "Various church and cathedral towers and facades under different skies.", "reviewed_summary": "Historic religious towers and facades under varied skies."},
+    {"cluster_id": 24, "machine_summary": "Women in various settings, often smiling or engaged in casual activities.", "reviewed_summary": "Casual portraits and everyday activities centered on an adult person."},
+    {"cluster_id": 25, "machine_summary": "Various herbivorous mammals grazing or standing in grassy fields.", "reviewed_summary": "Herbivorous mammals grazing or standing in grassy fields."},
+    {"cluster_id": 26, "machine_summary": "Riverside urban scenes with bridges and historic architecture.", "reviewed_summary": "Riverside urban scenes with bridges, historic buildings, and distant landmarks."},
+    {"cluster_id": 27, "machine_summary": "Costumed figures in elaborate attire.", "reviewed_summary": "Costumed figures and displays featuring elaborate attire."},
+    {"cluster_id": 28, "machine_summary": "Ancient Roman ruins under daylight", "reviewed_summary": "Sunlit archaeological ruins with stone walls, arches, and columns."},
+    {"cluster_id": 29, "machine_summary": "Children in various indoor and outdoor settings, often looking at the camera or interacting with others.", "reviewed_summary": "Children in ordinary indoor and outdoor settings, interacting or posing."},
+    {"cluster_id": 30, "machine_summary": "Arid, rocky landscapes under clear skies", "reviewed_summary": "Arid, rocky landscapes under clear skies."},
+    {"cluster_id": 31, "machine_summary": "Lakes surrounded by forested mountains under cloudy or misty skies.", "reviewed_summary": "Lakes surrounded by forested mountains under cloudy or misty skies."},
+    {"cluster_id": 32, "machine_summary": "Scenes of calm water bodies under clear skies with surrounding vegetation and human structures.", "reviewed_summary": "Calm water bodies under clear skies with surrounding vegetation and built structures."},
+    {"cluster_id": 33, "machine_summary": "Decorative timepieces displayed in a museum or gallery setting.", "reviewed_summary": "Decorative timepieces displayed in museum or gallery settings."},
+    {"cluster_id": 34, "machine_summary": "People in social or casual settings", "reviewed_summary": "People in social or casual settings."},
+    {"cluster_id": 35, "machine_summary": "Dogs in various outdoor environments", "reviewed_summary": "Dogs in varied outdoor environments."},
+    {"cluster_id": 36, "machine_summary": "Weathered and aged industrial or rustic materials.", "reviewed_summary": "Weathered industrial and rustic materials showing age and decay."},
+    {"cluster_id": 37, "machine_summary": "Rolling rural landscapes under varied skies", "reviewed_summary": "Rolling rural landscapes under varied skies."},
+    {"cluster_id": 38, "machine_summary": "Snow-covered winter landscapes with mountains, forests, and open fields under varied sky conditions.", "reviewed_summary": "Snow-covered mountains, forests, and open fields under varied skies."},
+    {"cluster_id": 39, "machine_summary": "Grave markers and memorials in cemeteries", "reviewed_summary": "Grave markers and memorials in cemetery settings."},
+    {"cluster_id": 40, "machine_summary": "Mountainous landscapes with trails and vegetation under varied skies.", "reviewed_summary": "Mountainous landscapes with trails and vegetation under varied skies."},
+    {"cluster_id": 41, "machine_summary": "Yellow wildflowers in natural grassy environments", "reviewed_summary": "Yellow wildflowers in natural grassy environments."},
+    {"cluster_id": 42, "machine_summary": "Elegant dining table settings with glassware and tableware.", "reviewed_summary": "Dining table settings with glassware, tableware, candles, and food."},
+    {"cluster_id": 43, "machine_summary": "Urban walls and public transit spaces decorated with artistic murals and graffiti.", "reviewed_summary": "Urban walls and transit spaces decorated with murals, graphic panels, or graffiti."},
+    {"cluster_id": 44, "machine_summary": "Mountainous terrain with varied rock formations and sparse vegetation under partly cloudy skies.", "reviewed_summary": "Mountain terrain with varied rock formations and sparse vegetation under mixed skies."},
+    {"cluster_id": 45, "machine_summary": "Public street festivals and parades with costumed participants and spectators.", "reviewed_summary": "Public street festivals and parades with costumed participants and spectators."},
+    {"cluster_id": 46, "machine_summary": "Birds perched on various surfaces in natural or semi-natural environments.", "reviewed_summary": "Birds resting or standing on natural and built surfaces."},
+    {"cluster_id": 47, "machine_summary": "People gathered outdoors in various social groupings.", "reviewed_summary": "People gathered outdoors in varied social groupings."},
+    {"cluster_id": 48, "machine_summary": "Classical marble sculptures displayed in museum settings.", "reviewed_summary": "Classical stone sculptures displayed in ornate interior spaces."},
+    {"cluster_id": 49, "machine_summary": "Ancient European stone and brick fortifications and towers.", "reviewed_summary": "Historic stone and brick fortifications, courtyards, and towers."},
+    {"cluster_id": 50, "machine_summary": "A collection of specialty shops with diverse merchandise.", "reviewed_summary": "Specialty shops and market displays with varied merchandise."},
+    {"cluster_id": 51, "machine_summary": "Urban residential buildings with balconies and varied architectural styles.", "reviewed_summary": "Urban residential buildings with balconies and varied architectural styles."},
+    {"cluster_id": 52, "machine_summary": "Nighttime urban scenes with crowds and historic architecture.", "reviewed_summary": "Nighttime urban scenes with crowds, streetlights, and historic architecture."},
+    {"cluster_id": 53, "machine_summary": "Tulips in various colors and stages of bloom.", "reviewed_summary": "Colorful flowering bulbs in varied stages of bloom."},
+    {"cluster_id": 54, "machine_summary": "Coastal cliffs and ocean views", "reviewed_summary": "Coastal cliffs, rocky shorelines, and open ocean views."},
+    {"cluster_id": 55, "machine_summary": "Still water bodies reflecting surrounding forests and skies.", "reviewed_summary": "Still water bodies reflecting surrounding forests and skies."},
+    {"cluster_id": 56, "machine_summary": "Classic and vintage automobiles", "reviewed_summary": "Classic and vintage automobiles in streets or display settings."},
+    {"cluster_id": 57, "machine_summary": "Various outdoor scenes under clear or partly cloudy skies, featuring human-made structures and natural elements.", "reviewed_summary": "Upward-looking outdoor views dominated by open sky, with trees, people, towers, or building edges."},
+    {"cluster_id": 58, "machine_summary": "Urban street scenes with pedestrians and historic architecture.", "reviewed_summary": "Urban street scenes with pedestrians and historic architecture."},
+    {"cluster_id": 59, "machine_summary": "Blooming cherry trees with pink or white flowers.", "reviewed_summary": "Blooming ornamental trees with pink or white flowers."},
+    {"cluster_id": 60, "machine_summary": "People gathered in various indoor spaces for presentations or discussions.", "reviewed_summary": "People gathered indoors for presentations, meetings, or discussions."},
+    {"cluster_id": 61, "machine_summary": "Modern and contemporary architecture with glass and steel elements.", "reviewed_summary": "Modern architecture with glass, metal, and geometric structural elements."},
+    {"cluster_id": 62, "machine_summary": "Ducks in water environments", "reviewed_summary": "Ducks swimming, foraging, or resting in water environments."},
+    {"cluster_id": 63, "machine_summary": "Urban street scenes with pedestrians and vehicles.", "reviewed_summary": "Urban street scenes with pedestrians, vehicles, and varied buildings."}
+  ],
+  "review_notes": {
+    "5": "The visual cluster is coherent, but the place name was generalized to prevent source-location memorization in prompts.",
+    "9": "The representatives include live, ridden, sculpted, and displayed horse subjects; the rewrite preserves this multimodality.",
+    "17": "The landmark-specific machine wording was generalized to visible architectural content and public-space activity.",
+    "24": "The prompt summary uses observable portrait/activity content and removes inferred identity language.",
+    "26": "The named landmark was generalized to a distant landmark tower while preserving the riverside bridge scene.",
+    "28": "The place/civilization label was replaced by visible archaeological structures.",
+    "29": "The summary retains visible age category and ordinary activity while removing camera-facing wording from the cluster title.",
+    "46": "The representatives include perched and standing birds, including water birds, so the reviewed wording is broader.",
+    "48": "Material certainty was reduced from marble to stone because it cannot be verified from pixels alone.",
+    "49": "The geographic identity term was removed while retaining visible fortification content.",
+    "53": "The representatives support flowering bulbs, but exact botanical species is not reliable for every example.",
+    "57": "This is a broad composition cluster; the reviewed summary explicitly preserves its upward-looking sky-dominant structure.",
+    "59": "Exact tree species is uncertain from the representative pixels, so the reviewed wording uses ornamental flowering trees."
+  },
+  "prompt_component_overrides": {
+    "5": {
+      "scene_types": ["narrow urban canal", "historic canal-side street", "waterway between old buildings"],
+      "main_subjects": ["small boats", "canal water", "historic facades", "arched bridges"]
+    },
+    "16": {
+      "main_subjects": ["person using a handheld camera", "person preparing to take a picture", "outdoor visitor with photographic equipment"]
+    },
+    "17": {
+      "scene_types": ["monumental public square", "colonnaded civic plaza", "open plaza beside a historic facade"],
+      "main_subjects": ["curved colonnade", "domed landmark", "historic palace facade", "groups of visitors"],
+      "activities": ["visitors walking", "people gathering", "people viewing architecture"]
+    },
+    "24": {
+      "main_subjects": ["adult person", "seated adult", "smiling adult", "person in casual clothing"]
+    },
+    "26": {
+      "main_subjects": ["bridge", "river", "historic buildings", "trees", "distant landmark tower"]
+    },
+    "29": {
+      "main_subjects": ["child", "two children", "small group of children"]
+    },
+    "34": {
+      "main_subjects": ["adult person", "two adults", "small social group"]
+    },
+    "46": {
+      "activities": ["perching", "resting", "looking around", "standing near water"]
+    },
+    "53": {
+      "main_subjects": ["flowering bulbs", "layered flower blossoms", "colorful flower buds", "green leaves and blossoms"]
+    },
+    "57": {
+      "scene_types": ["open sky view", "upward architectural view", "tree canopy against sky", "urban skyline edge"],
+      "main_subjects": ["tower", "building edge", "bare tree branches", "person beneath open sky", "small object high in the sky"]
+    },
+    "59": {
+      "main_subjects": ["pink flowering branches", "white flowering branches", "ornamental tree blossoms", "flowering tree canopy"]
+    }
+  }
+}

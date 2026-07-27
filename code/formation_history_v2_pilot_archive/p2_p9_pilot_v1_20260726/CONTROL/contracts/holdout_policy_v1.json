@@ -1,0 +1,402 @@
+{
+  "schema_version": "formation_history_holdout_policy_v1",
+  "policy_id": "fh_holdout_v1",
+  "date": "2026-07-26",
+  "status": "proposed_for_freeze_blocks_final_detector_split",
+  "supersedes": null,
+  "rationale": "The pre-production execution plan lists out-of-domain holdout policy as the single hard blocker on the final detector split, but the decisions that constrain it (Part 1 source scope frozen to RAISE+FiveK, Part 4/5 editor roster frozen to three editors) were frozen first. Subtracting holdout entities from the frozen quota-bearing strict pools would either destroy 39% of Real or leave 1-2 editors in training. This policy resolves the ordering inversion by declaring, per axis, which of three mechanisms realises the exclusion (see core_principle.mechanisms): a new eval-only tranche outside quota, a split assignment inside an already-frozen quota, or attribute-level stratification that reallocates nothing. No single sentence covers all axes: the editor, camera and operation axes cost new samples and leave the training pool untouched, while the generator axis costs no new samples and does reduce the training pool by 900. Claiming quota_credit=0 for every holdout would be false for the generator axis and is explicitly forbidden.",
+  "core_principle": {
+    "id": "no_frozen_decision_reopened",
+    "statement": "No already-frozen Part quota, roster, or confirmed decision is reopened by this policy. A held-out entity never appears in train or validation under any alias and exists solely to produce transfer_gap metrics. How that exclusion is realised differs by axis, so each axis declares its mechanism explicitly.",
+    "invariant_shared_by_all_mechanisms": [
+      "Zero train/validation leakage under any alias, including derived samples and reserve replacements.",
+      "Held-out records carry an explicit held_out_* sample_role.",
+      "Every axis reports transfer_gap = metric_matched - metric_heldout."
+    ],
+    "mechanisms": [
+      {
+        "id": "external_eval_only_tranche",
+        "used_by": [
+          "editor_family",
+          "camera_dataset",
+          "operation_family"
+        ],
+        "definition": "The held-out entity is generated or ingested outside the frozen collection quota and carries quota_credit=0.",
+        "collection_quota_change": "none",
+        "training_pool_change": "none",
+        "additional_sample_cost": "yes, enumerated per axis"
+      },
+      {
+        "id": "split_assignment_inside_frozen_quota",
+        "used_by": [
+          "generator_family"
+        ],
+        "definition": "The held-out entity is already inside a frozen collection quota. Holdout is realised as a split assignment at the one-shot final split, moving those units from train/val to an eval-only role. Their quota_credit stays 1 because they were collected against the frozen quota; what changes is split membership, not quota accounting.",
+        "collection_quota_change": "none",
+        "training_pool_change": "reduced by the held-out images; this is a real reduction and must be stated wherever the training-side total is quoted",
+        "additional_sample_cost": "zero",
+        "why_this_is_not_an_exception": "Part 3 freezes 13 rows / 300 per row / 3,900 accepted roots as a collection quota, and the plan holds every formal candidate at pending_split until the one-shot final split (execution plan section 3.4; Part3 plan lines 110 and 186). Designating 900 of those units eval-only is therefore an act the split freeze was designed to perform, not a quota change. The plan carries no cross-class total-count constraint (section 3.2 only forbids deleting Real for class balance), so a 3,900 to 3,000 training-side reduction violates no frozen target.",
+        "must_not_be_described_as": [
+          "quota_credit=0",
+          "outside the frozen quota",
+          "zero change to the training pool"
+        ]
+      },
+      {
+        "id": "attribute_level_stratification",
+        "used_by": [
+          "postprocess_family"
+        ],
+        "definition": "No image is reallocated. The train and holdout sets of the nuisance attribute are made disjoint at application time.",
+        "collection_quota_change": "none",
+        "training_pool_change": "none",
+        "additional_sample_cost": "zero"
+      }
+    ]
+  },
+  "axes": [
+    {
+      "axis": "generator_family",
+      "mechanism": "split_assignment_inside_frozen_quota",
+      "method": "eval_only_by_split_assignment_of_three_frozen_part3_rows",
+      "additional_generation_cost": 0,
+      "quota_accounting": {
+        "part3_frozen_collection_quota": 3900,
+        "quota_credit_of_held_out_units": 1,
+        "held_out_images": 900,
+        "training_and_validation_side_images": 3000,
+        "collection_quota_change": 0,
+        "training_pool_change": -900,
+        "note": "3,900 remains the frozen collection quota and every unit still carries quota_credit=1. The 900 held-out images are removed from the train/val pool only, at the one-shot final split. Any document quoting a training-side T2I total must say 3,000, and any document quoting the collection quota must say 3,900; the two numbers are not interchangeable."
+      },
+      "held_out_entities": [
+        {
+          "entity": "StyleGAN-XL",
+          "part": 3,
+          "images": 300,
+          "unseen_dimension": "architecture_family_gan",
+          "note": "ProGAN and R3GAN stay in training so the GAN distribution is not removed from training entirely; this tests unseen GAN family, not unseen GAN existence."
+        },
+        {
+          "entity": "Z-Image-Turbo",
+          "part": 3,
+          "images": 300,
+          "unseen_dimension": "model_version",
+          "note": "Z-Image base row stays in training, making this a same-family unseen-version test."
+        },
+        {
+          "entity": "DALL-E 3",
+          "part": 3,
+          "images": 300,
+          "unseen_dimension": "model_product_line_within_seen_provider",
+          "note": "NOT an unseen-provider test. gpt-image-2 is also OpenAI and stays in training, so the provider, its serving stack and its output encoding pipeline are all represented in training. What is unseen is the DALL-E 3 model and product line. Imagen 4 and Midjourney-V6 additionally keep the closed-API mode represented.",
+          "does_not_measure": "transfer to an unseen closed-API provider. No axis in this policy measures that, because every closed-API provider in the roster except OpenAI is represented by exactly one row, so holding one out would remove that provider's only representative and confound provider with model."
+        }
+      ],
+      "training_side": {
+        "rows": 10,
+        "images": 3000,
+        "row_ids": [
+          "R3GAN",
+          "FLUX1-dev",
+          "Stable Diffusion 3",
+          "Qwen-Image",
+          "Z-Image",
+          "Imagen 4",
+          "gpt-image-2",
+          "Midjourney-V6",
+          "ProGAN",
+          "SD-v1.4"
+        ]
+      },
+      "held_out_fraction_of_part3": 0.2308,
+      "reconciliation_with_existing_config": {
+        "status": "resolved_in_favour_of_this_policy_needs_user_confirmation",
+        "conflict": "data/configs/text_to_image_model_coverage_v1.json already partitioned Part 3 as 8 production rows (2,400) plus 5 held_out_analysis_candidate rows (1,500). This policy holds out 3 rows (900) and keeps 10 in training (3,000). The two config-only rows are ProGAN and SD-v1.4.",
+        "why_the_config_is_not_binding": "Part3_text_to_image_concrete_plan_zh.md:48 states that production / held-out are currently future evaluation metadata and not an executed split, and the config records role_bucket_status as inherited_future_evaluation_metadata_only. The plan's per-row wording is 'hint', not assignment. Freezing the actual partition is exactly what this policy exists to do.",
+        "why_3_rows_rather_than_5": [
+          "Holding out both ProGAN and StyleGAN-XL leaves R3GAN as the only GAN in training. StyleGAN-XL then measures unseen-GAN-family confounded with unseen-GAN-era, because the only remaining GAN is the newest one. Keeping ProGAN in training gives an older and a newer GAN in the training distribution and makes StyleGAN-XL a clean family-level test.",
+          "SD-v1.4 held out alongside Stable Diffusion 3 would likewise confound architecture version with era; SD-v1.4 in training is more useful as an old-diffusion training anchor than as a fourth holdout.",
+          "1,500 of 3,900 is 38 percent of Part 3 removed from training for one axis. 900 (23 percent) already yields three distinct unseen dimensions."
+        ],
+        "config_scope_change_required": {
+          "file": "data/configs/text_to_image_model_coverage_v1.json",
+          "scope_change_id": "FH-SC-002",
+          "changes": [
+            "ProGAN role_bucket: held_out_analysis_candidate -> production_pool",
+            "SD-v1.4 role_bucket: held_out_analysis_candidate -> production_pool",
+            "production_accepted_root_quota: 2400 -> 3000",
+            "held_out_accepted_root_quota: 1500 -> 900",
+            "total_accepted_root_quota: 3900 unchanged"
+          ]
+        },
+        "if_the_user_prefers_the_5_row_partition": "Then training-side Part 3 is 2,400 rather than 3,000, cost_summary.training_and_validation_pool_change becomes -1500, and the StyleGAN-XL note in this axis must drop its claim that ProGAN stays in training."
+      },
+      "consistency_refs": [
+        "Part3_text_to_image_concrete_plan_zh.md:39-43 future held-out hints",
+        "Part3_text_to_image_concrete_plan_zh.md:48 production/held-out is metadata, not an executed split",
+        "data/configs/text_to_image_model_coverage_v1.json role_bucket assignments"
+      ],
+      "metrics": [
+        "macro_f1_heldout_generator",
+        "transfer_gap_H",
+        "transfer_gap_G_iou"
+      ]
+    },
+    {
+      "axis": "editor_family",
+      "mechanism": "external_eval_only_tranche",
+      "method": "eval_only_holdout_editor_outside_roster",
+      "additional_generation_cost": 200,
+      "problem_solved": "Part 4/5 roster is frozen at three editors (SDXL, FLUX.1 Kontext-dev, Qwen-Image-Edit-2511) and Part4 plan explicitly refuses roster expansion. Holding one of the three out would leave 2 editors in training, or 1 if SDXL fails its gate, which cannot support a claim of generalization beyond generator identity.",
+      "held_out_entities": [
+        {
+          "entity": "black-forest-labs/FLUX.2-klein-4B@e7b7dc27f91deacad38e78976d1f2b499d76a294",
+          "role": "holdout_only_editor",
+          "quota_credit": 0,
+          "unseen_dimension": "editor_version_and_product_line_within_seen_family",
+          "does_not_measure": "Transfer to an unseen editor family. FLUX.1 Kontext-dev stays in training, so the FLUX family and its Black Forest Labs lineage are represented; what is unseen is the FLUX.2 Klein version and product line. No axis in this policy measures a genuinely unseen editor family, because the frozen three-editor roster leaves no fourth family to hold out without emptying the training side. The leave_one_editor_out ablation below is the closest substitute and is diagnostic only.",
+          "part4_samples": 100,
+          "part5_samples": 100,
+          "selection_basis": "reserve_editor_candidates_v1.json priority 1: Apache-2.0, official Flux2KleinPipeline accepts a source image, ~13GB VRAM so it runs on the existing A6000 without a hardware change.",
+          "constraints": [
+            "Never enters the quota-bearing strict pool for Part 4 or Part 5.",
+            "Does not receive the 300-per-admitted-editor tranche.",
+            "Must still pass the same full-canvas resampling gate (g_resampling_gate_v1) before its outputs are usable as evaluation data.",
+            "Source anchors must be drawn exclusively from roots already assigned to the final test split, so no lineage crosses into train."
+          ]
+        }
+      ],
+      "training_side": {
+        "editors": [
+          "SDXL img2img",
+          "FLUX.1 Kontext-dev",
+          "Qwen-Image-Edit-2511"
+        ],
+        "note": "All three admitted editors remain in training. If SDXL fails its Part 5 four-operation gate, training retains two editors and the holdout editor still provides an unseen-version measurement. It does not provide an unseen-family measurement in either case; see does_not_measure on the held-out entity."
+      },
+      "secondary_ablation": {
+        "id": "leave_one_editor_out",
+        "design": "Three runs, each training on two admitted editors and testing on the third, single seed.",
+        "purpose": "Estimates the variance of editor transfer gap. Diagnostic only; does not replace the holdout-only editor.",
+        "cost": "3x training compute, 0 additional generation."
+      },
+      "metrics": [
+        "macro_f1_heldout_editor",
+        "transfer_gap_H",
+        "s_g_disentanglement_heldout"
+      ]
+    },
+    {
+      "axis": "camera_dataset",
+      "mechanism": "external_eval_only_tranche",
+      "method": "eval_only_ood_real_tranche",
+      "additional_generation_cost": 500,
+      "problem_solved": "Part 1 scope is frozen to two datasets. Holding out FiveK removes 39% of Real plus every FiveK-derived Part 2/4/5/6/7/8 sample and breaks the frozen 61/39 accepted-core target. Camera-model holdout inside RAISE is possible but weak because RAISE contains only three Nikon bodies.",
+      "held_out_entities": [
+        {
+          "entity": "TBD_select_before_freeze",
+          "candidates": [
+            "FODB",
+            "VISION"
+          ],
+          "selection_status": "not_frozen",
+          "selection_blockers": [
+            "Rights and redistribution terms not yet checked for either candidate.",
+            "Device-model overlap against RAISE+FiveK not yet measured; an overlapping body would weaken the unseen-device claim.",
+            "VISION carries native platform-recompression variants, FODB does not, which changes whether this axis also covers platform_workflow or leaves it to the postprocess axis."
+          ],
+          "role": "held_out_dataset",
+          "real_images": 400,
+          "quota_credit": 0,
+          "selection_basis": "Both are smartphone-sourced, giving genuine unseen-device coverage against the DSLR-dominated RAISE+FiveK core, and additionally cover the platform-recompression axis. This is the basis for shortlisting both, not for choosing between them.",
+          "constraints": [
+            "Does not enter Part 1 accepted core (12822 roots unchanged).",
+            "Does not participate in the K64 semantic quota or the 61/39 target distribution.",
+            "Is not used as a source for any quota-bearing Part 2-9 sample.",
+            "Requires an explicit sentence in Part 1 section 1 stating that FODB/VISION exclusion is exclusion from quota, not a prohibition on evaluation-only ingest."
+          ]
+        },
+        {
+          "entity": "OOD real_splice tranche",
+          "role": "held_out_dataset",
+          "part2_samples": 100,
+          "quota_credit": 0,
+          "purpose": "Tests whether real_splice detection survives an unseen camera domain, not only unseen content."
+        }
+      ],
+      "training_side": {
+        "datasets": [
+          "RAISE",
+          "MIT-Adobe FiveK"
+        ],
+        "within_domain_secondary_holdout": {
+          "entity": "Nikon D40",
+          "axis": "camera_model",
+          "strength": "weak",
+          "note": "Reported as a secondary measurement only. RAISE has three bodies, so a model-level holdout is not a domain-level holdout."
+        }
+      },
+      "metrics": [
+        "macro_f1_heldout_dataset",
+        "transfer_gap_H",
+        "c_map_iou_heldout"
+      ]
+    },
+    {
+      "axis": "operation_family",
+      "mechanism": "external_eval_only_tranche",
+      "method": "promote_existing_diagnostic_exclusions_to_holdout",
+      "additional_generation_cost": 300,
+      "problem_solved": "Part 5 and Part 6 have exactly four atomic operations and a hard matched-family contract. Holding out one of the four removes 25% of capability and breaks the central Part 5 vs Part 6 contrast.",
+      "held_out_entities": [
+        {
+          "entity": "background_inpaint",
+          "part": 6,
+          "samples": 150,
+          "quota_credit": 0,
+          "selection_basis": "Part6-C2 already froze background inpainting as diagnostic-only outside the four-operation quota. Promoting it to a named holdout panel costs nothing structurally.",
+          "note": "The four-operation axis of Part 5 and Part 6 stays byte-identical, preserving the central contrast."
+        },
+        {
+          "entity": "attribute_whitelist_v2_candidates",
+          "part": 5,
+          "samples": 150,
+          "quota_credit": 0,
+          "operations": [
+            "text_content_change",
+            "action_change",
+            "spatial_relation_change"
+          ],
+          "selection_basis": "Part5 section 3.1 already excludes these from attribute_modify v1. They become the Part 5 unseen-operation panel without touching the v1 whitelist."
+        }
+      ],
+      "training_side": {
+        "operations": [
+          "entity_add",
+          "entity_remove",
+          "entity_replace",
+          "attribute_modify"
+        ],
+        "note": "All four operations remain in training for both Part 5 and Part 6."
+      },
+      "metrics": [
+        "s_map_iou_heldout_operation",
+        "transfer_gap_S"
+      ]
+    },
+    {
+      "axis": "postprocess_family",
+      "mechanism": "attribute_level_stratification",
+      "method": "disjoint_nuisance_sets",
+      "additional_generation_cost": 0,
+      "training_side": {
+        "families": [
+          "jpeg_q75_q95",
+          "bicubic_resize_down",
+          "metadata_strip"
+        ],
+        "note": "Applied symmetrically across all nine classes per the orthogonal-nuisance rule."
+      },
+      "held_out_entities": [
+        {
+          "entity": "webp_recompression",
+          "role": "held_out_postprocess"
+        },
+        {
+          "entity": "screenshot_pipeline",
+          "role": "held_out_postprocess"
+        },
+        {
+          "entity": "double_jpeg_q45_q60",
+          "role": "held_out_postprocess"
+        },
+        {
+          "entity": "platform_reencoding",
+          "role": "held_out_postprocess"
+        }
+      ],
+      "constraint": "Every held-out postprocess family must be applied to all nine classes at the same rate. An unbalanced nuisance family is a label leak, not a holdout.",
+      "metrics": [
+        "robustness_matrix",
+        "transfer_gap_postprocess",
+        "calibration_under_postprocess"
+      ]
+    }
+  ],
+  "separate_ablation_splits": [
+    {
+      "split_name": "class_transfer_ablation_split",
+      "source_requirement": "formation_history_computational_method_zh.md section 10.3",
+      "design": "Train on inpaint_pixel_local and text_to_image; test on i2i_global_local_semantic.",
+      "classification_note": "This is a class-level holdout, not a family-level holdout. The nine-way head still has a logit for the held-out class and can emit it; what is missing is any training signal for that logit, so its score is untrained and uncalibrated rather than structurally unavailable. Empirically the class is expected to be almost never predicted, and a nonzero top-1 accuracy on it would be an artifact of an arbitrary decision boundary, not evidence of transfer. Evaluate with compatible-set likelihood, dense S/G agreement, or a binary decision; do not report strict nine-way top-1 accuracy on this split in either direction.",
+      "must_not_be_merged_with": "the primary train/validation/test split or any axis in axes[]",
+      "metrics": [
+        "compatible_accuracy",
+        "s_g_disentanglement",
+        "selective_risk_at_fixed_coverage"
+      ]
+    }
+  ],
+  "cost_summary": {
+    "additional_generated_or_ingested_samples": 1000,
+    "breakdown": {
+      "editor_holdout": 200,
+      "camera_dataset_holdout": 500,
+      "operation_holdout": 300,
+      "generator_holdout": 0,
+      "postprocess_holdout": 0
+    },
+    "frozen_collection_quota_change": 0,
+    "training_and_validation_pool_change": {
+      "total": -900,
+      "by_axis": {
+        "generator_family": -900,
+        "editor_family": 0,
+        "camera_dataset": 0,
+        "operation_family": 0,
+        "postprocess_family": 0
+      },
+      "note": "Only the generator axis reduces the training pool, because it is the only axis whose held-out entities were already inside a frozen collection quota. Part 3 training-side T2I becomes 3,000 while its collection quota stays 3,900."
+    },
+    "do_not_state": "A single quota_bearing_strict_pool_change=0 figure. It is true of the collection quota and false of the training pool, so the unqualified claim is what made the earlier version of this policy self-contradictory."
+  },
+  "downstream_unblocking": {
+    "unblocks": "final_detector_split_generation",
+    "statement": "With this policy frozen, the single hard project-level blocker named in the pre-production execution plan section 8 is resolved and Phase B may generate the one-shot nine-class detector split manifest.",
+    "remaining_blockers_of_other_kinds": [
+      "capability: Part 5 annotation UI does not exist yet",
+      "capability: FLUX.1 Kontext-dev gated access denied for account xzp721",
+      "resource: approximately 1900 human S masks across Part 5 and Part 6 with second review and adjudication",
+      "data: Part 3 906 vs 907 completed-request reconciliation"
+    ]
+  },
+  "schema_impact": {
+    "target": "formation_sample_v2 plus detector_ready_profile_v1",
+    "profile_gate": "The strict profile fires on detector-facing sample_role values (training, validation, test, and all six held_out_*), never on quota_credit. quota_credit carries only the immutable quota fact defined in core_principle.mechanisms; evidence completeness is carried separately by contract_status and contract_gaps. Using quota_credit as a validation switch let a record waive every obligation by understating its quota status; see detector_ready_profile_v1.why_the_gate_moved.",
+    "additive_only": false,
+    "writer_additive_enum_widenings": [
+      {
+        "path": "$defs.split.properties.holdout_axes.items.enum",
+        "add": [
+          "operation_family"
+        ]
+      },
+      {
+        "path": "$defs.sample_role.enum",
+        "add": [
+          "held_out_operation"
+        ]
+      }
+    ],
+    "consumer_impact_of_those_widenings": "Not neutral. Any consumer that exhaustively switches on sample_role or holdout_axes must handle the new values: validate_formation_sample.py, the split tool, and the dataloader sidecar isolation check.",
+    "note": "Widening an enum is additive for writers only. This policy's own two changes are the additive ones; the breaking changes come from canonical_geometry_encoding_v1 (interpolation pinned to a single value) and fa_qwen_dense_v2 (four new denseLabels fields, blocked by denseLabels.additionalProperties=false, plus required-field additions). Because those land in the same envelope, the combined result is a v2, and formation_sample_v1 must not be described as retained. See execution_plan_patch_v1_20260726.md Patch 13 for the per-change classification and the two-layer v2 + strict-profile split."
+  },
+  "acceptance_conditions": [
+    "Every held-out entity resolves to a versioned registry ID and appears in no train or validation record under any alias.",
+    "Every held-out record carries a sample_role in the held_out_* family. quota_credit=0 is required for external_eval_only_tranche axes only; generator-axis held-out units keep quota_credit=1 because they were collected against Part 3's frozen collection quota, and are excluded by split assignment instead.",
+    "Held-out editor and OOD real anchors are drawn only from roots assigned to the final test split.",
+    "Each axis reports a transfer_gap computed as metric_matched minus metric_heldout on the same metric definition.",
+    "Postprocess families are verified balanced across all nine classes before release."
+  ]
+}

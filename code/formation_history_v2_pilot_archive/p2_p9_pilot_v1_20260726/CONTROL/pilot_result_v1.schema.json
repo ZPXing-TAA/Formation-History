@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/pilot_result_v1.schema.json",
+  "title": "Formation History v2 pilot result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "experiment_id", "part", "status", "question", "configuration", "sample_count", "metrics", "decision", "evidence_refs", "formal_admission"],
+  "properties": {
+    "schema_version": {"const": "fh_v2_pilot_result_v1"},
+    "run_id": {"const": "fhv2-p2-p9-pilot-v1-20260726"},
+    "experiment_id": {"type": "string", "minLength": 1},
+    "part": {"enum": ["shared", 2, 3, 4, 5, 6, 7, 8, 9]},
+    "status": {"enum": ["running", "passed", "failed", "inconclusive", "blocked"]},
+    "question": {"type": "string", "minLength": 1},
+    "configuration": {"type": "object"},
+    "sample_count": {"type": "integer", "minimum": 0},
+    "metrics": {"type": "object"},
+    "failure_cases": {"type": "array", "items": {"type": "string"}},
+    "decision": {"type": "string", "minLength": 1},
+    "closes_open_item": {"type": ["string", "null"]},
+    "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "formal_admission": {"const": false},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"}
+  }
+}

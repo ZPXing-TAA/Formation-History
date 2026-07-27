@@ -1,0 +1,411 @@
+{
+  "schema_version": "formation_sample_v1",
+  "sample_id": "fhv1:00000001",
+  "dataset": {
+    "dataset_id": "formation_history_mvp",
+    "dataset_version": "0.1.0",
+    "release_tier": "internal_controlled",
+    "build_id": "build_20260724_01"
+  },
+  "label_status": "controlled_complete",
+  "sample_role": "training",
+  "split": {
+    "name": "train",
+    "split_policy_version": "lineage_split_v1",
+    "lineage_group_id": "lineage:raise_000001",
+    "semantic_group_id": "semantic:scene_000001",
+    "paired_group_id": "pair:i2i_000001",
+    "assignment_unit": "controlled_pair",
+    "holdout_axes": []
+  },
+  "observed_asset": {
+    "asset_id": "asset:observed_000001",
+    "path": "assets/0f/00000001.png",
+    "sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "decoded_pixel_sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "media_type": "image/png",
+    "width": 896,
+    "height": 896,
+    "channels": 3,
+    "bit_depth": 8,
+    "color_space": "sRGB",
+    "icc_profile_sha256": null,
+    "metadata_stripped_for_detector": true
+  },
+  "canonicalization": {
+    "policy_version": "fa_qwen_896_v1",
+    "target_width": 896,
+    "target_height": 896,
+    "geometry_operation": "identity",
+    "interpolation": "bicubic",
+    "label_interpolation": "nearest"
+  },
+  "formation": {
+    "history_label": "i2i_global_local_semantic",
+    "history_policy_version": "formation_history_h_v1",
+    "history_decision_trace": [
+      "one tracked camera source branch",
+      "full output resampled by global AI regeneration",
+      "localized semantic intervention independently verified"
+    ],
+    "initial_digital_events": [
+      {
+        "event_id": "event:camera_capture_000001",
+        "source_node_id": "node:camera_source_000001",
+        "event_type": "physical_to_digital_camera_capture",
+        "label_status": "verified"
+      }
+    ],
+    "last_acquisition_event": {
+      "event_type": "none",
+      "label_status": "verified"
+    },
+    "nodes": [
+      {
+        "node_id": "node:camera_source_000001",
+        "node_role": "source",
+        "source_type": "camera",
+        "asset": {
+          "asset_id": "asset:camera_source_000001",
+          "path": "audit_sources/raise/000001.tif",
+          "sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "decoded_pixel_sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "image/tiff",
+          "width": 4288,
+          "height": 2848,
+          "channels": 3,
+          "bit_depth": 16,
+          "color_space": "sRGB",
+          "icc_profile_sha256": null,
+          "metadata_stripped_for_detector": false
+        },
+        "lineage_parent_ids": [],
+        "rights_record_id": "rights:source_000001",
+        "source_instance_id": 1,
+        "registry_refs": {
+          "camera_ids": ["camera:nikon_d7000"]
+        }
+      },
+      {
+        "node_id": "node:observed_000001",
+        "node_role": "observed",
+        "source_type": "generator",
+        "asset": {
+          "asset_id": "asset:observed_000001",
+          "path": "assets/0f/00000001.png",
+          "sha256": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "decoded_pixel_sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "media_type": "image/png",
+          "width": 896,
+          "height": 896,
+          "channels": 3,
+          "bit_depth": 8,
+          "color_space": "sRGB",
+          "icc_profile_sha256": null,
+          "metadata_stripped_for_detector": true
+        },
+        "lineage_parent_ids": ["node:camera_source_000001"],
+        "rights_record_id": "rights:output_000001",
+        "source_instance_id": 2,
+        "registry_refs": {
+          "generator_editor_ids": ["editor:sdxl_i2i_v1"]
+        }
+      }
+    ],
+    "events": [
+      {
+        "event_id": "event:i2i_000001",
+        "event_type": "global_ai_regeneration",
+        "event_kind": "manipulation_or_processing",
+        "order": 1,
+        "scope": "global",
+        "input_node_ids": ["node:camera_source_000001"],
+        "output_node_ids": ["node:observed_000001"],
+        "semantic_change_degree": "medium",
+        "region_mask_ids": ["mask:s_000001", "mask:g_full_000001"],
+        "operation_registry_ref": "operation:i2i_global_local_semantic_v1",
+        "model_registry_ref": "editor:sdxl_i2i_v1",
+        "software_registry_ref": "software:diffusers_frozen_v1",
+        "prompt": "Keep the scene unchanged except replace the white cup with a blue vase.",
+        "negative_prompt": null,
+        "seed": 12001,
+        "transform": {
+          "transform_type": "identity",
+          "matrix": [1, 0, 0, 0, 1, 0, 0, 0, 1],
+          "source_coordinate_space": "canonical_896_pixels",
+          "target_coordinate_space": "canonical_896_pixels",
+          "interpolation": "bilinear",
+          "reprojection_error_px": 0
+        },
+        "parameters": {
+          "strength": 0.55,
+          "guidance_scale": 7.0,
+          "num_inference_steps": 40,
+          "scheduler": "frozen_scheduler_revision"
+        },
+        "executed_at": "2026-07-24T09:00:00+08:00"
+      }
+    ],
+    "observed_node_id": "node:observed_000001"
+  },
+  "dense_labels": {
+    "policy_version": "fa_qwen_dense_v1",
+    "coordinate_space": "canonical_896_pixels",
+    "width": 896,
+    "height": 896,
+    "mask_assets": [
+      {
+        "mask_id": "mask:s_000001",
+        "path": "labels/0f/s_00000001.png",
+        "sha256": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "mask_type": "binary",
+        "encoding": "png_u8",
+        "width": 896,
+        "height": 896,
+        "coordinate_space": "canonical_896_pixels",
+        "value_semantics": {"0": "unchanged", "255": "semantically_changed"},
+        "threshold": 0.5,
+        "area_fraction": 0.07,
+        "bbox_xywh": [310, 280, 180, 220],
+        "derived_from": "manual_annotation",
+        "source_mask_ids": []
+      },
+      {
+        "mask_id": "mask:g_full_000001",
+        "path": "labels/0f/g_00000001.png",
+        "sha256": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+        "mask_type": "binary",
+        "encoding": "png_u8",
+        "width": 896,
+        "height": 896,
+        "coordinate_space": "canonical_896_pixels",
+        "value_semantics": {"0": "not_generator_resampled", "255": "generator_resampled"},
+        "threshold": 0.5,
+        "area_fraction": 1.0,
+        "bbox_xywh": [0, 0, 896, 896],
+        "derived_from": "policy_constant",
+        "source_mask_ids": []
+      },
+      {
+        "mask_id": "mask:c_zero_000001",
+        "path": "labels/0f/c_00000001.png",
+        "sha256": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "mask_type": "binary",
+        "encoding": "png_u8",
+        "width": 896,
+        "height": 896,
+        "coordinate_space": "canonical_896_pixels",
+        "value_semantics": {"0": "camera_evidence_not_preserved", "255": "camera_evidence_preserved"},
+        "threshold": 0.5,
+        "area_fraction": 0.0,
+        "bbox_xywh": [0, 0, 0, 0],
+        "derived_from": "policy_constant",
+        "source_mask_ids": []
+      },
+      {
+        "mask_id": "mask:b_000001",
+        "path": "labels/0f/b_00000001.png",
+        "sha256": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "mask_type": "binary",
+        "encoding": "png_u8",
+        "width": 896,
+        "height": 896,
+        "coordinate_space": "canonical_896_pixels",
+        "value_semantics": {"0": "not_boundary", "255": "semantic_transition_band"},
+        "threshold": 0.5,
+        "area_fraction": 0.01,
+        "bbox_xywh": [307, 277, 186, 226],
+        "derived_from": "registered_transform",
+        "source_mask_ids": ["mask:s_000001"]
+      },
+      {
+        "mask_id": "mask:source_instance_000001",
+        "path": "labels/0f/source_00000001.png",
+        "sha256": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "mask_type": "instance",
+        "encoding": "png_u16",
+        "width": 896,
+        "height": 896,
+        "coordinate_space": "canonical_896_pixels",
+        "value_semantics": {"0": "unassigned", "1": "generator_output_instance"},
+        "area_fraction": 1.0,
+        "bbox_xywh": [0, 0, 896, 896],
+        "derived_from": "source_partition",
+        "source_mask_ids": [],
+        "source_node_value_map": {"1": "node:observed_000001"}
+      },
+      {
+        "mask_id": "mask:uncertain_zero_000001",
+        "path": "labels/0f/u_00000001.png",
+        "sha256": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "mask_type": "binary",
+        "encoding": "png_u8",
+        "width": 896,
+        "height": 896,
+        "coordinate_space": "canonical_896_pixels",
+        "value_semantics": {"0": "verified", "255": "uncertain"},
+        "threshold": 0.5,
+        "area_fraction": 0.0,
+        "bbox_xywh": [0, 0, 0, 0],
+        "derived_from": "policy_constant",
+        "source_mask_ids": []
+      }
+    ],
+    "model_targets": {
+      "S": {
+        "status": "observed",
+        "definition": "Intentionally changed represented semantics relative to the tracked source.",
+        "mask_asset_id": "mask:s_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      },
+      "G": {
+        "status": "observed",
+        "definition": "All final pixels were resampled by global image-to-image generation.",
+        "mask_asset_id": "mask:g_full_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      },
+      "C": {
+        "status": "observed",
+        "definition": "MVP policy treats strong full-image regeneration as not preserving camera evidence.",
+        "mask_asset_id": "mask:c_zero_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      },
+      "B": {
+        "status": "observed",
+        "definition": "Three-pixel canonical transition band around the verified semantic ROI.",
+        "mask_asset_id": "mask:b_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      }
+    },
+    "provenance_maps": {
+      "ai_origin_region": {
+        "status": "observed",
+        "definition": "Final pixels originate from the tracked generator output node.",
+        "mask_asset_id": "mask:g_full_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      },
+      "ai_edited_region": {
+        "status": "observed",
+        "definition": "Verified local semantic intervention support.",
+        "mask_asset_id": "mask:s_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      },
+      "spliced_region": {
+        "status": "not_applicable",
+        "definition": "No independently tracked branch was composited.",
+        "source_event_ids": [],
+        "reason": "The output was created by single-source global regeneration."
+      },
+      "source_region_id": {
+        "status": "observed",
+        "definition": "The final raster is one generator output source instance.",
+        "mask_asset_id": "mask:source_instance_000001",
+        "source_event_ids": ["event:i2i_000001"]
+      },
+      "uncertain_region": {
+        "status": "observed",
+        "definition": "No region is excluded from dense supervision.",
+        "mask_asset_id": "mask:uncertain_zero_000001",
+        "source_event_ids": []
+      }
+    }
+  },
+  "postprocess_chain": [],
+  "registry_refs": {
+    "generator_editor_ids": ["editor:sdxl_i2i_v1"],
+    "camera_ids": ["camera:nikon_d7000"],
+    "software_ids": ["software:diffusers_frozen_v1"],
+    "platform_workflow_ids": [],
+    "recipe_ids": ["recipe:i2i_pair_v1"]
+  },
+  "rights": {
+    "release_status": "internal_only",
+    "records": [
+      {
+        "rights_record_id": "rights:source_000001",
+        "source_type": "other",
+        "source_ref": "RAISE:000001",
+        "author_or_rightsholder": null,
+        "license_or_terms_identifier": "internal-research-review-required",
+        "terms_snapshot_ref": "rights_snapshots/raise_review_20260724.pdf",
+        "retrieved_or_created_at": "2026-07-20T08:00:00+08:00",
+        "required_attribution": null,
+        "modification_notice": "Derived through controlled image-to-image regeneration.",
+        "input_rights_record_ids": [],
+        "permitted_for_training": true,
+        "permitted_for_derivatives": true,
+        "permitted_for_public_redistribution": false,
+        "review_status": "restricted",
+        "review_notes": "Internal example record; publication rights are not asserted."
+      },
+      {
+        "rights_record_id": "rights:output_000001",
+        "source_type": "model_output",
+        "source_ref": "run:i2i_pair_v1/task:000001",
+        "author_or_rightsholder": null,
+        "license_or_terms_identifier": "model-terms-snapshot-20260724",
+        "terms_snapshot_ref": "rights_snapshots/model_terms_20260724.pdf",
+        "retrieved_or_created_at": "2026-07-24T09:00:00+08:00",
+        "required_attribution": null,
+        "modification_notice": "Generated from rights:source_000001.",
+        "input_rights_record_ids": ["rights:source_000001"],
+        "permitted_for_training": true,
+        "permitted_for_derivatives": true,
+        "permitted_for_public_redistribution": false,
+        "review_status": "restricted",
+        "review_notes": "Internal example record."
+      }
+    ]
+  },
+  "qa": {
+    "status": "accepted",
+    "review_status": "double_reviewed",
+    "structural_checks": [
+      {"check_id": "asset_hashes", "status": "pass"},
+      {"check_id": "mask_dimensions", "status": "pass"},
+      {"check_id": "lineage_split", "status": "pass"},
+      {"check_id": "part4_part5_pair_match", "status": "pass"}
+    ],
+    "visual_checks": [
+      {"check_id": "semantic_change_present", "status": "pass"},
+      {"check_id": "semantic_change_local", "status": "pass"},
+      {"check_id": "scene_identity_preserved", "status": "pass"}
+    ],
+    "content_safety": {
+      "policy_version": "formation_content_safety_v1",
+      "status": "accepted",
+      "flags": []
+    },
+    "replay": {
+      "required": false,
+      "status": "not_applicable",
+      "recipe_ref": "recipes/i2i_pair_v1/000001.json"
+    },
+    "shortcut_controls": {
+      "detector_path_label_free": true,
+      "metadata_removed_or_balanced": true,
+      "format_balancing_group": "format:stratum_01",
+      "postprocess_balancing_group": "postprocess:none_01",
+      "paired_control_sample_ids": ["fhv1:00000000"]
+    },
+    "reviewer_ids": ["reviewer:01", "reviewer:02"],
+    "reviewed_at": "2026-07-24T11:30:00+08:00"
+  },
+  "audit": {
+    "created_at": "2026-07-24T12:00:00+08:00",
+    "builder_id": "formation_dataset_builder",
+    "builder_version": "0.1.0",
+    "code_revision": "example-only-revision",
+    "run_id": "run:i2i_pair_v1",
+    "host_environment_ref": "environment:ss420h_frozen_20260724",
+    "source_manifest_refs": [
+      {
+        "path": "/external/raise/manifest.jsonl",
+        "sha256": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "schema_version": "legacy_raise_manifest",
+        "exported_at": "2026-07-24T08:00:00+08:00"
+      }
+    ],
+    "notes": "Illustrative values and hashes; this record is not a real dataset sample."
+  }
+}

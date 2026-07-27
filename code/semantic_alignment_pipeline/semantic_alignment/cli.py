@@ -14,8 +14,11 @@ from .captioning import (
 )
 from .embeddings import extract_image_embeddings, extract_text_embeddings
 from .manifests import (
+    build_fivek_manifest,
+    build_fodb_manifest,
     build_generated_manifest,
     build_raise_manifest,
+    build_raise_nef_manifest,
     build_task_manifest,
     combine_task_plans,
     materialize_selected_tasks,
@@ -39,7 +42,10 @@ def _styles(value: str) -> set[str]:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="semantic-align",
-        description="RAISE-only semantic alignment for photographic AI-image data",
+        description=(
+            "Source-manifest construction and RAISE semantic alignment for "
+            "photographic AI-image data"
+        ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -49,6 +55,38 @@ def _parser() -> argparse.ArgumentParser:
     camera.add_argument("--output", type=_path, required=True)
     camera.add_argument("--allow-missing", action="store_true")
     camera.add_argument("--max-records", type=int)
+
+    raise_nef = sub.add_parser(
+        "build-raise-nef-manifest",
+        help="build a camera-image manifest from the RAISE NEF branch",
+    )
+    raise_nef.add_argument("--csv", type=_path, required=True)
+    raise_nef.add_argument("--nef-root", type=_path, required=True)
+    raise_nef.add_argument("--output", type=_path, required=True)
+    raise_nef.add_argument("--allow-missing", action="store_true")
+    raise_nef.add_argument("--max-records", type=int)
+
+    fivek = sub.add_parser(
+        "build-fivek-manifest",
+        help="build a verified camera-image manifest from FiveK DNG files",
+    )
+    fivek.add_argument("--dng-root", type=_path, required=True)
+    fivek.add_argument("--output", type=_path, required=True)
+    fivek.add_argument("--allow-incomplete", action="store_true")
+    fivek.add_argument("--expected-records", type=int, default=5000)
+    fivek.add_argument("--max-records", type=int)
+
+    fodb = sub.add_parser(
+        "build-fodb-manifest",
+        help="build a verified camera-image manifest from FODB orig only",
+    )
+    fodb.add_argument("--extracted-root", type=_path, required=True)
+    fodb.add_argument("--output", type=_path, required=True)
+    fodb.add_argument("--allow-incomplete", action="store_true")
+    fodb.add_argument("--skip-image-verification", action="store_true")
+    fodb.add_argument("--expected-records", type=int, default=3851)
+    fodb.add_argument("--expected-devices", type=int, default=27)
+    fodb.add_argument("--max-records", type=int)
 
     generated = sub.add_parser("build-generated-manifest")
     generated.add_argument("--generated-root", type=_path, required=True)
@@ -186,6 +224,32 @@ def main(argv: list[str] | None = None) -> int:
             args.tiff_root,
             args.output,
             require_files=not args.allow_missing,
+            max_records=args.max_records,
+        )
+    elif args.command == "build-raise-nef-manifest":
+        result = build_raise_nef_manifest(
+            args.csv,
+            args.nef_root,
+            args.output,
+            require_files=not args.allow_missing,
+            max_records=args.max_records,
+        )
+    elif args.command == "build-fivek-manifest":
+        result = build_fivek_manifest(
+            args.dng_root,
+            args.output,
+            require_complete=not args.allow_incomplete,
+            expected_records=args.expected_records,
+            max_records=args.max_records,
+        )
+    elif args.command == "build-fodb-manifest":
+        result = build_fodb_manifest(
+            args.extracted_root,
+            args.output,
+            require_complete=not args.allow_incomplete,
+            verify_images=not args.skip_image_verification,
+            expected_records=args.expected_records,
+            expected_devices=args.expected_devices,
             max_records=args.max_records,
         )
     elif args.command == "build-generated-manifest":

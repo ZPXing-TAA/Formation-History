@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,6 @@ from semantic_alignment.qualification import (
     ensure_run_root,
     load_semantic_registry,
     qualification_cell_id,
-    utc_now,
     validate_probe_request,
     validate_qualification_record,
     write_json,
@@ -51,6 +51,10 @@ def _save_png(path: Path, image: Image.Image) -> None:
         raise FileExistsError(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, "PNG", optimize=False, compress_level=4)
+
+
+def _iso(value: datetime) -> str:
+    return value.isoformat().replace("+00:00", "Z")
 
 
 def _build_assets(root: Path) -> dict[str, dict[str, Any]]:
@@ -85,10 +89,13 @@ def _build_assets(root: Path) -> dict[str, dict[str, Any]]:
     output = source.copy()
     changed = Image.new("RGB", size, (182, 65, 44))
     output.paste(changed, mask=s_actual)
+    output_outside = source.copy()
+    output_outside.paste(changed, mask=s_outside)
 
     images = {
         "source": source,
         "output": output,
+        "output_outside": output_outside,
         "H": h,
         "A": alpha,
         "B": boundary,
@@ -111,10 +118,14 @@ def _gate(status: str) -> dict[str, Any]:
     return {"status": status, "evidence_refs": []}
 
 
-def _p5_containment(root: Path, refs: dict[str, dict[str, Any]]) -> dict[str, Any]:
+def _p5_containment(
+    root: Path,
+    refs: dict[str, dict[str, Any]],
+    semantic_key: str = "S_actual",
+) -> dict[str, Any]:
     with Image.open(root / refs["E_declared"]["path"]) as image:
         declared = image.convert("L").point(lambda value: 255 if value else 0)
-    with Image.open(root / refs["S_actual"]["path"]) as image:
+    with Image.open(root / refs[semantic_key]["path"]) as image:
         semantic = image.convert("L").point(lambda value: 255 if value else 0)
     expanded = declared.filter(ImageFilter.MaxFilter(2 * P5_CONTAINMENT_TOLERANCE_PX + 1))
     s_pixels = sum(1 for value in semantic.getdata() if value > 0)
@@ -194,6 +205,9 @@ def _base_record(
     sample_suffix: str,
     preflight: dict[str, Any],
 ) -> dict[str, Any]:
+    recorded_time = datetime.now(timezone.utc).replace(microsecond=0)
+    started_time = recorded_time - timedelta(seconds=1)
+    effect_frozen_time = recorded_time - timedelta(seconds=2)
     recipe = _recipe(part, operation)
     cell = {
         "part": part,
@@ -280,6 +294,8 @@ def _base_record(
             "asset": refs["E_declared"],
             "coordinate_space": "canonical_1024_pixels",
             "frozen_before_edit": True,
+            "frozen_at": _iso(effect_frozen_time),
+            "derivation": "pre_edit_operation_intent_not_post_edit_delta_or_S",
         }
 
     visual_gates = {name: _gate("pass") for name in VISUAL_GATE_NAMES} if part in {7, 8} else {}
@@ -343,7 +359,8 @@ def _base_record(
             "mask_assets": [refs["M_causal"]] if part in {5, 6} else ([refs["H"]] if is_composite else []),
             "output_assets": [] if is_p6_blocked else [refs["output"]],
             "failure_code": failure_code,
-            "recorded_at": utc_now(),
+            "started_at": _iso(started_time),
+            "recorded_at": _iso(recorded_time),
         },
     }
     if part == 5:

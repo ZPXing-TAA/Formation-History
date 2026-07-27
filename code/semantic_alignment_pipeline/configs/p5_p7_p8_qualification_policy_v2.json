@@ -6,6 +6,10 @@
     "containment_policy_version": "p5_declared_effect_containment_v1",
     "effect_support": "E_declared",
     "effect_support_frozen_before_edit": true,
+    "effect_support_asset_hash_required": true,
+    "effect_support_frozen_at_required": true,
+    "edit_attempt_started_at_required": true,
+    "effect_support_derivation": "pre_edit_operation_intent_not_post_edit_delta_or_S",
     "semantic_support": "S",
     "semantic_support_requires_post_edit_human_adjudication": true,
     "coordinate_space": "canonical_1024_pixels",
@@ -67,6 +71,8 @@
     },
     "integer_allocation": "largest_remainder_within_each_matched_semantic_plan_stratum",
     "matched_tier_rule": "P7 and P8 must receive identical N2 and N3 integer counts within each semantic-plan stratum",
+    "small_smoke_must_not_be_forced_to_target_distribution": true,
+    "quota_example_is_contract_only_until_production_allocation": true,
     "N1_N0_core_quota_credit": 0,
     "one_naturalness_dimension_may_compensate_for_another": false
   }

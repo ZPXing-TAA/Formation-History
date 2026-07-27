@@ -17,6 +17,7 @@ from semantic_alignment.qualification import (
     initialize_run_root,
     load_semantic_registry,
     qualification_cell_id,
+    validate_p7_p8_tier_quota_plan,
     validate_qualification_record,
     write_json,
 )
@@ -314,9 +315,42 @@ class QualificationContractTests(unittest.TestCase):
         self.assertEqual(policy["P5"]["maximum_outside_effect_fraction"], 0.02)
         self.assertEqual(policy["P5"]["calibration"]["roots_per_cell"], 64)
         self.assertTrue(policy["P5"]["calibration"]["root_independence_required"])
+        self.assertTrue(policy["P5"]["effect_support_asset_hash_required"])
+        self.assertTrue(policy["P5"]["effect_support_frozen_at_required"])
+        self.assertEqual(
+            policy["P5"]["effect_support_derivation"],
+            "pre_edit_operation_intent_not_post_edit_delta_or_S",
+        )
         self.assertEqual(policy["P7_P8"]["core_target_distribution"], {"N3": 0.7, "N2": 0.3})
         self.assertEqual(policy["P7_P8"]["quota_900_example"], {"N3": 630, "N2": 270})
         self.assertEqual(policy["P7_P8"]["N1_N0_core_quota_credit"], 0)
+
+    def test_p7_p8_tier_plan_validates_integer_contract_without_claiming_execution(self) -> None:
+        plan = {
+            "schema_version": "fhv2_p7_p8_tier_quota_plan_smoke_v1",
+            "quota_credit": 0,
+            "formal_admission": False,
+            "execution_mode": "contract_only_not_sample_allocation",
+            "production_quota_achieved": False,
+            "smoke_distribution_forced_to_target": False,
+            "strata": [
+                {
+                    "semantic_plan_id": "smoke-balanced-single-object-v1",
+                    "quota_per_part": 900,
+                    "target_weights": {"N3": 0.7, "N2": 0.3},
+                    "parts": {
+                        "7": {"N3": 630, "N2": 270},
+                        "8": {"N3": 630, "N2": 270},
+                    },
+                }
+            ],
+        }
+        self.assertFalse(validate_p7_p8_tier_quota_plan(plan))
+        plan["strata"][0]["parts"]["8"]["N2"] = 269
+        self.assertIn(
+            "P8 integer tier allocation disagrees with largest remainder",
+            validate_p7_p8_tier_quota_plan(plan),
+        )
 
     def test_candidate_s_is_valid_only_while_pending_and_non_admitted(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

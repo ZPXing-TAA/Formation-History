@@ -16,6 +16,7 @@ P5_CONTAINMENT_POLICY = "p5_declared_effect_containment_v1"
 P5_CONTAINMENT_TOLERANCE_PX = 18
 P5_OUTSIDE_EFFECT_THRESHOLD = 0.02
 P7_P8_NATURALNESS_POLICY = "p7_p8_naturalness_tier_v1"
+P7_P8_CORE_TIER_WEIGHTS = {"N3": 0.7, "N2": 0.3}
 MATCHED_PARTS = {2, 7, 8, 9}
 COMPOSITE_PARTS = {2, 7, 8, 9}
 LOCAL_EDIT_PARTS = {5, 6}
@@ -279,6 +280,21 @@ def _p5_effect_containment_errors(record: dict[str, Any], root: Path | None) -> 
     containment = record.get("p5_effect_containment")
     if not e:
         errors.append("P5 policy v2 requires a pre-edit E_declared asset")
+    declared_layer = layers.get("E_declared", {})
+    if declared_layer.get("derivation") != "pre_edit_operation_intent_not_post_edit_delta_or_S":
+        errors.append("P5 E_declared must come from pre-edit operation intent, not post-edit S or delta")
+    frozen_at = declared_layer.get("frozen_at")
+    started_at = record.get("attempt", {}).get("started_at")
+    try:
+        frozen_time = datetime.fromisoformat(str(frozen_at).replace("Z", "+00:00"))
+        started_time = datetime.fromisoformat(str(started_at).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        errors.append("P5 policy v2 requires parseable E_declared frozen_at and attempt started_at")
+    else:
+        if frozen_time.tzinfo is None or started_time.tzinfo is None:
+            errors.append("P5 policy v2 requires timezone-aware E_declared frozen_at and attempt started_at")
+        elif frozen_time >= started_time:
+            errors.append("P5 E_declared must be frozen before the corresponding edit attempt starts")
     if not isinstance(containment, dict):
         errors.append("P5 policy v2 requires p5_effect_containment")
         return errors
@@ -371,6 +387,53 @@ def _p7_p8_naturalness_errors(record: dict[str, Any], full_status: str) -> list[
         errors.append(f"P7/P8 disposition must be {expected_disposition} for {expected_tier}")
     if full_status == "pass" and expected_tier not in {"N3", "N2"}:
         errors.append("P7/P8 full_sample_pass is limited to N3 and N2")
+    return errors
+
+
+def _largest_remainder(total: int, weights: dict[str, float]) -> dict[str, int]:
+    raw = {name: total * weight for name, weight in weights.items()}
+    allocated = {name: int(value) for name, value in raw.items()}
+    remaining = total - sum(allocated.values())
+    order = sorted(weights, key=lambda name: (-(raw[name] - allocated[name]), name))
+    for name in order[:remaining]:
+        allocated[name] += 1
+    return allocated
+
+
+def validate_p7_p8_tier_quota_plan(payload: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if payload.get("schema_version") != "fhv2_p7_p8_tier_quota_plan_smoke_v1":
+        errors.append("unexpected P7/P8 tier quota-plan schema")
+    if payload.get("quota_credit") != 0 or payload.get("formal_admission") is not False:
+        errors.append("P7/P8 tier-plan smoke must remain quota-zero and non-admitting")
+    if payload.get("execution_mode") != "contract_only_not_sample_allocation":
+        errors.append("P7/P8 70/30 smoke may validate only the integer contract")
+    if payload.get("production_quota_achieved") is not False:
+        errors.append("P7/P8 tier-plan smoke cannot claim production quota")
+    if payload.get("smoke_distribution_forced_to_target") is not False:
+        errors.append("small P7/P8 smoke must not be forced to the 70/30 target")
+
+    for stratum in payload.get("strata", []):
+        total = stratum.get("quota_per_part")
+        weights = stratum.get("target_weights")
+        if not isinstance(total, int) or total < 1:
+            errors.append("P7/P8 tier-plan quota_per_part must be a positive integer")
+            continue
+        if weights != P7_P8_CORE_TIER_WEIGHTS:
+            errors.append("P7/P8 tier-plan weights must remain N3=0.7 and N2=0.3")
+            continue
+        expected = _largest_remainder(total, weights)
+        parts = stratum.get("parts", {})
+        if set(parts) != {"7", "8"}:
+            errors.append("P7/P8 tier-plan must contain both matched Parts")
+            continue
+        for part in ("7", "8"):
+            if parts.get(part) != expected:
+                errors.append(f"P{part} integer tier allocation disagrees with largest remainder")
+        if parts.get("7") != parts.get("8"):
+            errors.append("P7 and P8 tier allocations must match within each semantic stratum")
+    if not payload.get("strata"):
+        errors.append("P7/P8 tier-plan has no semantic strata")
     return errors
 
 

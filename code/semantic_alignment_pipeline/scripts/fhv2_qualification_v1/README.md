@@ -31,6 +31,18 @@ N3/N2/N1/N0. Only N3/N2 are core candidates, with a matched 70/30 target in
 each semantic-plan stratum. Legacy records without this policy version retain
 their original validation semantics.
 
+`run_p5_p7_p8_policy_v2_smoke.py` is the dedicated quota-zero connectivity
+runner. It records a hashed, timestamped P5 `E_declared` before the edit
+attempt starts, recomputes containment from the 1024 assets, exercises valid
+and tampered fixtures, covers N3/N2/N1/N0 independently for both P7 and P8,
+and writes the 900 -> 630/270 allocation only as a contract plan. It does not
+run an editor, composite real samples, force the tiny smoke to 70/30, or
+complete the 64-independent-roots P5 calibration.
+
+`audit_p5_p7_p8_policy_v2_smoke.py` replays every record, checks ledger and
+record hashes, validates the tier plan, and requires the P5 calibration state
+to remain explicitly incomplete.
+
 After gated access is approved, the P6 FLUX smoke uses three additional
 steps, still without admission authority:
 

@@ -136,7 +136,10 @@
       },
       "then": {
         "required": ["p5_effect_containment"],
-        "properties": {"layers": {"required": ["E_declared"]}}
+        "properties": {
+          "layers": {"required": ["E_declared"]},
+          "attempt": {"required": ["started_at"]}
+        }
       }
     },
     {
@@ -447,11 +450,19 @@
     "declaredEffectLayer": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset", "coordinate_space", "frozen_before_edit"],
+      "required": [
+        "asset",
+        "coordinate_space",
+        "frozen_before_edit",
+        "frozen_at",
+        "derivation"
+      ],
       "properties": {
         "asset": {"$ref": "#/$defs/asset"},
         "coordinate_space": {"const": "canonical_1024_pixels"},
-        "frozen_before_edit": {"const": true}
+        "frozen_before_edit": {"const": true},
+        "frozen_at": {"type": "string", "format": "date-time"},
+        "derivation": {"const": "pre_edit_operation_intent_not_post_edit_delta_or_S"}
       }
     },
     "semanticLayer": {
@@ -561,6 +572,7 @@
         "mask_assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
         "output_assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
         "failure_code": {"type": ["string", "null"]},
+        "started_at": {"type": "string", "format": "date-time"},
         "recorded_at": {"type": "string", "format": "date-time"}
       }
     }

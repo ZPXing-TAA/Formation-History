@@ -1,0 +1,79 @@
+{
+  "schema_version": "fhv2_p5_p7_p8_qualification_policy_v2",
+  "status": "frozen_for_quota_zero_smoke_and_production_qualification",
+  "formal_production_admission_granted": false,
+  "P5": {
+    "containment_policy_version": "p5_declared_effect_containment_v1",
+    "effect_support": "E_declared",
+    "effect_support_frozen_before_edit": true,
+    "effect_support_asset_hash_required": true,
+    "effect_support_frozen_at_required": true,
+    "edit_attempt_started_at_required": true,
+    "effect_support_derivation": "pre_edit_operation_intent_not_post_edit_delta_or_S",
+    "semantic_support": "S",
+    "semantic_support_requires_post_edit_human_adjudication": true,
+    "coordinate_space": "canonical_1024_pixels",
+    "tolerance_px": 18,
+    "outside_effect_fraction_formula": "|S \\ Dilate(E_declared, 18)| / max(1, |S|)",
+    "maximum_outside_effect_fraction": 0.02,
+    "calibration": {
+      "roots_per_cell": 64,
+      "cell_key": [
+        "editor_family",
+        "operation_family",
+        "recipe_version"
+      ],
+      "root_independence_required": true,
+      "quota_credit": 0,
+      "does_not_set_cell_admission_yield": true
+    },
+    "containment_pass_is_sufficient_for_operation_correctness": false
+  },
+  "P7_P8": {
+    "tier_policy_version": "p7_p8_naturalness_tier_v1",
+    "hard_gates": [
+      "semantic_pairing",
+      "geometric_placement_and_contact"
+    ],
+    "naturalness_dimensions": [
+      "relighting_and_shadow",
+      "harmonization_and_edge_integration"
+    ],
+    "tiers": {
+      "N3": {
+        "hard_gates": "pass",
+        "maximum_naturalness_severity": "none",
+        "disposition": "core_candidate"
+      },
+      "N2": {
+        "hard_gates": "pass",
+        "maximum_naturalness_severity": "mild",
+        "minimum_naturalness_severity": "mild",
+        "disposition": "core_candidate"
+      },
+      "N1": {
+        "hard_gates": "pass",
+        "minimum_naturalness_severity": "severe",
+        "disposition": "diagnostic_non_quota"
+      },
+      "N0": {
+        "hard_gates": "at_least_one_fail",
+        "disposition": "reject"
+      }
+    },
+    "core_target_distribution": {
+      "N3": 0.7,
+      "N2": 0.3
+    },
+    "quota_900_example": {
+      "N3": 630,
+      "N2": 270
+    },
+    "integer_allocation": "largest_remainder_within_each_matched_semantic_plan_stratum",
+    "matched_tier_rule": "P7 and P8 must receive identical N2 and N3 integer counts within each semantic-plan stratum",
+    "small_smoke_must_not_be_forced_to_target_distribution": true,
+    "quota_example_is_contract_only_until_production_allocation": true,
+    "N1_N0_core_quota_credit": 0,
+    "one_naturalness_dimension_may_compensate_for_another": false
+  }
+}

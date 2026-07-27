@@ -1,0 +1,101 @@
+{
+  "schema_version": "fhv2_p6_operation_recipe_contracts_v2",
+  "status": "frozen_for_quota_zero_smoke_not_production_admission",
+  "model": {
+    "model_id": "black-forest-labs/FLUX.1-Fill-dev",
+    "revision": "358293da0354175698b67ec8299acf928313a78a",
+    "pipeline": "diffusers.FluxFillPipeline"
+  },
+  "shared_envelope": {
+    "production_canvas": [1024, 1024],
+    "detector_canvas": [896, 896],
+    "detector_encoding": "lossless_png",
+    "outside_M_exact_identity": true,
+    "best_of_allowed": false,
+    "quota_credit": 0,
+    "formal_admission": false,
+    "S_before_human_adjudication": "candidate_pending_human_review",
+    "p60_delta_support_semantic_ground_truth": false
+  },
+  "recipes": [
+    {
+      "operation_family": "attribute_modify",
+      "recipe_version": "p6-flux1-fill-attribute-preserve-r2",
+      "prompt_contract_version": "p6-attribute-final-state-color-v2",
+      "mask_contract_version": "p6-attribute-target-plus-inner-transition-v2",
+      "method_candidates": [
+        "lower_strength_fill",
+        "generative_color_constrained_fill"
+      ],
+      "target_eligibility": {
+        "complete_in_frame": true,
+        "minimum_frame_margin_px": "at_least_transition_width",
+        "attached_support_closure": "not_applicable",
+        "geometry_preservation_target": true
+      },
+      "effect_support_policy": "target_attribute_region_only",
+      "transition_treatment": "inside_M_causal",
+      "constraints": [
+        "A non-generative hue transform is not a P6 sample.",
+        "Target geometry and identity must be preserved."
+      ]
+    },
+    {
+      "operation_family": "entity_remove",
+      "recipe_version": "p6-flux1-fill-remove-closure-r2",
+      "prompt_contract_version": "p6-remove-final-background-state-v2",
+      "mask_contract_version": "p6-remove-semantic-closure-plus-inner-transition-v2",
+      "method_candidates": ["removal_closure_fill"],
+      "target_eligibility": {
+        "complete_in_frame": true,
+        "minimum_frame_margin_px": "at_least_transition_width",
+        "attached_support_closure": "included_in_M_or_target_has_no_attached_support",
+        "geometry_preservation_target": false
+      },
+      "effect_support_policy": "target_plus_attached_supports_and_required_disappearance_effects",
+      "transition_treatment": "inside_M_causal",
+      "constraints": [
+        "Reject roots whose leash, shadow, reflection or dependent support crosses M and cannot be removed coherently.",
+        "Prompt describes the final reconstructed background, not a replacement entity."
+      ]
+    },
+    {
+      "operation_family": "entity_replace",
+      "recipe_version": "p6-flux1-fill-replace-inframe-r2",
+      "prompt_contract_version": "p6-replace-final-entity-state-v2",
+      "mask_contract_version": "p6-replace-complete-target-plus-inner-transition-v2",
+      "method_candidates": ["in_frame_replacement_fill"],
+      "target_eligibility": {
+        "complete_in_frame": true,
+        "minimum_frame_margin_px": "at_least_transition_width",
+        "attached_support_closure": "included_in_M_or_target_has_no_attached_support",
+        "geometry_preservation_target": false
+      },
+      "effect_support_policy": "complete_source_target_and_expected_replacement_support",
+      "transition_treatment": "inside_M_causal",
+      "constraints": [
+        "Frame-truncated source targets are rejected before model inference.",
+        "Replacement keeps the declared placement, scale, perspective and support relation."
+      ]
+    },
+    {
+      "operation_family": "entity_add",
+      "recipe_version": "p6-flux1-fill-add-contextual-r2",
+      "prompt_contract_version": "p6-add-contextual-final-state-v2",
+      "mask_contract_version": "p6-add-effect-support-plus-inner-transition-v2",
+      "method_candidates": ["contextual_support_aware_fill"],
+      "target_eligibility": {
+        "complete_in_frame": true,
+        "minimum_frame_margin_px": "at_least_transition_width",
+        "attached_support_closure": "not_applicable",
+        "geometry_preservation_target": false
+      },
+      "effect_support_policy": "new_entity_plus_contact_shadow_reflection_or_wake_when_context_requires",
+      "transition_treatment": "inside_M_causal",
+      "constraints": [
+        "Freeze contextual intent and support/contact relation before inference.",
+        "M_causal contains effect support and its inner transition ring; outside M_causal remains pixel-identical."
+      ]
+    }
+  ]
+}

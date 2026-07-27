@@ -1,0 +1,40 @@
+{
+  "schema_version": "fhv2_matched_semantic_plan_registry_v1",
+  "registry_id": "fhv2-matched-semantic-smoke-v1",
+  "scope": "quota_zero_smoke_only_not_production_distribution",
+  "shared_parts": [2, 7, 8, 9],
+  "exact_counterfactual_claim": false,
+  "formal_target_distribution_status": "not_frozen_by_this_smoke_registry",
+  "required_template_fields": [
+    "template_family_id",
+    "background_semantic_bucket",
+    "foreground_semantic_bucket",
+    "foreground_count",
+    "visible_scale_bucket",
+    "placement_intent",
+    "contact_or_support_relation",
+    "occlusion_intent",
+    "scene_complexity_bucket"
+  ],
+  "templates": [
+    {
+      "semantic_plan_id": "smoke-balanced-single-object-v1",
+      "template_family_id": "smoke-single-object",
+      "background_semantic_bucket": "ordinary_indoor_or_outdoor_scene",
+      "foreground_semantic_bucket": "single_rigid_everyday_object",
+      "foreground_count": 1,
+      "visible_scale_bucket": "medium",
+      "placement_intent": "physically_supported_prominent_but_not_dominant",
+      "contact_or_support_relation": "rests_on_visible_support_surface",
+      "occlusion_intent": "none_or_natural_minor_occlusion",
+      "scene_complexity_bucket": "medium",
+      "smoke_weight": 1.0
+    }
+  ],
+  "lineage_rule": "Each consuming Part binds an independent root or connected-lineage component within its split.",
+  "forbidden_reuse": [
+    "exact_source_roots_across_split",
+    "exact_source_pixels_across_split",
+    "connected_lineage_descendants_across_split"
+  ]
+}

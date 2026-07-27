@@ -1,0 +1,56 @@
+{
+  "schema_version": "fhv2_p6_flux1_fill_smoke_inputs_v1",
+  "run_scope": "quota_zero_qualification_smoke",
+  "production_canvas": [1024, 1024],
+  "normalization": "PIL.ImageOps.fit_LANCZOS_center_0.5_0.5",
+  "cases": [
+    {
+      "case_id": "p6-attribute-rose",
+      "root_id": "fivek:a2146",
+      "split": "train",
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/fivek/images/1c6c20b0ce789151872ccac6a2fbaab6.jpg",
+      "operation_family": "attribute_modify",
+      "target_description": "the single foreground rose",
+      "grounding_text": "a rose.",
+      "proposal_selector": {"kind": "rank", "value": 1},
+      "causal_dilation_radius_1024": 18,
+      "prompt": "Change only the petals of the foreground rose from pink to deep blue. Preserve the flower shape, stem, leaves, background, lighting, focus, and camera geometry. Make one localized photorealistic edit inside the supplied mask."
+    },
+    {
+      "case_id": "p6-remove-dog",
+      "root_id": "fivek:a4142",
+      "split": "train",
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/fivek/images/f26b15005c64b577f5b31c06586b6352.jpg",
+      "operation_family": "entity_remove",
+      "target_description": "the foreground dog",
+      "grounding_text": "a dog.",
+      "proposal_selector": {"kind": "rank", "value": 1},
+      "causal_dilation_radius_1024": 20,
+      "prompt": "Remove the dog completely from the supplied mask and reconstruct the sidewalk and street naturally. Do not add another animal or object. Preserve everything outside the mask, including the leash where it remains visible, lighting, focus, and camera geometry."
+    },
+    {
+      "case_id": "p6-replace-car",
+      "root_id": "fivek:a0988",
+      "split": "train",
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/fivek/images/42bf169e06c51384a3e60f2dcff032fe.jpg",
+      "operation_family": "entity_replace",
+      "target_description": "the large foreground vintage car",
+      "grounding_text": "the large foreground car.",
+      "proposal_selector": {"kind": "rank", "value": 1},
+      "causal_dilation_radius_1024": 16,
+      "prompt": "Replace the large foreground vintage black car with one modern red compact sedan in the same position, scale, perspective, and contact with the road. Preserve the other vehicles, buildings, people, signs, sky, lighting, and camera geometry."
+    },
+    {
+      "case_id": "p6-add-rowboat",
+      "root_id": "raise:r49b4b512t",
+      "split": "train",
+      "source_path": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/final-camera-wb-srgb-autobright-v1-20260725/raise/images/2e1c06084d81f556496f646d88516875.jpg",
+      "operation_family": "entity_add",
+      "target_description": "one small red rowboat on open water",
+      "grounding_text": null,
+      "proposal_selector": null,
+      "intent_envelope_xyxy_1024": [380, 580, 650, 760],
+      "prompt": "Add exactly one small red wooden rowboat floating naturally on the open water inside the supplied mask. Match the water perspective, daylight, reflections, and wave contact. Preserve the skyline, existing distant boats, water outside the mask, and camera geometry."
+    }
+  ]
+}

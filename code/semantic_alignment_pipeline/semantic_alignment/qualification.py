@@ -1,0 +1,426 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable
+
+from PIL import Image, ImageFilter
+
+
+QUALIFICATION_SCHEMA_VERSION = "fhv2_qualification_record_v1"
+MATCHED_PARTS = {2, 7, 8, 9}
+COMPOSITE_PARTS = {2, 7, 8, 9}
+LOCAL_EDIT_PARTS = {5, 6}
+PART_LABELS = {
+    2: "real_splice",
+    3: "text_to_image",
+    4: "i2i_global",
+    5: "i2i_global_local_semantic",
+    6: "inpaint_pixel_local",
+    7: "real_background_ai_insert",
+    8: "ai_background_real_insert",
+    9: "multi_source_composite",
+}
+P6_MODEL_ID = "black-forest-labs/FLUX.1-Fill-dev"
+P6_REVISION = "358293da0354175698b67ec8299acf928313a78a"
+P6_PIPELINE = "diffusers.FluxFillPipeline"
+P6_OPERATIONS = {"entity_add", "entity_remove", "entity_replace", "attribute_modify"}
+VISUAL_GATE_NAMES = (
+    "semantic_pairing",
+    "geometric_placement_and_contact",
+    "relighting_and_shadow",
+    "harmonization_and_edge_integration",
+)
+SHORTCUT_PROBE_FAMILIES = {
+    "caption_only_part_prediction",
+    "semantic_embedding_part_prediction",
+    "low_resolution_rgb_part_prediction",
+}
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return "sha256:" + digest.hexdigest()
+
+
+def qualification_cell_id(cell: dict[str, Any]) -> str:
+    canonical = {
+        "part": cell["part"],
+        "producer_or_model_family": cell["producer_or_model_family"],
+        "operation_family": cell["operation_family"],
+        "recipe_version": cell["recipe_version"],
+    }
+    digest = hashlib.sha256(canonical_json(canonical).encode("utf-8")).hexdigest()[:20]
+    return f"fhq-p{canonical['part']}-{digest}"
+
+
+def asset_ref(root: Path, path: Path, asset_id: str) -> dict[str, Any]:
+    root = root.resolve()
+    path = path.resolve()
+    relative = path.relative_to(root)
+    with Image.open(path) as image:
+        width, height = image.size
+    return {
+        "asset_id": asset_id,
+        "path": str(relative),
+        "sha256": sha256_file(path),
+        "width": width,
+        "height": height,
+        "media_type": "image/png",
+    }
+
+
+def load_semantic_registry(path: Path) -> dict[str, dict[str, Any]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != "fhv2_matched_semantic_plan_registry_v1":
+        raise ValueError("unexpected matched semantic-plan registry schema")
+    required = set(payload.get("required_template_fields", []))
+    templates: dict[str, dict[str, Any]] = {}
+    for template in payload.get("templates", []):
+        plan_id = template.get("semantic_plan_id")
+        missing = sorted(required - set(template))
+        if not plan_id or missing:
+            raise ValueError(f"invalid semantic template {plan_id!r}; missing={missing}")
+        if plan_id in templates:
+            raise ValueError(f"duplicate semantic_plan_id: {plan_id}")
+        templates[plan_id] = template
+    if not templates:
+        raise ValueError("semantic registry has no templates")
+    return templates
+
+
+def _gate_status(record: dict[str, Any], name: str) -> str:
+    return record["component_admission"][name]["status"]
+
+
+def _mask_pixels(root: Path, asset: dict[str, Any]) -> set[tuple[int, int]]:
+    path = (root / asset["path"]).resolve()
+    path.relative_to(root.resolve())
+    with Image.open(path) as image:
+        mask = image.convert("L")
+        width, height = mask.size
+        return {
+            (index % width, index // width)
+            for index, value in enumerate(mask.getdata())
+            if value > 0
+        }
+
+
+def _asset_integrity_errors(record: dict[str, Any], root: Path) -> list[str]:
+    errors: list[str] = []
+    seen: set[tuple[str, str]] = set()
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            if {"asset_id", "path", "sha256", "width", "height", "media_type"}.issubset(value):
+                key = (value["path"], value["sha256"])
+                if key in seen:
+                    return
+                seen.add(key)
+                path = (root / value["path"]).resolve()
+                try:
+                    path.relative_to(root.resolve())
+                except ValueError:
+                    errors.append(f"asset escapes qualification root: {value['path']}")
+                    return
+                if not path.is_file():
+                    errors.append(f"asset is missing: {value['path']}")
+                    return
+                if sha256_file(path) != value["sha256"]:
+                    errors.append(f"asset hash mismatch: {value['path']}")
+                with Image.open(path) as image:
+                    if list(image.size) != [value["width"], value["height"]]:
+                        errors.append(f"asset dimensions mismatch: {value['path']}")
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(record)
+    return errors
+
+
+def _fixed_boundary_error(record: dict[str, Any], root: Path) -> str | None:
+    layers = record.get("layers", {})
+    h = layers.get("H", {}).get("asset")
+    b = layers.get("B", {}).get("asset")
+    if not h or not b:
+        return None
+    h_path = (root / h["path"]).resolve()
+    b_path = (root / b["path"]).resolve()
+    with Image.open(h_path) as image:
+        hard = image.convert("L").point(lambda value: 255 if value else 0)
+    expected = Image.frombytes(
+        "L",
+        hard.size,
+        bytes(
+            max_value - min_value
+            for max_value, min_value in zip(
+                hard.filter(ImageFilter.MaxFilter(3)).getdata(),
+                hard.filter(ImageFilter.MinFilter(3)).getdata(),
+            )
+        ),
+    )
+    with Image.open(b_path) as image:
+        observed = image.convert("L")
+    if observed.size != (896, 896):
+        return "B must be encoded in canonical 896 detector space"
+    if observed.tobytes() != expected.tobytes():
+        return "B must equal Dilate(H,1)-Erode(H,1), independent of feather width"
+    return None
+
+
+def _p5_containment_error(record: dict[str, Any], root: Path) -> str | None:
+    layers = record.get("layers", {})
+    m = layers.get("M_causal", {}).get("asset")
+    s = layers.get("S", {}).get("asset")
+    if not m or not s:
+        return None
+    m_path = (root / m["path"]).resolve()
+    s_path = (root / s["path"]).resolve()
+    m_path.relative_to(root.resolve())
+    s_path.relative_to(root.resolve())
+    with Image.open(m_path) as image:
+        m_mask = image.convert("L").point(lambda value: 255 if value else 0)
+    with Image.open(s_path) as image:
+        s_mask = image.convert("L").point(lambda value: 255 if value else 0)
+    if not s_mask.getbbox() or not m_mask.getbbox():
+        return None
+    # A 37px max filter is an 18px Chebyshev dilation on the 1024 canvas.
+    expanded = m_mask.filter(ImageFilter.MaxFilter(37))
+    outside = sum(
+        1
+        for s_value, m_value in zip(s_mask.getdata(), expanded.getdata())
+        if s_value > 0 and m_value == 0
+    )
+    if outside:
+        return f"P5 S exceeds the 1024-space 18px M_causal tolerance at {outside} pixels"
+    return None
+
+
+def validate_qualification_record(
+    record: dict[str, Any],
+    *,
+    semantic_plans: dict[str, dict[str, Any]],
+    root: Path | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    part = record.get("part")
+
+    if record.get("schema_version") != QUALIFICATION_SCHEMA_VERSION:
+        errors.append("schema_version must be fhv2_qualification_record_v1")
+    if record.get("sample_role") != "qualification_only":
+        errors.append("sample_role must remain qualification_only")
+    if record.get("quota_credit") != 0:
+        errors.append("qualification records must have quota_credit=0")
+    if record.get("formal_admission") is not False:
+        errors.append("qualification records cannot claim formal admission")
+    if record.get("pilot_outputs_promoted") is not False:
+        errors.append("pilot outputs cannot be promoted")
+    if record.get("admission_status") == "admitted":
+        errors.append("qualification records cannot be admitted")
+    if PART_LABELS.get(part) != record.get("history_label"):
+        errors.append("part/history_label mismatch")
+
+    cell = record.get("qualification_cell", {})
+    if cell.get("part") != part:
+        errors.append("qualification cell part disagrees with record part")
+    if cell and record.get("qualification_cell_id") != qualification_cell_id(cell):
+        errors.append("qualification_cell_id is not derived from the frozen four-field cell key")
+    recipe = record.get("recipe", {})
+    if cell.get("recipe_version") != recipe.get("recipe_version"):
+        errors.append("qualification cell recipe_version disagrees with recipe")
+
+    semantic_plan_id = record.get("semantic_plan_id")
+    if part in MATCHED_PARTS and semantic_plan_id not in semantic_plans:
+        errors.append("matched Part requires a registered semantic_plan_id")
+    if part not in MATCHED_PARTS and semantic_plan_id is not None:
+        errors.append("non-matched Part must not claim the P2/P7/P8/P9 semantic plan")
+
+    machine = _gate_status(record, "mask_machine_pass")
+    portable = _gate_status(record, "portable_component_pass")
+    full = _gate_status(record, "full_sample_pass")
+    if portable == "pass" and machine != "pass":
+        errors.append("portable_component_pass cannot pass before mask_machine_pass")
+    if full == "pass" and portable != "pass":
+        errors.append("full_sample_pass cannot pass before portable_component_pass")
+
+    layers = record.get("layers", {})
+    if part in LOCAL_EDIT_PARTS:
+        m = layers.get("M_causal")
+        s = layers.get("S")
+        if not m or not s:
+            errors.append("P5/P6 require separate M_causal and S layer records")
+        else:
+            m_asset = m.get("asset")
+            s_asset = s.get("asset")
+            if m_asset and s_asset and (
+                m_asset.get("asset_id") == s_asset.get("asset_id")
+                or m_asset.get("sha256") == s_asset.get("sha256")
+            ):
+                errors.append("S := M_causal is forbidden; assets and content hashes must differ")
+            if s.get("status") == "not_established_no_output":
+                if record.get("attempt", {}).get("status") != "not_started_preflight_blocked":
+                    errors.append("S may be unestablished only when no model output exists")
+                if s_asset is not None:
+                    errors.append("S without an output must not carry a fabricated asset")
+            elif s_asset is None:
+                errors.append("observed S requires an actual post-edit support asset")
+
+    if part == 5 and root is not None:
+        containment_error = _p5_containment_error(record, root)
+        if containment_error:
+            errors.append(containment_error)
+
+    if part in COMPOSITE_PARTS:
+        for name in ("H", "A", "B", "transition_band", "shadow", "harmonization"):
+            if name not in layers:
+                errors.append(f"composite Part requires independent {name} accounting")
+        if root is not None:
+            boundary_error = _fixed_boundary_error(record, root)
+            if boundary_error:
+                errors.append(boundary_error)
+
+    visual_gates = record.get("visual_gates", {})
+    if part in {7, 8}:
+        for name in VISUAL_GATE_NAMES:
+            if name not in visual_gates:
+                errors.append(f"P{part} is missing visual gate {name}")
+        if full == "pass":
+            failed = [name for name in VISUAL_GATE_NAMES if visual_gates.get(name, {}).get("status") != "pass"]
+            if failed:
+                errors.append("full sample cannot pass with failed visual gates: " + ", ".join(failed))
+
+    if part == 9:
+        upstream = record.get("upstream_components", [])
+        if not upstream:
+            errors.append("P9 requires admitted upstream components")
+        nonportable = [item.get("component_id", "unknown") for item in upstream if item.get("portable_component_status") != "pass"]
+        if nonportable:
+            errors.append("P9 consumed non-portable upstream components: " + ", ".join(nonportable))
+
+    if part == 6:
+        if cell.get("producer_or_model_family") != P6_MODEL_ID:
+            errors.append("P6 qualification candidate must remain FLUX.1-Fill-dev")
+        if cell.get("operation_family") not in P6_OPERATIONS:
+            errors.append("P6 operations must be qualified separately")
+        if recipe.get("model_id") != P6_MODEL_ID:
+            errors.append("P6 recipe model_id mismatch")
+        if recipe.get("model_revision") != P6_REVISION:
+            errors.append("P6 recipe revision mismatch")
+        if recipe.get("pipeline") != P6_PIPELINE:
+            errors.append("P6 recipe pipeline mismatch")
+
+    vlm = record.get("vlm", {})
+    if vlm.get("mode") != "shadow_only" or vlm.get("admission_authority") != "none":
+        errors.append("VLM must remain shadow-only with no admission authority")
+    if vlm.get("machine_pass_may_reduce_human_review") is not False:
+        errors.append("VLM machine pass cannot reduce human review")
+
+    attempt = record.get("attempt", {})
+    if attempt.get("status") == "not_started_preflight_blocked" and attempt.get("output_assets"):
+        errors.append("preflight-blocked attempt cannot claim model outputs")
+    if root is not None:
+        errors.extend(_asset_integrity_errors(record, root))
+    return errors
+
+
+def validate_probe_request(payload: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    families = {item.get("probe_family") for item in payload.get("probes", [])}
+    missing = sorted(SHORTCUT_PROBE_FAMILIES - families)
+    if missing:
+        errors.append("missing mandatory shortcut probes: " + ", ".join(missing))
+    if payload.get("quota_credit") != 0:
+        errors.append("probe smoke must be quota-zero")
+    if payload.get("thresholds_frozen") is not False:
+        errors.append("shortcut thresholds must remain unfrozen during harness smoke")
+    for probe in payload.get("probes", []):
+        if probe.get("fit_scope") != "train_only":
+            errors.append(f"{probe.get('probe_family')} must fit train-only")
+        if probe.get("split_unit") != "connected_lineage_component":
+            errors.append(f"{probe.get('probe_family')} must use connected-lineage splits")
+    return errors
+
+
+def initialize_run_root(root: Path, run_id: str) -> Path:
+    root = root.resolve()
+    if root.exists():
+        raise FileExistsError(f"refusing existing qualification root: {root}")
+    root.mkdir(parents=True)
+    for relative in (
+        "CONTROL",
+        "assets",
+        "attempts",
+        "fixtures/expected_pass",
+        "fixtures/expected_fail",
+        "logs",
+        "manifests",
+        "preflight",
+        "reports",
+        "results",
+        "tools",
+    ):
+        (root / relative).mkdir(parents=True, exist_ok=False)
+    marker = {
+        "schema_version": "fhv2_qualification_boundary_v1",
+        "run_id": run_id,
+        "quota_credit": 0,
+        "sample_role": "qualification_only",
+        "formal_admission": False,
+        "pilot_outputs_promoted": False,
+        "production_writeback_allowed": False,
+        "created_at": utc_now(),
+    }
+    write_json(root / "CONTROL" / "QUALIFICATION_ONLY_DO_NOT_PROMOTE.json", marker)
+    return root
+
+
+def ensure_run_root(root: Path, run_id: str) -> Path:
+    root = root.resolve()
+    marker_path = root / "CONTROL" / "QUALIFICATION_ONLY_DO_NOT_PROMOTE.json"
+    marker = json.loads(marker_path.read_text(encoding="utf-8"))
+    expected = {
+        "run_id": run_id,
+        "quota_credit": 0,
+        "sample_role": "qualification_only",
+        "formal_admission": False,
+        "pilot_outputs_promoted": False,
+        "production_writeback_allowed": False,
+    }
+    mismatches = {key: (marker.get(key), value) for key, value in expected.items() if marker.get(key) != value}
+    if mismatches:
+        raise RuntimeError(f"qualification boundary mismatch: {mismatches}")
+    return root
+
+
+def write_json(path: Path, value: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    with os.fdopen(os.open(path, flags, 0o644), "w", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, indent=2, sort_keys=True)
+        handle.write("\n")
+
+
+def append_jsonl(path: Path, rows: Iterable[dict[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        for row in rows:
+            handle.write(canonical_json(row) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())

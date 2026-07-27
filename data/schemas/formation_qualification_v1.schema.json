@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://formation-history.local/schemas/formation_qualification_v1.schema.json",
+  "title": "Formation History v2 quota-zero qualification record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "sample_id",
+    "part",
+    "history_label",
+    "sample_role",
+    "quota_credit",
+    "formal_admission",
+    "pilot_outputs_promoted",
+    "semantic_plan_id",
+    "qualification_cell_id",
+    "qualification_cell",
+    "recipe",
+    "admission_status",
+    "component_admission",
+    "visual_gates",
+    "layers",
+    "upstream_components",
+    "vlm",
+    "rights",
+    "gate_evidence_refs",
+    "attempt"
+  ],
+  "properties": {
+    "schema_version": {"const": "fhv2_qualification_record_v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "sample_id": {"$ref": "#/$defs/id"},
+    "part": {"type": "integer", "minimum": 2, "maximum": 9},
+    "history_label": {
+      "enum": [
+        "real_splice",
+        "text_to_image",
+        "i2i_global",
+        "i2i_global_local_semantic",
+        "inpaint_pixel_local",
+        "real_background_ai_insert",
+        "ai_background_real_insert",
+        "multi_source_composite"
+      ]
+    },
+    "sample_role": {"const": "qualification_only"},
+    "quota_credit": {"const": 0},
+    "formal_admission": {"const": false},
+    "pilot_outputs_promoted": {"const": false},
+    "semantic_plan_id": {
+      "oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]
+    },
+    "qualification_cell_id": {"$ref": "#/$defs/id"},
+    "qualification_cell": {"$ref": "#/$defs/qualificationCell"},
+    "recipe": {"$ref": "#/$defs/recipe"},
+    "admission_status": {
+      "enum": [
+        "smoke_only",
+        "preflight_blocked",
+        "pending_blinded_human_qualification",
+        "diagnostic_rejected"
+      ]
+    },
+    "component_admission": {"$ref": "#/$defs/componentAdmission"},
+    "visual_gates": {"$ref": "#/$defs/visualGates"},
+    "layers": {"$ref": "#/$defs/layers"},
+    "upstream_components": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/upstreamComponent"}
+    },
+    "vlm": {"$ref": "#/$defs/vlm"},
+    "rights": {"$ref": "#/$defs/rights"},
+    "gate_evidence_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/relativePath"}
+    },
+    "attempt": {"$ref": "#/$defs/attempt"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"part": {"enum": [2, 7, 8, 9]}}},
+      "then": {"properties": {"semantic_plan_id": {"$ref": "#/$defs/id"}}}
+    },
+    {
+      "if": {"properties": {"part": {"enum": [5, 6]}}},
+      "then": {
+        "properties": {
+          "layers": {"required": ["M_causal", "S"]}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"part": {"enum": [2, 7, 8, 9]}}},
+      "then": {
+        "properties": {
+          "layers": {
+            "required": ["H", "A", "B", "transition_band", "shadow", "harmonization"]
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"part": {"enum": [7, 8]}}},
+      "then": {
+        "properties": {
+          "visual_gates": {
+            "required": [
+              "semantic_pairing",
+              "geometric_placement_and_contact",
+              "relighting_and_shadow",
+              "harmonization_and_edge_integration"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"part": {"const": 9}}},
+      "then": {"properties": {"upstream_components": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"part": {"const": 6}}},
+      "then": {
+        "properties": {
+          "qualification_cell": {
+            "properties": {
+              "producer_or_model_family": {"const": "black-forest-labs/FLUX.1-Fill-dev"},
+              "operation_family": {
+                "enum": ["entity_add", "entity_remove", "entity_replace", "attribute_modify"]
+              }
+            }
+          },
+          "recipe": {
+            "properties": {
+              "model_id": {"const": "black-forest-labs/FLUX.1-Fill-dev"},
+              "model_revision": {"const": "358293da0354175698b67ec8299acf928313a78a"},
+              "pipeline": {"const": "diffusers.FluxFillPipeline"}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "path", "sha256", "width", "height", "media_type"],
+      "properties": {
+        "asset_id": {"$ref": "#/$defs/id"},
+        "path": {"$ref": "#/$defs/relativePath"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "media_type": {"enum": ["image/png", "application/json"]}
+      }
+    },
+    "qualificationCell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part", "producer_or_model_family", "operation_family", "recipe_version"],
+      "properties": {
+        "part": {"type": "integer", "minimum": 2, "maximum": 9},
+        "producer_or_model_family": {"type": "string", "minLength": 1},
+        "operation_family": {"type": "string", "minLength": 1},
+        "recipe_version": {"$ref": "#/$defs/id"}
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_version",
+        "model_id",
+        "model_revision",
+        "pipeline",
+        "prompt",
+        "negative_prompt",
+        "seed",
+        "mask_workflow",
+        "preprocess",
+        "postprocess",
+        "codec_path"
+      ],
+      "properties": {
+        "recipe_version": {"$ref": "#/$defs/id"},
+        "model_id": {"type": ["string", "null"]},
+        "model_revision": {"type": ["string", "null"]},
+        "pipeline": {"type": ["string", "null"]},
+        "prompt": {"type": ["string", "null"]},
+        "negative_prompt": {"type": ["string", "null"]},
+        "seed": {"type": ["integer", "null"]},
+        "mask_workflow": {"type": "string", "minLength": 1},
+        "preprocess": {"type": "object"},
+        "postprocess": {"type": "object"},
+        "codec_path": {"type": "string", "minLength": 1}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence_refs"],
+      "properties": {
+        "status": {"enum": ["not_evaluated", "pass", "fail", "blocked"]},
+        "evidence_refs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/relativePath"}
+        }
+      }
+    },
+    "componentAdmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mask_machine_pass", "portable_component_pass", "full_sample_pass"],
+      "properties": {
+        "mask_machine_pass": {"$ref": "#/$defs/gate"},
+        "portable_component_pass": {"$ref": "#/$defs/gate"},
+        "full_sample_pass": {"$ref": "#/$defs/gate"}
+      }
+    },
+    "visualGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "semantic_pairing": {"$ref": "#/$defs/gate"},
+        "geometric_placement_and_contact": {"$ref": "#/$defs/gate"},
+        "relighting_and_shadow": {"$ref": "#/$defs/gate"},
+        "harmonization_and_edge_integration": {"$ref": "#/$defs/gate"}
+      }
+    },
+    "causalLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "coordinate_space", "frozen_before_edit"],
+      "properties": {
+        "asset": {"$ref": "#/$defs/asset"},
+        "coordinate_space": {"const": "canonical_1024_pixels"},
+        "frozen_before_edit": {"const": true}
+      }
+    },
+    "semanticLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "asset", "coordinate_space", "established_after_edit", "evidence_type", "human_review_status"],
+      "properties": {
+        "status": {"enum": ["observed", "observed_empty", "not_established_no_output"]},
+        "asset": {"oneOf": [{"$ref": "#/$defs/asset"}, {"type": "null"}]},
+        "coordinate_space": {"const": "canonical_1024_pixels"},
+        "established_after_edit": {"const": true},
+        "evidence_type": {"enum": ["source_output_delta_human_adjudicated", "no_output_preflight_blocked"]},
+        "human_review_status": {"enum": ["complete", "not_applicable_no_output"]}
+      }
+    },
+    "shadowLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "asset", "coordinate_space", "parameters", "renderer_version"],
+      "properties": {
+        "status": {"enum": ["present", "absent"]},
+        "asset": {"oneOf": [{"$ref": "#/$defs/asset"}, {"type": "null"}]},
+        "coordinate_space": {"const": "canonical_1024_pixels"},
+        "parameters": {"type": "object"},
+        "renderer_version": {"$ref": "#/$defs/id"}
+      }
+    },
+    "detectorLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset", "coordinate_space", "derivation"],
+      "properties": {
+        "asset": {"$ref": "#/$defs/asset"},
+        "coordinate_space": {"const": "canonical_896_pixels"},
+        "derivation": {"type": "string", "minLength": 1}
+      }
+    },
+    "harmonization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "operation_type", "parameters", "scope", "implementation_version", "support_asset"],
+      "properties": {
+        "status": {"enum": ["applied", "not_applied"]},
+        "operation_type": {"type": ["string", "null"]},
+        "parameters": {"type": "object"},
+        "scope": {"type": "string", "minLength": 1},
+        "implementation_version": {"$ref": "#/$defs/id"},
+        "support_asset": {"oneOf": [{"$ref": "#/$defs/asset"}, {"type": "null"}]}
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "M_causal": {"$ref": "#/$defs/causalLayer"},
+        "S": {"$ref": "#/$defs/semanticLayer"},
+        "H": {"$ref": "#/$defs/detectorLayer"},
+        "A": {"$ref": "#/$defs/detectorLayer"},
+        "B": {"$ref": "#/$defs/detectorLayer"},
+        "transition_band": {"$ref": "#/$defs/detectorLayer"},
+        "shadow": {"$ref": "#/$defs/shadowLayer"},
+        "harmonization": {"$ref": "#/$defs/harmonization"}
+      }
+    },
+    "upstreamComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component_id", "portable_component_status", "record_ref"],
+      "properties": {
+        "component_id": {"$ref": "#/$defs/id"},
+        "portable_component_status": {"enum": ["pass", "fail", "not_evaluated"]},
+        "record_ref": {"$ref": "#/$defs/relativePath"}
+      }
+    },
+    "vlm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "admission_authority", "machine_pass_may_reduce_human_review"],
+      "properties": {
+        "mode": {"const": "shadow_only"},
+        "admission_authority": {"const": "none"},
+        "machine_pass_may_reduce_human_review": {"const": false}
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_license", "use_scope", "output_redistribution_status", "reviewed_url", "reviewed_at"],
+      "properties": {
+        "model_license": {"type": ["string", "null"]},
+        "use_scope": {"enum": ["non_commercial_research_qualification", "not_applicable"]},
+        "output_redistribution_status": {"enum": ["not_applicable", "conditional_review_and_ai_disclosure", "blocked_pending_rights_review"]},
+        "reviewed_url": {"type": ["string", "null"]},
+        "reviewed_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempt_id", "attempt_index", "status", "source_assets", "mask_assets", "output_assets", "failure_code", "recorded_at"],
+      "properties": {
+        "attempt_id": {"$ref": "#/$defs/id"},
+        "attempt_index": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["smoke_fixture", "not_started_preflight_blocked", "completed_diagnostic", "failed"]},
+        "source_assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+        "mask_assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+        "output_assets": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+        "failure_code": {"type": ["string", "null"]},
+        "recorded_at": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

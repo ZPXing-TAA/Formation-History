@@ -364,6 +364,7 @@ def main() -> int:
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--steps", type=int, default=28)
     parser.add_argument("--max-sequence-length", type=int, default=256)
+    parser.add_argument("--seed-base", type=int, default=202607270610)
     args = parser.parse_args()
     root = ensure_run_root(args.root, args.run_id)
     trace_path = root / "results" / "p6_flux1_fill_smoke_trace.json"
@@ -412,7 +413,7 @@ def main() -> int:
         transition_width = operation_contract["transition_treatment"]["width_px"]
         strength = float(case["strength"])
         guidance = float(case.get("guidance_scale", 30.0))
-        seed = 202607270610 + index
+        seed = args.seed_base + index
         source = load_image(root, case["source_asset"], "RGB")
         semantic = load_image(root, case["semantic_instance_asset"], "L")
         causal = load_image(root, case["M_causal_asset"], "L")

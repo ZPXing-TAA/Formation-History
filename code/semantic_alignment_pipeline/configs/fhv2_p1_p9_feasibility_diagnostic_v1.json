@@ -1,0 +1,231 @@
+{
+  "schema_version": "fhv2_p1_p9_feasibility_diagnostic_config_v1",
+  "run_id": "p1-p9-e2e-diagnostic-v1-20260728-run01",
+  "baseline": {
+    "baseline_id": "fhv2_project_baseline_v1_20260728",
+    "branch": "origin/codex/project-baseline-consolidation-v1",
+    "commit": "337be40b777830bcac911d31391c3f4c6013604d"
+  },
+  "boundary": {
+    "quota_credit": 0,
+    "formal_admission": false,
+    "production_writeback_allowed": false,
+    "old_outputs_promoted": false,
+    "best_of_allowed": false,
+    "vlm_mode": "shadow_only"
+  },
+  "runtime_amendment": {
+    "id": "portable-component-source-amendment-v1",
+    "reason": "Initial square-master mask attempts were retained but all three intended real-car components touched the frame; replacement roots were selected pre-composite by a Grounding-DINO geometry-only eligibility screen.",
+    "old_attempts_retained": true,
+    "best_of_generation": false
+  },
+  "paths": {
+    "finalization_root": "/data0/xzp/dataset/formation-history-derived/semantic-jpeg-proxy-v2/finalization-v1-20260725",
+    "klein_model": "/data0/xzp/dataset/formation-history-v2-pilots/p2-p9-pilot-v2-20260727/shared/hf_cache/models--black-forest-labs--FLUX.2-klein-4B/snapshots/e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "flux_fill_model": "/data0/xzp/dataset/formation-history-v2-qualification/p6-flux1-fill-operation-r3-smoke-v1-20260728-run07/model/FLUX.1-Fill-dev",
+    "grounding_dino": "/data0/xzp/.cache/huggingface/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71",
+    "sam2_checkpoint": "/data0/xzp/.cache/sam2/sam2.1_hiera_tiny.pt"
+  },
+  "matched_semantic_plan": {
+    "semantic_plan_id": "smoke-balanced-single-object-v1",
+    "template_family_id": "smoke-single-object",
+    "shared_parts": [2, 7, 8, 9],
+    "foreground_semantic_bucket": "single_rigid_everyday_object",
+    "diagnostic_specialization": "one road vehicle supported by a visible road surface",
+    "visible_scale_bucket": "medium",
+    "placement_intent": "physically_supported_prominent_but_not_dominant",
+    "contact_or_support_relation": "rests_on_visible_support_surface",
+    "exact_counterfactual_claim": false
+  },
+  "source_roots": [
+    {"root_id": "fivek:a2402", "part": 1, "role": "real_fivek"},
+    {"root_id": "raise:r3644d097t", "part": 1, "role": "real_raise"},
+    {"root_id": "raise:rd210c31dt", "part": 2, "role": "camera_receiver"},
+    {"root_id": "fivek:a0926", "part": 2, "role": "camera_donor_primary"},
+    {"root_id": "fivek:a4663", "part": 2, "role": "camera_donor_truncated_reject"},
+    {"root_id": "fivek:a2176", "part": 4, "role": "camera_parent"},
+    {"root_id": "fivek:a0909", "part": 5, "role": "camera_parent"},
+    {"root_id": "fivek:a4090", "part": 6, "role": "attribute_parent"},
+    {"root_id": "raise:ra3fb7652t", "part": 6, "role": "remove_parent"},
+    {"root_id": "raise:r8645a312t", "part": 6, "role": "replace_parent"},
+    {"root_id": "raise:r05647b9at", "part": 6, "role": "add_parent"},
+    {"root_id": "raise:r999b1830t", "part": 7, "role": "camera_background"},
+    {"root_id": "fivek:a3987", "part": 8, "role": "camera_foreground"},
+    {"root_id": "fivek:a3486", "part": 9, "role": "camera_background"},
+    {"root_id": "fivek:a2936", "part": 9, "role": "camera_foreground"}
+    ,
+    {"root_id": "fivek:a0329", "part": 2, "role": "camera_donor_portable_amendment"},
+    {"root_id": "raise:r45038867t", "part": 8, "role": "camera_foreground_portable_amendment"},
+    {"root_id": "fivek:a2390", "part": 9, "role": "camera_foreground_portable_amendment"}
+  ],
+  "mask_cases": [
+    {
+      "case_id": "p2-real-car-primary",
+      "part": 2,
+      "root_id": "fivek:a0926",
+      "grounding_text": "the complete silver car.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    },
+    {
+      "case_id": "p2-truncated-car-reject",
+      "part": 2,
+      "root_id": "fivek:a4663",
+      "grounding_text": "the red car.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    },
+    {
+      "case_id": "p5-dog-target",
+      "part": 5,
+      "root_id": "fivek:a0909",
+      "grounding_text": "the dog.",
+      "selector_rank": 1,
+      "portable_component_required": false,
+      "causal_dilation_px": 24
+    },
+    {
+      "case_id": "p8-real-car",
+      "part": 8,
+      "root_id": "fivek:a3987",
+      "grounding_text": "the complete red car in the foreground.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    },
+    {
+      "case_id": "p9-real-car",
+      "part": 9,
+      "root_id": "fivek:a2936",
+      "grounding_text": "the large beige car in the foreground.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    },
+    {
+      "case_id": "p2-real-car-portable-amendment",
+      "part": 2,
+      "root_id": "fivek:a0329",
+      "grounding_text": "the complete small blue car.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    },
+    {
+      "case_id": "p8-real-car-portable-amendment",
+      "part": 8,
+      "root_id": "raise:r45038867t",
+      "grounding_text": "the complete rally car in the foreground.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    },
+    {
+      "case_id": "p9-real-car-portable-amendment",
+      "part": 9,
+      "root_id": "fivek:a2390",
+      "grounding_text": "the complete silver car.",
+      "selector_rank": 1,
+      "portable_component_required": true
+    }
+  ],
+  "klein": {
+    "model_id": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "pipeline": "diffusers.Flux2KleinPipeline",
+    "steps": 4,
+    "guidance_scale": 1.0,
+    "cases": [
+      {
+        "case_id": "p3-street-scene",
+        "part": 3,
+        "role": "complete_scene",
+        "seed": 202607280301,
+        "prompt": "Photorealistic documentary photograph of an ordinary city street in daylight, several pedestrians and cars at natural distances, coherent perspective, realistic road markings and storefronts, no dominant text, one complete scene."
+      },
+      {
+        "case_id": "p3-typography-stress",
+        "part": 3,
+        "role": "complete_scene_stress",
+        "seed": 202607280302,
+        "prompt": "Photorealistic evening photograph of a small neighborhood bakery storefront with a clearly readable sign that says MORNING BREAD, two customers outside, warm interior light, natural street perspective, one complete scene."
+      },
+      {
+        "case_id": "p4-global-relighting",
+        "part": 4,
+        "role": "global_relighting",
+        "root_id": "fivek:a2176",
+        "seed": 202607280401,
+        "prompt": "Re-render this exact photograph under warm natural golden-hour light. Preserve the person, camera, vegetation, pavement, viewpoint, geometry, count, identity, and composition. Do not add, remove, replace, move, crop, or reshape anything."
+      },
+      {
+        "case_id": "p4-global-color-grade",
+        "part": 4,
+        "role": "global_color_grade",
+        "root_id": "fivek:a2176",
+        "seed": 202607280402,
+        "prompt": "Apply a restrained cool neutral documentary color grade to this exact photograph. Preserve every person, object, edge, viewpoint, geometry, count, identity, text, and composition. Do not add, remove, replace, move, crop, or reshape anything."
+      },
+      {
+        "case_id": "p5-dog-attribute",
+        "part": 5,
+        "role": "attribute_modify",
+        "root_id": "fivek:a0909",
+        "seed": 202607280501,
+        "prompt": "Edit this exact photograph with one atomic local semantic change. Change only the dog's green coat to deep red. Preserve the dog, leash, pavement, pose, lighting, viewpoint, and all other content. Return one complete independent raster without cropping."
+      },
+      {
+        "case_id": "p5-dog-remove-stress",
+        "part": 5,
+        "role": "entity_remove_stress",
+        "root_id": "fivek:a0909",
+        "seed": 202607280502,
+        "prompt": "Edit this exact photograph with one atomic local semantic change. Remove only the dog and reconstruct the pavement behind it. Preserve the leash holder, pavement, lighting, viewpoint, and every other visible detail. Return one complete independent raster without cropping."
+      },
+      {
+        "case_id": "p7-ai-yellow-car",
+        "part": 7,
+        "role": "upstream_ai_foreground",
+        "seed": 202607280701,
+        "prompt": "Photorealistic product photograph of one complete compact yellow hatchback car, three-quarter front view, centered and fully visible with space around every edge, isolated against a plain light gray studio background, soft even lighting, no text, no other objects."
+      },
+      {
+        "case_id": "p8-ai-empty-street",
+        "part": 8,
+        "role": "upstream_ai_background",
+        "seed": 202607280801,
+        "prompt": "Photorealistic empty urban side street in daylight, eye-level camera, clear open asphalt support plane in the foreground, coherent perspective and buildings, no cars, no bicycles, no people, no text."
+      },
+      {
+        "case_id": "p9-ai-blue-car",
+        "part": 9,
+        "role": "upstream_ai_foreground",
+        "seed": 202607280901,
+        "prompt": "Photorealistic product photograph of one complete compact blue sedan, three-quarter front view, centered and fully visible with space around every edge, isolated against a plain light gray studio background, soft even lighting, no text, no other objects."
+      }
+    ]
+  },
+  "composites": {
+    "p2_primary": {"background_root": "raise:rd210c31dt", "mask_case": "p2-real-car-portable-amendment", "width": 250, "x": 560, "y": 650, "luma_match": true},
+    "p2_reject": {"background_root": "raise:rd210c31dt", "mask_case": "p2-truncated-car-reject", "width": 250, "x": 250, "y": 650, "luma_match": false},
+    "p7": {"background_root": "raise:r999b1830t", "generated_case": "p7-ai-yellow-car", "width": 230, "x": 555, "y": 650},
+    "p8": {"generated_background_case": "p8-ai-empty-street", "mask_case": "p8-real-car-portable-amendment", "width": 280, "x": 370, "y": 650},
+    "p9": {
+      "background_root": "fivek:a3486",
+      "real_mask_case": "p9-real-car-portable-amendment",
+      "ai_generated_case": "p9-ai-blue-car",
+      "real": {"width": 205, "x": 245, "y": 690},
+      "ai": {"width": 185, "x": 610, "y": 705},
+      "tiny_reject_width": 42
+    }
+  },
+  "composite_amendment": {
+    "amendment_id": "p9-visible-source-threshold-amendment-v2",
+    "sample_id": "p9-three-source-candidate-amendment-v2",
+    "prior_sample_id": "p9-three-source-candidate",
+    "reason": "The first deterministic P9 attempt retained K=3 but its real component occupied only 0.00182 of the canvas, below the frozen 0.005 visible-source threshold. This amendment changes only the predeclared real-component scale and is not a visual best-of selection.",
+    "minimum_visible_fraction": 0.005,
+    "background_root": "fivek:a3486",
+    "real_mask_case": "p9-real-car-portable-amendment",
+    "ai_generated_case": "p9-ai-blue-car",
+    "real": {"width": 360, "x": 260, "y": 690},
+    "ai": {"width": 185, "x": 610, "y": 705}
+  }
+}
